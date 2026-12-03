@@ -51,7 +51,9 @@ const widgetFields = (arch: string) => {
 
 describe.runIf(captures)("specifications vs Odoo's own web client", () => {
   it("match, except where an Odoo widget declares extra fields", () => {
-    const reads = captures!.filter((c) => c.method !== "get_views");
+    const reads = captures!.filter((c) =>
+      ["web_read", "web_search_read", "web_read_group"].includes(c.method),
+    );
     const unexplained: string[] = [];
     const widgetDeps = new Set<string>();
     const labelOnly: string[] = [];

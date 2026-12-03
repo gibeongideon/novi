@@ -1,18 +1,25 @@
 /** @novi/fields: field widget contract, registry and widgets (L3). */
+import { BinaryField } from "./BinaryField.js";
 import { BooleanField, ToggleField } from "./BooleanField.js";
+import { ColorField } from "./ColorField.js";
 import { DateField } from "./DateField.js";
 import { FallbackField } from "./FallbackField.js";
+import { HtmlField } from "./HtmlField.js";
 import { ImageField } from "./ImageField.js";
 import { Many2OneAvatarField, Many2OneField } from "./Many2OneField.js";
 import { FloatTimeField, NumberField, PercentageField } from "./NumberField.js";
+import { ProgressBarField } from "./ProgressBarField.js";
 import { fieldRegistry } from "./registry.js";
 import { BadgeField, PriorityField, RadioField, SelectionField } from "./SelectionField.js";
 import { TagsField } from "./TagsField.js";
+import { TaxTotalsField } from "./TaxTotalsField.js";
 import { EmailField, MultilineField, PhoneField, TextField, UrlField } from "./TextField.js";
 
 export type * from "./contract.js";
 export { localInputToUtc, utcToLocalInput } from "./DateField.js";
 export { FallbackField } from "./FallbackField.js";
+export * from "./files.js";
+export { sanitizeHtml } from "./html.js";
 export { parseFloatTime } from "./NumberField.js";
 export * from "./registry.js";
 export * from "./relational.js";
@@ -25,7 +32,9 @@ fieldRegistry
   .register({ types: ["selection"], component: SelectionField })
   .register({ types: ["date", "datetime"], component: DateField })
   .register({ types: ["many2one"], component: Many2OneField })
-  .register({ types: ["image"], component: ImageField });
+  .register({ types: ["image"], component: ImageField })
+  .register({ types: ["binary"], component: BinaryField })
+  .register({ types: ["html"], component: HtmlField });
 
 // named widgets: their own behaviour, or Odoo's names for what a type's widget already does
 // (registered so the coverage scanner counts them as native)
@@ -45,13 +54,18 @@ fieldRegistry
   .register({ widget: "many2one_avatar_employee", types: ["many2one"], component: Many2OneAvatarField })
   .register({ widget: "many2many_tags", types: ["many2many", "one2many"], component: TagsField })
   .register({ widget: "image", types: ["binary", "image"], component: ImageField })
+  .register({ widget: "contact_image", types: ["binary", "image"], component: ImageField })
+  .register({ widget: "image_with_media_dialog", types: ["binary", "image"], component: ImageField })
   .register({ widget: "monetary", types: ["float", "monetary", "integer"], component: NumberField })
   .register({ widget: "float", types: ["float"], component: NumberField })
   .register({ widget: "upgrade_boolean", types: ["boolean"], component: BooleanField })
   .register({ widget: "res_partner_many2one", types: ["many2one"], component: Many2OneField })
   .register({ widget: "many2one_bank", types: ["many2one"], component: Many2OneField })
   .register({ widget: "many2many_tax_tags", types: ["many2many"], component: TagsField })
-  .register({ widget: "many2many_avatar_user", types: ["many2many"], component: TagsField });
+  .register({ widget: "many2many_avatar_user", types: ["many2many"], component: TagsField })
+  .register({ widget: "account-tax-totals-field", types: ["json"], component: TaxTotalsField })
+  .register({ widget: "progressbar", types: ["integer", "float"], component: ProgressBarField })
+  .register({ widget: "color", types: ["char"], component: ColorField });
 
 // any field renders, even before its own widget exists (P2.13.11)
 fieldRegistry.setFallback(FallbackField);

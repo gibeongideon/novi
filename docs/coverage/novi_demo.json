@@ -1,7 +1,7 @@
 {
   "db": "novi_demo",
   "odooVersion": "20.0+e-20261111",
-  "generatedAt": "2026-11-14 10:00 UTC",
+  "generatedAt": "2026-12-03 07:30 UTC",
   "counts": {
     "windowActions": 604,
     "clientActions": 48,
@@ -13,17 +13,13 @@
   "coverage": [
     {
       "label": "View types",
-      "supported": 956,
+      "supported": 1157,
       "total": 2133,
-      "pct": 44.8,
+      "pct": 54.2,
       "missing": [
         [
           "search",
           604
-        ],
-        [
-          "kanban",
-          201
         ],
         [
           "graph",
@@ -65,9 +61,9 @@
     },
     {
       "label": "Widgets",
-      "supported": 5312,
+      "supported": 5429,
       "total": 8397,
-      "pct": 63.3,
+      "pct": 64.7,
       "missing": [
         [
           "daterange",
@@ -111,10 +107,6 @@
         ],
         [
           "project",
-          43
-        ],
-        [
-          "color",
           43
         ],
         [
@@ -186,10 +178,6 @@
           26
         ],
         [
-          "account-tax-totals-field",
-          26
-        ],
-        [
           "payment",
           26
         ],
@@ -242,10 +230,6 @@
           22
         ],
         [
-          "contact_image",
-          21
-        ],
-        [
           "CopyClipboardURL",
           21
         ],
@@ -288,10 +272,6 @@
         [
           "<widget>qty_at_date_widget",
           18
-        ],
-        [
-          "progressbar",
-          17
         ],
         [
           "one2many",
@@ -455,10 +435,6 @@
         ],
         [
           "domain",
-          10
-        ],
-        [
-          "image_with_media_dialog",
           10
         ],
         [
@@ -1085,9 +1061,9 @@
     },
     {
       "label": "Field types (default widget)",
-      "supported": 29485,
+      "supported": 29836,
       "total": 31251,
-      "pct": 94.3,
+      "pct": 95.5,
       "missing": [
         [
           "many2many",
@@ -1096,10 +1072,6 @@
         [
           "one2many",
           386
-        ],
-        [
-          "html",
-          291
         ],
         [
           "properties",
@@ -1112,10 +1084,6 @@
         [
           "reference",
           64
-        ],
-        [
-          "binary",
-          60
         ],
         [
           "many2one_reference",

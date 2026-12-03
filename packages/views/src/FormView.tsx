@@ -8,7 +8,7 @@
  * Modifiers (invisible / readonly / required) are re-evaluated on every change by the record.
  */
 import { type OdooRecord, useModel, useRelatedRecords } from "@novi/engine";
-import { fieldRegistry } from "@novi/fields";
+import { binaryStamp, type BinaryValue, fieldRegistry } from "@novi/fields";
 import { safeEvaluate } from "@novi/odoo-expr";
 import type {
   ButtonNode,
@@ -388,12 +388,15 @@ function FieldSlot({
           ? record.list(node.name).replaceWith(v as { id: number; display_name?: string }[])
           : record.update({ [node.name]: v })
       }
-      owner={{
-        model: record.config.model,
-        id: record.id,
-        stamp: String(record.values.write_date ?? ""),
-      }}
+      owner={{ model: record.config.model, id: record.id }}
       onInvalid={(m) => record.markInvalid(node.name, m)}
+      {...(node.filename
+        ? {
+            fileName: (record.values[node.filename] as string | false) || undefined,
+            onChangeFile: (content: string | false, name: string | false) =>
+              record.update({ [node.name]: content, [node.filename!]: name }),
+          }
+        : {})}
     />
   );
 }
@@ -728,14 +731,25 @@ function AvatarSlot({ node }: { node: MarkupNode }) {
     ["image", "binary"].includes(record.fields[n.name]?.type ?? ""),
   );
   if (!field) return <Nodes nodes={node.children} />;
-  const has = !!record.values[field.name] && record.id;
-  const stamp = encodeURIComponent(String(record.values.write_date ?? ""));
+  // editable: the picture with its upload (the image widget); else the round avatar
+  if (!record.isInvisible(field) && !record.isReadonly(field))
+    return (
+      <div className="float-end ms-4">
+        <FieldSlot node={field} />
+      </div>
+    );
+  const value = record.values[field.name] as BinaryValue;
+  const stamp = encodeURIComponent(binaryStamp(value));
   return (
     <div className="float-end ms-4">
       <Avatar
         size="xl"
         name={String(record.values.display_name ?? record.values.name ?? "")}
-        src={has ? `/web/image/${record.config.model}/${record.id}/${field.name}?unique=${stamp}` : undefined}
+        src={
+          value && record.id
+            ? `/web/image/${record.config.model}/${record.id}/${field.name}?unique=${stamp}`
+            : undefined
+        }
       />
     </div>
   );

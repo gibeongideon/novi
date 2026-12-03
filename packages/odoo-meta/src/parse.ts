@@ -135,6 +135,7 @@ function fieldNode(el: XmlElement, c: Ctx): FieldNode {
     width: a.width,
     statusbarVisible: a.statusbar_visible?.split(",").map((s) => s.trim()),
     mode: a.mode,
+    filename: a.filename,
     ...modifiers(a),
   } as FieldNode);
   // x2many inline sub-views are parsed against the related model

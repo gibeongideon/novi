@@ -3,7 +3,13 @@
  * views resolve them, and driven like a user would.
  */
 import { EngineProvider, type SessionTransport } from "@novi/engine";
-import { type FieldProps, fieldRegistry, type RelationalActions, RelationalContext } from "@novi/fields";
+import {
+  type FieldProps,
+  fieldRegistry,
+  type RelationalActions,
+  RelationalContext,
+  sanitizeHtml,
+} from "@novi/fields";
 import { I18nProvider } from "@novi/ui";
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -171,5 +177,92 @@ describe("field widgets (P2.13)", () => {
     expect(screen.queryByRole("button", { name: "Open Acme" })).toBeNull();
     await userEvent.type(screen.getByRole("combobox", { name: "Field" }), "Zed");
     expect(screen.queryByRole("option", { name: /Create/ })).toBeNull();
+  });
+
+  it("account-tax-totals-field shows Odoo's subtotals, tax groups and total", () => {
+    show("json", "account-tax-totals-field", {
+      mode: "read",
+      value: {
+        currency_id: 1,
+        has_tax_groups: true,
+        same_tax_base: true,
+        subtotals: [
+          {
+            name: "Untaxed Amount",
+            base_amount_currency: 1740,
+            tax_groups: [{ id: 1, group_name: "Tax 15%", tax_amount_currency: 261 }],
+          },
+        ],
+        total_amount_currency: 2001,
+      },
+    });
+    const text = document.querySelector("dl")!.textContent!;
+    expect(text).toContain("Untaxed Amount");
+    expect(text).toContain("1,740.00");
+    expect(text).toContain("Tax 15%");
+    expect(text).toContain("261.00");
+    expect(text).toMatch(/Total.*2,001\.00/);
+  });
+
+  it("sanitises html: formatting stays, scripts, handlers, styles and unsafe links go", () => {
+    const out = sanitizeHtml(
+      `<p>Hi <b>there</b> <a href="javascript:alert(1)">x</a> <a href="https://odoo.com">ok</a></p>` +
+        `<img src="x" onerror="alert(1)"><img src="data:image/png;base64,AAAA" alt="pic">` +
+        `<script>alert(1)</script><style>p{}</style><iframe src="https://evil"></iframe>` +
+        `<div style="color:red" onclick="x()"><font>kept text</font></div>`,
+    );
+    expect(out).toContain("<b>there</b>");
+    expect(out).toContain('href="https://odoo.com"');
+    expect(out).not.toMatch(/javascript:|onerror|onclick|<script|<style|<iframe|style=|alert/);
+    expect(out).toContain('src="data:image/png;base64,AAAA"');
+    expect(out).toContain("kept text");
+  });
+
+  it("html: shown safely, edited in place, saved on leaving", () => {
+    const onChange = show("html", undefined, { value: "<p>Old <b>text</b><script>x</script></p>" });
+    const box = screen.getByRole("textbox", { name: "Field" });
+    expect(box.innerHTML).toBe("<p>Old <b>text</b></p>");
+    box.innerHTML = "<p>New</p>";
+    fireEvent.blur(box);
+    expect(onChange).toHaveBeenCalledWith("<p>New</p>");
+  });
+
+  it("binary: download the stored file; upload sets content and name together", async () => {
+    const onChangeFile = vi.fn();
+    show("binary", undefined, {
+      value: { size: 4096, checksum: "abc" },
+      owner: { model: "ir.attachment", id: 5 },
+      fileName: "report.pdf",
+      onChangeFile,
+    });
+    expect(screen.getByRole("link", { name: /report\.pdf/ }).getAttribute("href")).toBe(
+      "/web/content/ir.attachment/5/f?download=true",
+    );
+    await userEvent.upload(
+      screen.getByLabelText("Field"),
+      new File(["hi"], "new.txt", { type: "text/plain" }),
+    );
+    await vi.waitFor(() => expect(onChangeFile).toHaveBeenCalledWith("aGk=", "new.txt"));
+    await userEvent.click(screen.getByRole("button", { name: "Remove the file" }));
+    expect(onChangeFile).toHaveBeenLastCalledWith(false, false);
+  });
+
+  it("image: Odoo's picture keyed by checksum; a new one shows before saving", async () => {
+    const onChange = show("binary", "image", {
+      value: { size: 10, checksum: "c1" },
+      owner: { model: "res.partner", id: 3 },
+      meta: { type: "binary", string: "Photo" } as never,
+    });
+    expect(screen.getByRole("img").getAttribute("src")).toBe("/web/image/res.partner/3/f?unique=c1");
+    await userEvent.upload(screen.getByLabelText("Field"), new File(["png"], "a.png", { type: "image/png" }));
+    await vi.waitFor(() => expect(onChange).toHaveBeenCalledWith("cG5n"));
+  });
+
+  it("progressbar and colour", () => {
+    show("float", "progressbar", { value: 30, mode: "read", options: { max_value: 60 } });
+    expect(screen.getByRole("progressbar").getAttribute("value")).toBe("50");
+    expect(document.body.textContent).toContain("30.00 / 60.00");
+    show("char", "color", { value: "#3366ff", mode: "read" });
+    expect(document.body.textContent).toContain("#3366ff");
   });
 });

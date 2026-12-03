@@ -26,11 +26,15 @@ export interface FieldProps<V = unknown> {
   /** Record values + user context, for domains/defaults of relational widgets. */
   context: Readonly<OdooContext>;
   /** The record holding the value (images and avatars are served by Odoo per record). */
-  owner?: { model: string; id?: number; stamp?: string };
+  owner?: { model: string; id?: number };
   /** Dense places (kanban cards): the widget's shortest form, e.g. a person's picture without the name. */
   compact?: boolean;
   /** Accessible name when the field has no visible label next to it (a title, a field in text). */
   label?: string;
+  /** Binary fields: the file's name (the arch's `filename` field), if any. */
+  fileName?: string;
+  /** Binary fields: a new file (base64) or none, with its name, set together. */
+  onChangeFile?(content: string | false, name: string | false): void;
   /** Arch `placeholder`. */
   placeholder?: string;
   /** Relational widgets: the evaluated domain to search in (arch `domain` or the field's own). */

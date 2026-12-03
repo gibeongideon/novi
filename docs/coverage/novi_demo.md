@@ -1,14 +1,14 @@
 # Coverage report: novi_demo
 
-Odoo 20.0+e-20261111 · generated 2026-11-14 10:00 UTC · `pnpm scan`
+Odoo 20.0+e-20261111 · generated 2026-12-03 07:30 UTC · `pnpm scan`
 
 Scanned **604** window actions (**2133** views), 48 client actions, 215 server actions, 46 reports.
 
 | Area | Native | Occurrences | Coverage |
 |---|---|---|---|
-| View types | 956 | 2133 | **44.8%** |
-| Widgets | 5312 | 8397 | **63.3%** |
-| Field types (default widget) | 29485 | 31251 | **94.3%** |
+| View types | 1157 | 2133 | **54.2%** |
+| Widgets | 5429 | 8397 | **64.7%** |
+| Field types (default widget) | 29836 | 31251 | **95.5%** |
 | Client actions | 0 | 48 | **0%** |
 
 ## Missing view types (by usage)
@@ -16,7 +16,6 @@ Scanned **604** window actions (**2133** views), 48 client actions, 215 server a
 | Name | Uses | Examples |
 |---|---|---|
 | `search` | 604 |  |
-| `kanban` | 201 |  |
 | `graph` | 114 |  |
 | `pivot` | 102 |  |
 | `activity` | 62 |  |
@@ -42,7 +41,6 @@ Scanned **604** window actions (**2133** views), 48 client actions, 215 server a
 | `stock_rescheduling_popover` | 45 | stock.picking:list, stock.picking:kanban, stock.picking:form |
 | `x2many_buttons` | 45 | res.partner.bank:form, account.move:form, account.payment:form |
 | `project` | 43 | project.task:list, project.task:calendar, project.task:form |
-| `color` | 43 | product.attribute:form, base.document.layout:form, hr.employee.cv.wizard:form |
 | `<widget>documentation_link` | 41 |  |
 | `many2many_tags_email` | 39 | mail.followers.edit:form, mail.compose.message:form, portal.share:form |
 | `properties` | 38 | hr.employee:kanban, stock.picking:kanban, res.partner:kanban |
@@ -60,7 +58,6 @@ Scanned **604** window actions (**2133** views), 48 client actions, 215 server a
 | `label_selection` | 26 | ir.access:list, stock.picking:kanban, stock.picking.batch:kanban |
 | `m2o_cell_with_extra_fields` | 26 | account.move:form |
 | `many2one_barcode` | 26 | account.move:form, sale.order:form, purchase.order:form |
-| `account-tax-totals-field` | 26 | account.move:form, sale.order:form, purchase.order:form |
 | `payment` | 26 | account.move:form |
 | `rotting_statusbar_duration` | 25 | project.task:form, crm.lead:form |
 | `html` | 24 | project.task:form, account.payment:form |
@@ -71,7 +68,9 @@ Scanned **604** window actions (**2133** views), 48 client actions, 215 server a
 | `selection` | 23 | calendar.calendar:list, base.document.layout:form, quotation.document:kanban |
 | `mail_composer_attachment_list` | 23 | mail.compose.message:form, mail.template.preview:form |
 | `sms_widget` | 23 | sms.sms:form, sms.composer:form, sms.template:form |
-| … 213 more | | |
+| `priority_switch` | 22 | project.task:form |
+| `partner_field` | 22 | account.asset.variant:form, account.move:list |
+| … 208 more | | |
 
 ## Missing field types (default widget) (by usage)
 
@@ -79,11 +78,9 @@ Scanned **604** window actions (**2133** views), 48 client actions, 215 server a
 |---|---|---|
 | `many2many` | 656 | stock.picking.batch:form, account.batch.payment:form, ir.cron:form |
 | `one2many` | 386 | hr.employee:form, res.currency:form, account.fiscal.position:form |
-| `html` | 291 | project.task:form, account.payment:form |
 | `properties` | 178 | hr.employee:kanban, stock.picking:kanban, res.partner:kanban |
 | `json` | 77 |  |
 | `reference` | 64 | ir.model.data:form |
-| `binary` | 60 | hr.employee:form, hr.employee.skill:list, spreadsheet.template:list |
 | `many2one_reference` | 53 |  |
 | `properties_definition` | 1 |  |
 

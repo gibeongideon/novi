@@ -58,6 +58,8 @@ export interface FieldNode extends Modifiers {
   views?: Partial<Record<"list" | "form" | "kanban", ViewSchema>>;
   /** Kanban cards: what the value is for, so NOVI's card can place it. */
   role?: CardRole;
+  /** Binary fields: the field holding the file's name (`filename="…"`). */
+  filename?: string;
 }
 
 export interface ButtonNode extends Modifiers {
