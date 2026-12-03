@@ -2,7 +2,7 @@ import type { ModelsInfo, SearchSchema } from "@novi/odoo-meta";
 import { parseView } from "@novi/odoo-meta";
 import { describe, expect, it } from "vitest";
 
-import { defaultState, periodDomain, searchQuery } from "../src/search.js";
+import { conditionsDomain, defaultState, operatorsFor, periodDomain, searchQuery } from "../src/search.js";
 
 const models = {
   "x.order": {
@@ -110,5 +110,37 @@ describe("search (P2.12)", () => {
       groupBy: ["user_id"],
       fields: [{ name: "name", value: "S0", label: "S0" }],
     });
+  });
+
+  it("custom filters: conditions joined with all/any, ANDed with the rest", () => {
+    expect(operatorsFor("boolean")).toEqual(["is true", "is false"]);
+    const all = conditionsDomain(
+      [
+        { field: "name", operator: "contains", value: "desk" },
+        { field: "partner_id", operator: "set" },
+      ],
+      false,
+    );
+    expect(all).toEqual(["&", ["name", "ilike", "desk"], ["partner_id", "!=", false]]);
+    const any = conditionsDomain(
+      [
+        { field: "amount", operator: ">=", value: 100 },
+        { field: "active", operator: "is false" },
+      ],
+      true,
+    );
+    expect(any).toEqual(["|", ["amount", ">=", 100], ["active", "=", false]]);
+    const q = searchQuery(
+      search,
+      { filters: ["draft"], groupBy: [], fields: [], custom: [{ domain: all, label: "x" }] },
+      {},
+    );
+    expect(q.domain).toEqual([
+      "&",
+      "&",
+      ["state", "=", "draft"],
+      ["name", "ilike", "desk"],
+      ["partner_id", "!=", false],
+    ]);
   });
 });

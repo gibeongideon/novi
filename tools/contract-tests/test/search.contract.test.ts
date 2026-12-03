@@ -8,6 +8,8 @@ import {
   ActionManager,
   baseEvalContext,
   canGroupBy,
+  type Condition,
+  conditionsDomain,
   filterKey,
   GroupedList,
   loadListView,
@@ -55,6 +57,7 @@ describe.runIf(odooUp)("P2.12 search on 10 actions, live", () => {
     const action = { ...d.action, views: [[false, "list"] as [false, string], ...d.action.views] };
     const first = (await loadListView(rpc, action, base, EMPTY))!;
     const search = first.search!;
+    const fields = first.list.config.models[action.model]!.fields;
     const states: SearchState[] = [];
     search.filterGroups.forEach((group, gi) =>
       group.forEach((f, fi) => {
@@ -66,10 +69,25 @@ describe.runIf(odooUp)("P2.12 search on 10 actions, live", () => {
     );
     const text = search.searchFields.find((f) => f.invisible !== true);
     if (text) states.push({ ...EMPTY, fields: [{ name: text.name, value: "a", label: "a" }] });
-    const fields = first.list.config.models[action.model]!.fields;
     // the group-bys the menu offers (properties are grouped by one property: not yet)
     for (const g of search.groupBys.filter((x) => x.invisible !== true && canGroupBy(x.fieldName, fields)))
       states.push({ ...EMPTY, groupBy: [g.fieldName] });
+    // custom filters on the model's own fields, one per kind of value, all and any
+    const pick = (types: string[]) =>
+      Object.entries(fields).find(
+        ([n, f]) => types.includes(f.type) && f.searchable !== false && n !== "id",
+      )?.[0];
+    const conditions: Condition[] = [];
+    const chars = pick(["char"]);
+    if (chars) conditions.push({ field: chars, operator: "contains", value: "a" });
+    const rel = pick(["many2one"]);
+    if (rel) conditions.push({ field: rel, operator: "set" });
+    const num = pick(["integer", "float", "monetary"]);
+    if (num) conditions.push({ field: num, operator: ">=", value: 0 });
+    const day = pick(["date"]);
+    if (day) conditions.push({ field: day, operator: "<=", value: "2030-01-01" });
+    for (const any of [false, true])
+      states.push({ ...EMPTY, custom: [{ domain: conditionsDomain(conditions, any), label: "custom" }] });
     expect(states.length).toBeGreaterThan(0);
 
     for (const state of states) {

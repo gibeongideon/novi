@@ -21,6 +21,7 @@ import type { WindowAction } from "./actions.js";
 import { GroupedList, type ListConfig, RecordList } from "./model/lists.js";
 import type { Rpc } from "./model/observable.js";
 import { defaultState, EMPTY_SEARCH, type Favorite, searchQuery, type SearchState } from "./search.js";
+import { loadSearchPanel, type SearchPanelData } from "./searchPanel.js";
 
 /** An entry of the "Action" / "Print" menus (`get_views` toolbar). */
 export interface ToolbarItem {
@@ -41,6 +42,8 @@ export interface RecordsViewData<S extends ListSchema | KanbanSchema> {
   state: SearchState;
   /** The user's saved searches for this action (`ir.filters`). */
   favorites: Favorite[];
+  /** The search panel's sections and values, when the search view has one (P2.12.6). */
+  panel?: SearchPanelData;
 }
 export type ListViewData = RecordsViewData<ListSchema>;
 export type KanbanViewData = RecordsViewData<KanbanSchema>;
@@ -151,12 +154,17 @@ async function loadRecordsView(
       : defaultState(search, action.context));
   const query = searchQuery(search, state, evalContext, favorites);
   const context = { ...readContext(action.context), ...query.context };
+  // the search panel narrows what the search found (its values are counted within the search)
+  const searchDomain = noFilter(Domain.and([action.domain, query.domain]));
+  const panel = search?.panel.length
+    ? await loadSearchPanel(rpc, action.model, search, state.panel ?? {}, searchDomain, context, evalContext)
+    : undefined;
   const config: ListConfig = {
     model: action.model,
     models: views.models,
     spec: buildSpec(schema, { evalContext }),
     schema,
-    domain: noFilter(Domain.and([action.domain, query.domain])),
+    domain: noFilter(Domain.and([searchDomain, panel?.domain ?? []])),
     context,
     evalContext,
     order: schema.defaultOrder ? normalizeOrder(schema.defaultOrder) : undefined,
@@ -207,6 +215,7 @@ async function loadRecordsView(
     evalContext,
     state,
     favorites,
+    panel,
   };
 }
 

@@ -9,8 +9,8 @@ import {
   useListView,
 } from "@novi/engine";
 import type { ListSchema } from "@novi/odoo-meta";
-import { Badge, Button, Pager, Skeleton, useT } from "@novi/ui";
-import { KanbanView, ListView, SearchBar } from "@novi/views";
+import { Badge, Button, cn, Pager, Skeleton, useT } from "@novi/ui";
+import { KanbanView, ListView, SearchBar, SearchPanel } from "@novi/views";
 import { ExternalLink, LayoutGrid, List, Plus } from "lucide-react";
 
 /** View types NOVI renders itself (P2.9 list, P2.11 kanban); others stay in Odoo for now. */
@@ -238,52 +238,64 @@ export function ActionPage({ actionId, trail }: { actionId: number | undefined; 
         />
       ) : null}
 
-      {view.isPending ? (
-        <div className="grid gap-2">
-          {[0, 1, 2, 3, 4].map((i) => (
-            <Skeleton key={i} className="h-9 w-full" />
-          ))}
+      <div className={cn("grid gap-4", data?.panel && "md:grid-cols-[14rem_minmax(0,1fr)]")}>
+        {data?.panel ? (
+          <aside className="min-w-0 md:sticky md:top-4 md:max-h-[85vh] md:self-start md:overflow-y-auto md:overflow-x-hidden">
+            <SearchPanel
+              sections={data.panel.sections}
+              state={data.state.panel ?? {}}
+              onChange={(panel) => setSearch({ ...data.state, panel })}
+            />
+          </aside>
+        ) : null}
+        <div className="min-w-0">
+          {view.isPending ? (
+            <div className="grid gap-2">
+              {[0, 1, 2, 3, 4].map((i) => (
+                <Skeleton key={i} className="h-9 w-full" />
+              ))}
+            </div>
+          ) : view.isError ? (
+            <p role="alert" className="text-danger">
+              {(view.error as Error).message}
+            </p>
+          ) : data && list ? (
+            list instanceof RecordList && list.length === 0 ? (
+              <div className="grid justify-items-center gap-2 py-12 text-center text-text-muted">
+                {(helpText(a.help).length ? helpText(a.help) : [t("noRecords")]).map((p, i) => (
+                  <p key={i} className={i === 0 ? "text-base font-medium text-text" : "max-w-md text-sm"}>
+                    {p}
+                  </p>
+                ))}
+              </div>
+            ) : data.schema.viewType === "kanban" ? (
+              <KanbanView
+                schema={data.schema}
+                list={list}
+                evalContext={data.evalContext}
+                onOpen={(rec) => navigate(`${pathname}/${rec.id}${search}`)}
+                onButton={(rec, button) => void runner.guard(() => am.executeButton(rec, button))}
+                onError={(e) => void runner.guard(() => Promise.reject(e))}
+              />
+            ) : (
+              <ListView
+                schema={data.schema as ListSchema}
+                list={list}
+                evalContext={data.evalContext}
+                storageKey={`${data.action.model}.${data.action.id ?? ""}`}
+                onOpen={(rec) =>
+                  navigate(`${pathname}/${rec.id}${search}`, {
+                    state: { ids: list instanceof RecordList ? list.records.map((r) => r.id) : [] },
+                  })
+                }
+                onButton={(rec, button) => void runner.guard(() => am.executeButton(rec, button))}
+              />
+            )
+          ) : (
+            <p className="text-text-muted">{t("nativeViewSoon")}</p>
+          )}
         </div>
-      ) : view.isError ? (
-        <p role="alert" className="text-danger">
-          {(view.error as Error).message}
-        </p>
-      ) : data && list ? (
-        list instanceof RecordList && list.length === 0 ? (
-          <div className="grid justify-items-center gap-2 py-12 text-center text-text-muted">
-            {(helpText(a.help).length ? helpText(a.help) : [t("noRecords")]).map((p, i) => (
-              <p key={i} className={i === 0 ? "text-base font-medium text-text" : "max-w-md text-sm"}>
-                {p}
-              </p>
-            ))}
-          </div>
-        ) : data.schema.viewType === "kanban" ? (
-          <KanbanView
-            schema={data.schema}
-            list={list}
-            evalContext={data.evalContext}
-            onOpen={(rec) => navigate(`${pathname}/${rec.id}${search}`)}
-            onButton={(rec, button) => void runner.guard(() => am.executeButton(rec, button))}
-            onError={(e) => void runner.guard(() => Promise.reject(e))}
-          />
-        ) : (
-          <ListView
-            schema={data.schema as ListSchema}
-            list={list}
-            evalContext={data.evalContext}
-            storageKey={`${data.action.model}.${data.action.id ?? ""}`}
-            onOpen={(rec) =>
-              navigate(`${pathname}/${rec.id}${search}`, {
-                state: { ids: list instanceof RecordList ? list.records.map((r) => r.id) : [] },
-              })
-            }
-            onButton={(rec, button) => void runner.guard(() => am.executeButton(rec, button))}
-          />
-        )
-      ) : (
-        <p className="text-text-muted">{t("nativeViewSoon")}</p>
-      )}
-
+      </div>
       {runner.ui}
     </div>
   );

@@ -9,5 +9,6 @@ export * from "./menus.js";
 export * from "./model/index.js";
 export * from "./recordSearch.js";
 export * from "./search.js";
+export * from "./searchPanel.js";
 export * from "./session.js";
 export * from "./signup.js";

@@ -9,6 +9,8 @@ import type { OdooContext } from "@novi/odoo-client";
 import { Domain, type EvalContext, evaluate, pyRepr, type PyValue } from "@novi/odoo-expr";
 import type { SearchFilter, SearchSchema } from "@novi/odoo-meta";
 
+import { defaultPanel, type PanelState } from "./searchPanel.js";
+
 export interface SearchFieldValue {
   /** The search field (`partner_id`). */
   name: string;
@@ -28,6 +30,87 @@ export interface SearchState {
   fields: SearchFieldValue[];
   /** The `ir.filters` favourite applied. */
   favorite?: number;
+  /** Search panel (P2.12.6): the values chosen per section field. */
+  panel?: PanelState;
+  /** Custom filters built by the user (P2.12.3): a domain each, with what its facet says. */
+  custom?: CustomFilter[];
+}
+
+export interface CustomFilter {
+  domain: PyValue[];
+  label: string;
+}
+
+/** One condition of the custom filter builder. */
+export interface Condition {
+  field: string;
+  operator: ConditionOperator;
+  value?: PyValue;
+}
+export type ConditionOperator =
+  | "contains"
+  | "not contains"
+  | "="
+  | "!="
+  | ">"
+  | ">="
+  | "<"
+  | "<="
+  | "set"
+  | "not set"
+  | "is true"
+  | "is false";
+
+/** The operators offered for a field type (Odoo's domain editor's, simplified). */
+export function operatorsFor(type: string): ConditionOperator[] {
+  switch (type) {
+    case "char":
+    case "text":
+    case "html":
+      return ["contains", "not contains", "=", "!=", "set", "not set"];
+    case "many2one":
+    case "many2many":
+    case "one2many":
+      return ["contains", "not contains", "set", "not set"]; // by name; `=` would need an id
+    case "integer":
+    case "float":
+    case "monetary":
+    case "date":
+    case "datetime":
+      return ["=", "!=", ">", ">=", "<", "<=", "set", "not set"];
+    case "boolean":
+      return ["is true", "is false"];
+    case "selection":
+      return ["=", "!=", "set", "not set"];
+    default:
+      return ["set", "not set"];
+  }
+}
+
+/** A condition as a domain leaf (`contains` → `ilike`, `set` → `!= False`, as Odoo writes them). */
+export function conditionLeaf(c: Condition): PyValue {
+  switch (c.operator) {
+    case "contains":
+      return [c.field, "ilike", c.value ?? ""];
+    case "not contains":
+      return [c.field, "not ilike", c.value ?? ""];
+    case "set":
+      return [c.field, "!=", false];
+    case "not set":
+      return [c.field, "=", false];
+    case "is true":
+      return [c.field, "=", true];
+    case "is false":
+      return [c.field, "=", false];
+    default:
+      return [c.field, c.operator, c.value ?? false];
+  }
+}
+
+/** Conditions joined with AND ("all") or OR ("any"), as one domain. */
+export function conditionsDomain(conditions: readonly Condition[], any: boolean): PyValue[] {
+  const leaves = conditions.map((c) => Domain.from([conditionLeaf(c)]));
+  return (any ? Domain.or(leaves) : Domain.and(leaves)).toList();
 }
 
 /** A saved search (`ir.filters`). */
@@ -63,6 +146,8 @@ export function defaultState(search: SearchSchema | undefined, context: OdooCont
     if (value === undefined || value === false) continue;
     state.fields.push({ name: field.name, value: value as string | number, label: String(value) });
   }
+  const panel = defaultPanel(search, context);
+  if (Object.keys(panel).length) state.panel = panel;
   state.groupBy = search.groupBys
     .filter((g) => on(g.name))
     .sort((a, b) => Number(on(a.name)) - Number(on(b.name)))
@@ -119,6 +204,7 @@ export function searchQuery(
     }
     for (const ds of byField.values()) parts.push(Domain.or(ds));
   }
+  for (const c of state.custom ?? []) parts.push(Domain.from(c.domain));
   const fav = state.favorite !== undefined ? favorites.find((f) => f.id === state.favorite) : undefined;
   if (fav) {
     parts.push(Domain.parse(fav.domain || "[]", ctx));

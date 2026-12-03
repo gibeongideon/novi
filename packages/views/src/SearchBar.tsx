@@ -31,6 +31,8 @@ import {
 import { ChevronRight, Filter, Layers, Search, SlidersHorizontal, Star, Trash2, X } from "lucide-react";
 import { type ReactNode, useId, useState } from "react";
 
+import { CustomFilterDialog } from "./CustomFilterDialog.js";
+
 export interface SearchBarProps {
   search: SearchSchema;
   state: SearchState;
@@ -57,6 +59,7 @@ export function SearchBar({
   const [text, setText] = useState("");
   const [active, setActive] = useState(0);
   const [expanded, setExpanded] = useState<string | null>(null);
+  const [building, setBuilding] = useState(false);
   const locale = fmt.settings.lang.code.replace("_", "-");
   const label = (name: string) => fields[name]?.string ?? search.fields[name]?.string ?? name;
 
@@ -138,6 +141,14 @@ export function SearchBar({
       text: state.groupBy.map((g) => groupLabel(g)).join(" › "),
       remove: () => set({ groupBy: [] }),
     });
+  (state.custom ?? []).forEach((c, i) =>
+    facets.push({
+      key: `custom-${i}`,
+      icon: <Filter aria-hidden className="size-3.5" />,
+      text: c.label,
+      remove: () => set({ custom: (state.custom ?? []).filter((_, j) => j !== i) }),
+    }),
+  );
   const fav = favorites.find((f) => f.id === state.favorite);
   if (fav)
     facets.push({
@@ -308,6 +319,7 @@ export function SearchBar({
               })}
             </div>
           ))}
+          <DropdownMenuItem onSelect={() => setBuilding(true)}>{t("addCustomFilter")}</DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuLabel>{t("groupBy")}</DropdownMenuLabel>
           {search.groupBys
@@ -362,6 +374,16 @@ export function SearchBar({
           <DropdownMenuItem onSelect={onSaveFavorite}>{t("saveSearch")}</DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
+      {building ? (
+        <CustomFilterDialog
+          fields={fields}
+          onClose={() => setBuilding(false)}
+          onApply={(c) => {
+            setBuilding(false);
+            set({ custom: [...(state.custom ?? []), c] });
+          }}
+        />
+      ) : null}
     </div>
   );
 }

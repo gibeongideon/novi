@@ -91,8 +91,23 @@ listeners.push(async (m) => {
       (await send("Network.getRequestPostData", { requestId: m.params.requestId })).postData ??
       "{}";
     const body = JSON.parse(raw).params ?? {};
-    if (["get_views", "web_search_read", "web_read", "web_read_group"].includes(body.method))
-      requests.set(m.params.requestId, { step, model: body.model, method: body.method, kwargs: body.kwargs });
+    if (
+      [
+        "get_views",
+        "web_search_read",
+        "web_read",
+        "web_read_group",
+        "search_panel_select_range",
+        "search_panel_select_multi_range",
+      ].includes(body.method)
+    )
+      requests.set(m.params.requestId, {
+        step,
+        model: body.model,
+        method: body.method,
+        args: body.args,
+        kwargs: body.kwargs,
+      });
   }
   if (m.method === "Network.loadingFinished" && requests.has(m.params.requestId)) {
     const req = requests.get(m.params.requestId);
