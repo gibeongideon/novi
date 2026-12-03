@@ -15,6 +15,7 @@ export { localInputToUtc, utcToLocalInput } from "./DateField.js";
 export { FallbackField } from "./FallbackField.js";
 export { parseFloatTime } from "./NumberField.js";
 export * from "./registry.js";
+export * from "./relational.js";
 
 // each type's default widget, read and edit (P2.13.1–6, 9)
 fieldRegistry

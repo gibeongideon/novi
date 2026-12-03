@@ -1,41 +1,97 @@
 /**
- * many2one (P2.13.6, first slice): search as you type with Odoo's own `web_name_search`, in the
- * field's domain. "Create and edit" and opening the record come with the dialog form.
+ * many2one (P2.13.6): search as you type with Odoo's own `web_name_search` in the field's
+ * domain; create the typed name at once (`name_create`) or with the related form; open the
+ * chosen record. The arch's `options` turn these off (`no_create`, `no_quick_create`,
+ * `no_create_edit`, `no_open`), as in Odoo.
  */
-import { useNameSearch } from "@novi/engine";
-import { Avatar, Combobox } from "@novi/ui";
+import { useNameCreate, useNameSearch } from "@novi/engine";
+import { Avatar, Button, Combobox, type ComboboxAction, useT } from "@novi/ui";
+import { ExternalLink } from "lucide-react";
 import { useState } from "react";
 
 import type { FieldProps } from "./contract.js";
 import { FallbackField } from "./FallbackField.js";
+import { useRelationalActions } from "./relational.js";
 
 type M2O = { id: number; display_name?: string } | false;
 
 export function Many2OneField(props: FieldProps<M2O>) {
-  const { name, value, meta, mode, readonly, invalid, onChange, domain } = props;
+  const { name, value, meta, mode, readonly, invalid, onChange, domain, options } = props;
+  const t = useT();
+  const relational = useRelationalActions();
+  const nameCreate = useNameCreate();
   const [text, setText] = useState<string | null>(null);
+  const model = meta.relation as string | undefined;
   const search = useNameSearch(
     meta.relation as string | undefined,
     text ?? "",
     [...(domain ?? [])],
     text !== null,
   );
-  if (mode === "read" || readonly) return <FallbackField {...props} />;
+  const editing = mode === "edit" && !readonly;
+  const canOpen = !!relational && !!model && !!value && !options.no_open;
+  const open = canOpen ? (
+    <Button
+      variant="ghost"
+      size="icon"
+      aria-label={t("openRecord", { name: value ? String(value.display_name ?? "").split("\n")[0]! : "" })}
+      onClick={(e) => {
+        e.stopPropagation();
+        const v = value as { id: number; display_name?: string };
+        relational!.open(model!, v.id, String(v.display_name ?? "").split("\n")[0]!);
+      }}
+    >
+      <ExternalLink aria-hidden />
+    </Button>
+  ) : null;
+  if (!editing)
+    return (
+      <span className="inline-flex items-center gap-1">
+        <FallbackField {...props} />
+        {mode === "edit" ? open : null}
+      </span>
+    );
+  const typed = (text ?? "").trim();
+  const actions: ComboboxAction[] = [];
+  if (model && typed && !options.no_create && !options.no_quick_create)
+    actions.push({
+      key: "create",
+      label: t("createNamed", { name: typed }),
+      run: (name) =>
+        void nameCreate(model, name.trim()).then(onChange, (e: Error) => props.onInvalid?.(e.message)),
+    });
+  if (model && relational && !options.no_create && !options.no_create_edit)
+    actions.push({
+      key: "create-edit",
+      label: t("createAndEdit"),
+      run: (name) =>
+        void relational
+          .createAndEdit(
+            model,
+            name.trim() ? { default_name: name.trim() } : {},
+            props.label ?? String(meta.string ?? ""),
+          )
+          .then((r) => r && onChange(r)),
+    });
   // a name with more lines (`show_address` context): the name in the input, the rest under it
   const [first = "", ...more] = (value ? (value.display_name ?? "") : "").split("\n");
   return (
     <div className="grid gap-1">
-      <Combobox
-        id={name}
-        aria-label={props.label}
-        value={first}
-        options={(search.data ?? []).map((r) => ({ id: r.id, label: r.display_name.split("\n")[0]! }))}
-        loading={search.isFetching}
-        invalid={invalid}
-        placeholder={props.placeholder}
-        onSearch={setText}
-        onSelect={(o) => onChange(o ? { id: Number(o.id), display_name: o.label } : false)}
-      />
+      <div className="flex items-center gap-1 [&>*:first-child]:flex-1">
+        <Combobox
+          id={name}
+          aria-label={props.label}
+          value={first}
+          options={(search.data ?? []).map((r) => ({ id: r.id, label: r.display_name.split("\n")[0]! }))}
+          loading={search.isFetching}
+          invalid={invalid}
+          placeholder={props.placeholder}
+          onSearch={setText}
+          onSelect={(o) => onChange(o ? { id: Number(o.id), display_name: o.label } : false)}
+          actions={actions}
+        />
+        {open}
+      </div>
       {more.some(Boolean) ? (
         <p className="whitespace-pre-line text-sm text-text-muted">{more.join("\n").trim()}</p>
       ) : null}

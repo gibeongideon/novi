@@ -7,6 +7,7 @@ Format: `- [TaskID] Short description (author)` under a dated heading. Group ent
 ## Unreleased
 
 ### 2026-12-03
+- [P2.13.6] Related fields (customer, product, salesperson…): type a name that doesn't exist and choose Create "…" to add it on the spot, or "Create and edit…" to fill in its full form first; the arrow button opens the chosen record. Odoo's own settings for a field (no create, no open) are respected.
 - [P2.12] Search finished: screens with Odoo's left sidebar (Employees by company and department, Time Off, Expenses…) show it with counts; picking a department includes its sub-departments, as in Odoo. "Add custom filter…" builds your own conditions on any field (contains, is, greater than, is set…, all or any of them).
 
 ### 2026-11-16

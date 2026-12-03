@@ -504,7 +504,7 @@ This is the complete, tickable list of everything that needs to be built. Each p
 - [x] P2.13.3 boolean, boolean_toggle (switch), upgrade_boolean
 - [x] P2.13.4 selection, radio, badge, priority (stars)
 - [~] P2.13.5 date, datetime (tz-aware), daterange *(date and datetime with the platform pickers, done with P2.10)*
-- [~] P2.13.6 many2one (search, create & edit, open record, `options` no_create/no_open) *(search in the field's domain and avatar variants done; create/open next)*
+- [x] P2.13.6 many2one (search, create & edit, open record, `options` no_create/no_open): search in the field's domain, `Create "…"` (`name_create`), "Create and edit…" and "open" in the related form as a dialog (the screen provides them to widgets through `RelationalContext`), `no_create` / `no_quick_create` / `no_create_edit` / `no_open`, avatar variants
 - [~] P2.13.7 many2many_tags (remove, add by search; also tax tags, avatar tags), many2many_checkboxes *(tags done; tag colours and checkboxes next)*
 - [~] P2.13.8 one2many / many2many inline list (editable sub-list, dialog form) *(done: `editable` lists edited in place through the field widgets, add/remove lines, a row opens the line's form in a dialog otherwise, Odoo's column chooser inside `<column>`s; proven by a quotation created in the browser and priced by Odoo. Next: sections/notes controls (`<control>`), many2many "add existing" dialog)*
 - [~] P2.13.9 html (rich text editor), binary (upload/download), image (preview, crop) *(image shown from Odoo; upload next)*

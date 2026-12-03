@@ -19,10 +19,15 @@ export function FormDialog({
   action,
   onClose,
   onButton,
+  onSaved,
+  onError,
 }: {
   action: WindowAction;
   onClose(): void;
   onButton(record: OdooRecord, button: ButtonNode): void;
+  /** A record form (not a wizard): Save saves it here and hands it back (many2one "create and edit"). */
+  onSaved?(record: OdooRecord): void;
+  onError?(error: unknown): void;
 }) {
   const t = useT();
   const warnings = useOnchangeWarnings();
@@ -45,6 +50,10 @@ export function FormDialog({
     if (!record) return;
     if (button.special === "cancel") return onClose();
     if (record.invalidFields().length) setShowErrors(true);
+    if (button.special === "save" && onSaved) {
+      record.save().then((ok) => (ok ? onSaved(record) : setShowErrors(true)), onError);
+      return;
+    }
     onButton(record, button);
   };
 

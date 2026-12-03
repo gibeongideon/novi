@@ -9,6 +9,12 @@ export interface ComboboxOption {
   label: string;
 }
 
+export interface ComboboxAction {
+  key: string;
+  label: ReactNode;
+  run(text: string): void;
+}
+
 export interface ComboboxProps {
   /** The chosen option's label ("" when empty). */
   value: string;
@@ -19,8 +25,11 @@ export interface ComboboxProps {
   onSearch(text: string): void;
   /** An option was picked, or the text was cleared (`null`). */
   onSelect(option: ComboboxOption | null): void;
-  /** Extra rows under the options (e.g. "Search more…"). */
-  footer?: ReactNode;
+  /**
+   * Commands after the matches ("Create "Acme"", "Create and edit…"), reached with the arrows
+   * like the options; each gets the typed text.
+   */
+  actions?: readonly ComboboxAction[];
   invalid?: string;
   placeholder?: string;
   disabled?: boolean;
@@ -38,7 +47,7 @@ export function Combobox({
   loading,
   onSearch,
   onSelect,
-  footer,
+  actions = [],
   invalid,
   placeholder,
   disabled,
@@ -52,6 +61,15 @@ export function Combobox({
   const [active, setActive] = useState(0);
   useEffect(() => setText(value), [value]);
 
+  const count = options.length + actions.length;
+  const choose = (i: number) => {
+    if (i < options.length) pick(options[i]!);
+    else if (actions[i - options.length]) {
+      setOpen(false);
+      setText(value); // the action's result (a new record) becomes the value; until then, the old one
+      actions[i - options.length]!.run(text);
+    }
+  };
   const pick = (o: ComboboxOption | null) => {
     setOpen(false);
     setText(o?.label ?? "");
@@ -66,7 +84,7 @@ export function Combobox({
         aria-expanded={open}
         aria-controls={listId}
         aria-autocomplete="list"
-        aria-activedescendant={open && options[active] ? `${listId}-${active}` : undefined}
+        aria-activedescendant={open && active < count ? `${listId}-${active}` : undefined}
         aria-label={aria["aria-label"]}
         autoComplete="off"
         value={text}
@@ -85,9 +103,9 @@ export function Combobox({
           setOpen(true);
         }}
         onKeyDown={(e) => {
-          if (e.key === "ArrowDown") setActive((i) => Math.min(i + 1, options.length - 1));
+          if (e.key === "ArrowDown") setActive((i) => Math.min(i + 1, count - 1));
           else if (e.key === "ArrowUp") setActive((i) => Math.max(i - 1, 0));
-          else if (e.key === "Enter" && open && options[active]) pick(options[active]!);
+          else if (e.key === "Enter" && open && active < count) choose(active);
           else if (e.key === "Escape") {
             setOpen(false);
             setText(value);
@@ -126,7 +144,29 @@ export function Combobox({
           {!options.length ? (
             <li className="px-3 py-1.5 text-sm text-text-muted">{loading ? t("loading") : t("noMatches")}</li>
           ) : null}
-          {footer}
+          {actions.map((a, j) => {
+            const i = options.length + j;
+            return (
+              <li
+                key={a.key}
+                id={`${listId}-${i}`}
+                role="option"
+                aria-selected={i === active}
+                className={cn(
+                  "cursor-pointer border-border px-3 py-1.5 text-sm text-primary",
+                  j === 0 && "border-t",
+                  i === active && "bg-surface-sunken",
+                )}
+                onMouseDown={(e) => {
+                  e.preventDefault();
+                  choose(i);
+                }}
+                onMouseEnter={() => setActive(i)}
+              >
+                {a.label}
+              </li>
+            );
+          })}
         </ul>
       ) : null}
     </div>

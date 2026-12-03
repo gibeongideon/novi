@@ -29,6 +29,7 @@ import { ActionMenus } from "./ActionMenus";
 import { OnchangeWarningDialog, useOnchangeWarnings } from "./OnchangeWarning";
 import { type Crumb, PageTitle } from "./PageTitle";
 import { rememberRecent } from "./recent";
+import { RelationalHost } from "./RelationalHost";
 import { useActionRunner } from "./useActionRunner";
 
 /** Records the list showed when one was opened (record pager, P2.10.7). */
@@ -167,96 +168,98 @@ export function FormPage({
   const canArchive = "active" in record.fields;
 
   return (
-    <div className="grid gap-4 p-4 sm:p-6">
-      <div className="flex flex-wrap items-center gap-2">
-        <PageTitle trail={trail} title={title} />
-        {record.dirty || record.isNew ? (
-          <>
-            <Badge tone="warning">{t("unsaved")}</Badge>
-            <Button variant="primary" size="sm" onClick={() => void save()}>
-              {t("save")}
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => {
-                record.discard(); // nothing left to save: leaving isn't held
-                if (record.isNew) return navigate(back);
-                setShowErrors(false);
-              }}
-            >
-              {t("discard")}
-            </Button>
-          </>
-        ) : null}
-        {!record.isNew ? (
-          <ActionMenus
-            count={1}
-            canArchive={canArchive}
-            toolbar={form.data!.toolbar}
-            onDuplicate={() =>
-              void runner.guard(async () => {
-                if (!(await save())) return;
-                navigate(`${base}/${await record.duplicate()}${search}`, { state });
-              })
-            }
-            onArchive={(archived) =>
-              void runner.guard(async () => am.resolve((await record.setArchived(archived)) as never))
-            }
-            onDelete={() =>
-              void runner.guard(async () => {
-                await record.delete();
-                record.discard();
-                navigate(back);
-              })
-            }
-            onToolbar={(item) =>
-              void runner.guard(async () => {
-                if (!(await save())) return;
-                return am.resolve(item.id, { activeModel: record.config.model, activeIds: [record.id!] });
-              })
-            }
-          />
-        ) : null}
-        <span className="ms-auto flex items-center gap-2">
-          {at >= 0 && ids.length > 1 ? (
-            <Pager
-              offset={at}
-              limit={1}
-              total={ids.length}
-              onPrevious={() => navigate(`${base}/${sibling(-1)}${search}`, { state })}
-              onNext={() => navigate(`${base}/${sibling(1)}${search}`, { state })}
+    <RelationalHost>
+      <div className="grid gap-4 p-4 sm:p-6">
+        <div className="flex flex-wrap items-center gap-2">
+          <PageTitle trail={trail} title={title} />
+          {record.dirty || record.isNew ? (
+            <>
+              <Badge tone="warning">{t("unsaved")}</Badge>
+              <Button variant="primary" size="sm" onClick={() => void save()}>
+                {t("save")}
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  record.discard(); // nothing left to save: leaving isn't held
+                  if (record.isNew) return navigate(back);
+                  setShowErrors(false);
+                }}
+              >
+                {t("discard")}
+              </Button>
+            </>
+          ) : null}
+          {!record.isNew ? (
+            <ActionMenus
+              count={1}
+              canArchive={canArchive}
+              toolbar={form.data!.toolbar}
+              onDuplicate={() =>
+                void runner.guard(async () => {
+                  if (!(await save())) return;
+                  navigate(`${base}/${await record.duplicate()}${search}`, { state });
+                })
+              }
+              onArchive={(archived) =>
+                void runner.guard(async () => am.resolve((await record.setArchived(archived)) as never))
+              }
+              onDelete={() =>
+                void runner.guard(async () => {
+                  await record.delete();
+                  record.discard();
+                  navigate(back);
+                })
+              }
+              onToolbar={(item) =>
+                void runner.guard(async () => {
+                  if (!(await save())) return;
+                  return am.resolve(item.id, { activeModel: record.config.model, activeIds: [record.id!] });
+                })
+              }
             />
           ) : null}
-        </span>
+          <span className="ms-auto flex items-center gap-2">
+            {at >= 0 && ids.length > 1 ? (
+              <Pager
+                offset={at}
+                limit={1}
+                total={ids.length}
+                onPrevious={() => navigate(`${base}/${sibling(-1)}${search}`, { state })}
+                onNext={() => navigate(`${base}/${sibling(1)}${search}`, { state })}
+              />
+            ) : null}
+          </span>
+        </div>
+
+        <FormView
+          record={record}
+          onButton={press}
+          onSave={() => void save()}
+          showErrors={showErrors}
+          onError={(e) => void runner.guard(() => Promise.reject(e))}
+          chatter={record.id ? <ChatterSlot model={record.config.model} id={record.id} /> : undefined}
+        />
+
+        <Dialog open={!!confirm} onOpenChange={(open) => !open && setConfirm(null)}>
+          <DialogContent size="sm">
+            <DialogTitle>{confirm?.string ?? t("confirm")}</DialogTitle>
+            <DialogDescription>{confirm?.confirm}</DialogDescription>
+            <DialogFooter>
+              <Button variant="ghost" onClick={() => setConfirm(null)}>
+                {t("cancel")}
+              </Button>
+              <Button variant="primary" onClick={() => confirm && press(confirm)}>
+                {t("ok")}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+        <OnchangeWarningDialog {...warnings} />
+        {runner.ui}
       </div>
-
-      <FormView
-        record={record}
-        onButton={press}
-        onSave={() => void save()}
-        showErrors={showErrors}
-        onError={(e) => void runner.guard(() => Promise.reject(e))}
-        chatter={record.id ? <ChatterSlot model={record.config.model} id={record.id} /> : undefined}
-      />
-
-      <Dialog open={!!confirm} onOpenChange={(open) => !open && setConfirm(null)}>
-        <DialogContent size="sm">
-          <DialogTitle>{confirm?.string ?? t("confirm")}</DialogTitle>
-          <DialogDescription>{confirm?.confirm}</DialogDescription>
-          <DialogFooter>
-            <Button variant="ghost" onClick={() => setConfirm(null)}>
-              {t("cancel")}
-            </Button>
-            <Button variant="primary" onClick={() => confirm && press(confirm)}>
-              {t("ok")}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-      <OnchangeWarningDialog {...warnings} />
-      {runner.ui}
-    </div>
+    </RelationalHost>
   );
 }
 

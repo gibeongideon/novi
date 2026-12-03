@@ -27,7 +27,8 @@
     "@novi/ui": "workspace:*",
     "@novi/views": "workspace:*",
     "lucide-react": "^0.468.0",
-    "react-router-dom": "^6.28.0"
+    "react-router-dom": "^6.28.0",
+    "@novi/fields": "workspace:*"
   },
   "devDependencies": {
     "@tanstack/react-query": "^5.62.0",
@@ -38,8 +39,7 @@
     "jsdom": "^25.0.1",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "@novi/odoo-client": "workspace:*",
-    "@novi/fields": "workspace:*"
+    "@novi/odoo-client": "workspace:*"
   },
   "peerDependencies": {
     "react": "^18.3.1",

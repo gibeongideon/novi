@@ -3,7 +3,7 @@
  * views resolve them, and driven like a user would.
  */
 import { EngineProvider, type SessionTransport } from "@novi/engine";
-import { type FieldProps, fieldRegistry } from "@novi/fields";
+import { type FieldProps, fieldRegistry, type RelationalActions, RelationalContext } from "@novi/fields";
 import { I18nProvider } from "@novi/ui";
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -12,31 +12,40 @@ import { describe, expect, it, vi } from "vitest";
 const transport = {
   getSessionInfo: async () => ({ uid: 2, user_context: { lang: "en_US" } }),
   call: async (_model: string, method: string, c?: { kwargs?: { name?: string } }) =>
-    method === "web_name_search" && "urgent".startsWith(String(c?.kwargs?.name ?? "").toLowerCase())
-      ? [{ id: 9, display_name: "Urgent" }]
-      : [],
+    method === "name_create"
+      ? [42, c?.kwargs?.name]
+      : method === "web_name_search" && "urgent".startsWith(String(c?.kwargs?.name ?? "").toLowerCase())
+        ? [{ id: 9, display_name: "Urgent" }]
+        : [],
   loadAction: async () => ({}),
 } as unknown as SessionTransport;
 
-function show(type: string, widget: string | undefined, props: Partial<FieldProps>) {
+function show(
+  type: string,
+  widget: string | undefined,
+  props: Partial<FieldProps>,
+  relational?: RelationalActions,
+) {
   const W = fieldRegistry.resolve(type, widget).component;
   const onChange = vi.fn();
   render(
     <EngineProvider transport={transport} db="t">
       <I18nProvider>
-        <W
-          name="f"
-          value={false}
-          meta={{ type, string: "Field" } as never}
-          options={{}}
-          mode="edit"
-          readonly={false}
-          required={false}
-          context={{}}
-          label="Field"
-          onChange={onChange}
-          {...props}
-        />
+        <RelationalContext.Provider value={relational}>
+          <W
+            name="f"
+            value={false}
+            meta={{ type, string: "Field" } as never}
+            options={{}}
+            mode="edit"
+            readonly={false}
+            required={false}
+            context={{}}
+            label="Field"
+            onChange={onChange}
+            {...props}
+          />
+        </RelationalContext.Provider>
       </I18nProvider>
     </EngineProvider>,
   );
@@ -123,5 +132,44 @@ describe("field widgets (P2.13)", () => {
 
   it("unknown widgets use the type's widget", () => {
     expect(fieldRegistry.resolve("many2one", "some_future_widget").source).toBe("type");
+  });
+
+  it("many2one: create the typed name, create and edit, open; arch options turn them off", async () => {
+    const relational = {
+      open: vi.fn(),
+      createAndEdit: vi.fn(async () => ({ id: 7, display_name: "Brand new" })),
+    };
+    const meta = { type: "many2one", string: "Customer", relation: "res.partner" } as never;
+    const onChange = show(
+      "many2one",
+      undefined,
+      { meta, value: { id: 3, display_name: "Acme" } },
+      relational,
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Open Acme" }));
+    expect(relational.open).toHaveBeenCalledWith("res.partner", 3, "Acme");
+    const input = screen.getByRole("combobox", { name: "Field" });
+    await userEvent.clear(input);
+    await userEvent.type(input, "Zed");
+    await userEvent.click(await screen.findByRole("option", { name: 'Create "Zed"' }));
+    await vi.waitFor(() => expect(onChange).toHaveBeenLastCalledWith({ id: 42, display_name: "Zed" }));
+    await userEvent.clear(input);
+    await userEvent.type(input, "Zoe");
+    await userEvent.click(await screen.findByRole("option", { name: "Create and edit…" }));
+    expect(relational.createAndEdit).toHaveBeenCalledWith("res.partner", { default_name: "Zoe" }, "Field");
+    await vi.waitFor(() => expect(onChange).toHaveBeenLastCalledWith({ id: 7, display_name: "Brand new" }));
+  });
+
+  it("many2one: no_create and no_open", async () => {
+    const meta = { type: "many2one", string: "Customer", relation: "res.partner" } as never;
+    show(
+      "many2one",
+      undefined,
+      { meta, value: { id: 3, display_name: "Acme" }, options: { no_create: true, no_open: true } },
+      { open: vi.fn(), createAndEdit: vi.fn() },
+    );
+    expect(screen.queryByRole("button", { name: "Open Acme" })).toBeNull();
+    await userEvent.type(screen.getByRole("combobox", { name: "Field" }), "Zed");
+    expect(screen.queryByRole("option", { name: /Create/ })).toBeNull();
   });
 });

@@ -156,6 +156,9 @@ export const en = {
   ssoNotLinked:
     "That sign-in isn't linked to an account in this workspace. Ask your administrator for an invitation, or open your invitation or password-reset email and choose it there.",
   noMatches: "No matches",
+  openRecord: "Open {name}",
+  createNamed: 'Create "{name}"',
+  createAndEdit: "Create and edit…",
   customFilter: "Custom filter",
   addCustomFilter: "Add custom filter…",
   matchRecords: "Match records with",

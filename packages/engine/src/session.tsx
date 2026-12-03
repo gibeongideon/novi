@@ -506,6 +506,20 @@ export function useNameSearch(
   });
 }
 
+/** Odoo's quick create of a related record from its name (`name_create`), as the many2one autocomplete. */
+export function useNameCreate() {
+  const { transport } = useEngine();
+  return useCallback(
+    async (model: string, name: string, context: Record<string, unknown> = {}) => {
+      const [id, display_name] = await transport.call<[number, string]>(model, "name_create", {
+        kwargs: { name, context },
+      });
+      return { id, display_name };
+    },
+    [transport],
+  );
+}
+
 /**
  * The steps of a many2one status bar (`stage_id`): the comodel's records in the field's domain,
  * in the comodel's order, as Odoo's statusbar widget reads them.
