@@ -20,8 +20,17 @@ export const badgeVariants = cva(
   },
 );
 
-export interface BadgeProps extends HTMLAttributes<HTMLSpanElement>, VariantProps<typeof badgeVariants> {}
+export interface BadgeProps extends HTMLAttributes<HTMLSpanElement>, VariantProps<typeof badgeVariants> {
+  /** A colour of NOVI's palette (1–8) for coloured tags; overrides `tone`. */
+  hue?: number;
+}
 
-export function Badge({ className, tone, ...props }: BadgeProps) {
-  return <span className={cn(badgeVariants({ tone }), className)} {...props} />;
+export function Badge({ className, tone, hue, ...props }: BadgeProps) {
+  return (
+    <span
+      className={cn(badgeVariants({ tone }), hue && "novi-tag", className)}
+      data-tone={hue || undefined}
+      {...props}
+    />
+  );
 }

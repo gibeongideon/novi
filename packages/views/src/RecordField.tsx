@@ -9,6 +9,17 @@ import { safeEvaluate } from "@novi/odoo-expr";
 import type { FieldNode } from "@novi/odoo-meta";
 import { useT } from "@novi/ui";
 
+/**
+ * A field's value as widgets take it: an x2many as its records' values (with their ids: tags
+ * read `display_name` and their colour), anything else as the record holds it.
+ */
+export function fieldValue(record: OdooRecord, name: string): unknown {
+  const type = record.fields[name]?.type;
+  return type === "one2many" || type === "many2many"
+    ? record.list(name).records.map((r) => ({ ...r.values, id: r.id }))
+    : record.values[name];
+}
+
 export function RecordField({
   record,
   node,
@@ -36,11 +47,7 @@ export function RecordField({
   return (
     <W
       name={node.name}
-      value={
-        isX2m
-          ? record.list(node.name).records.map((r) => ({ id: r.id, display_name: r.values.display_name }))
-          : record.values[node.name]
-      }
+      value={fieldValue(record, node.name)}
       meta={meta}
       options={options}
       mode="edit"
@@ -58,6 +65,7 @@ export function RecordField({
       }
       owner={{ model: record.config.model, id: record.id }}
       onInvalid={(m) => record.markInvalid(node.name, m)}
+      onChangeValues={(values) => record.update(values)}
       {...(node.filename
         ? {
             fileName: (record.values[node.filename] as string | false) || undefined,

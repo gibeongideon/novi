@@ -37,7 +37,7 @@ import {
 } from "lucide-react";
 import { type ReactNode, useState } from "react";
 
-import { RecordField } from "./RecordField.js";
+import { fieldValue, RecordField } from "./RecordField.js";
 
 const NUMERIC = new Set(["integer", "float", "monetary"]);
 /** Odoo decoration names → NOVI's own tokens (meaning kept, look ours). */
@@ -177,7 +177,7 @@ export function ReadCell({
   return (
     <Cell
       name={node.name}
-      value={record.values[node.name]}
+      value={fieldValue(record, node.name)}
       meta={m}
       options={node.options ?? {}}
       mode="read"

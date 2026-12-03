@@ -18,11 +18,19 @@ import { describe, expect, it, vi } from "vitest";
 const transport = {
   getSessionInfo: async () => ({ uid: 2, user_context: { lang: "en_US" } }),
   call: async (_model: string, method: string, c?: { kwargs?: { name?: string } }) =>
-    method === "name_create"
-      ? [42, c?.kwargs?.name]
-      : method === "web_name_search" && "urgent".startsWith(String(c?.kwargs?.name ?? "").toLowerCase())
-        ? [{ id: 9, display_name: "Urgent" }]
-        : [],
+    method === "web_search_read"
+      ? {
+          records: [
+            { id: 1, display_name: "Email" },
+            { id: 2, display_name: "Phone" },
+          ],
+          length: 2,
+        }
+      : method === "name_create"
+        ? [42, c?.kwargs?.name]
+        : method === "web_name_search" && "urgent".startsWith(String(c?.kwargs?.name ?? "").toLowerCase())
+          ? [{ id: 9, display_name: "Urgent" }]
+          : [],
   loadAction: async () => ({}),
 } as unknown as SessionTransport;
 
@@ -264,5 +272,61 @@ describe("field widgets (P2.13)", () => {
     expect(document.body.textContent).toContain("30.00 / 60.00");
     show("char", "color", { value: "#3366ff", mode: "read" });
     expect(document.body.textContent).toContain("#3366ff");
+  });
+
+  it("tags take Odoo's colour index on NOVI's palette", () => {
+    show("many2many", "many2many_tags", {
+      mode: "read",
+      options: { color_field: "color" },
+      value: [
+        { id: 1, display_name: "VIP", color: 3 } as never,
+        { id: 2, display_name: "Plain", color: 0 } as never,
+      ],
+    });
+    expect(screen.getByText("VIP").closest("[data-tone]")?.getAttribute("data-tone")).toBe("3");
+    expect(screen.getByText("Plain").closest("[data-tone]")).toBeNull();
+  });
+
+  it("many2many_checkboxes: every possible record, ticked when linked", async () => {
+    const onChange = show("many2many", "many2many_checkboxes", {
+      meta: { type: "many2many", relation: "x.channel" } as never,
+      value: [{ id: 1, display_name: "Email" }],
+    });
+    expect(((await screen.findByRole("checkbox", { name: "Email" })) as HTMLInputElement).checked).toBe(true);
+    await userEvent.click(screen.getByRole("checkbox", { name: "Phone" }));
+    expect(onChange).toHaveBeenCalledWith([
+      { id: 1, display_name: "Email" },
+      { id: 2, display_name: "Phone" },
+    ]);
+  });
+
+  it("daterange: start and end in one control; the end goes to its own field", () => {
+    const onChangeValues = vi.fn();
+    show("date", "daterange", {
+      meta: { type: "date", string: "Period" } as never,
+      value: "2026-01-01",
+      options: { end_date_field: "date_to" },
+      context: { date_to: "2026-01-31" },
+      label: "Period",
+      onChangeValues,
+    });
+    const end = screen.getByLabelText("Period to") as HTMLInputElement;
+    expect(end.value).toBe("2026-01-31");
+    fireEvent.change(end, { target: { value: "2026-02-15" } });
+    expect(onChangeValues).toHaveBeenCalledWith({ date_to: "2026-02-15" });
+  });
+
+  it("reference: pick the model, then a record in it", async () => {
+    const onChange = show("reference", undefined, {
+      meta: { type: "reference", string: "Source", selection: [["res.partner", "Contact"]] } as never,
+      label: "Source",
+    });
+    await userEvent.selectOptions(screen.getByLabelText("Source type"), "res.partner");
+    await userEvent.type(screen.getByRole("combobox", { name: "Source" }), "urg");
+    await userEvent.click(await screen.findByRole("option", { name: "Urgent" }));
+    expect(onChange).toHaveBeenLastCalledWith({
+      id: { id: 9, model: "res.partner" },
+      display_name: "Urgent",
+    });
   });
 });

@@ -78,6 +78,37 @@
 }
 
 @layer components {
+  /* Coloured tags (Odoo's tag colour index on NOVI's own app palette, D-23) */
+  .novi-tag {
+    border-color: var(--tag);
+    color: var(--tag);
+    background: color-mix(in srgb, var(--tag) 10%, transparent);
+  }
+  .novi-tag[data-tone="1"] {
+    --tag: var(--novi-app-1-from);
+  }
+  .novi-tag[data-tone="2"] {
+    --tag: var(--novi-app-2-from);
+  }
+  .novi-tag[data-tone="3"] {
+    --tag: var(--novi-app-3-from);
+  }
+  .novi-tag[data-tone="4"] {
+    --tag: var(--novi-app-4-from);
+  }
+  .novi-tag[data-tone="5"] {
+    --tag: var(--novi-app-5-from);
+  }
+  .novi-tag[data-tone="6"] {
+    --tag: var(--novi-app-6-from);
+  }
+  .novi-tag[data-tone="7"] {
+    --tag: var(--novi-app-7-from);
+  }
+  .novi-tag[data-tone="8"] {
+    --tag: var(--novi-app-8-from);
+  }
+
   /* Subtle page backdrop (no banner): faint brand glow from the tenant-overridable tokens */
   .novi-backdrop {
     background: radial-gradient(

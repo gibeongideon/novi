@@ -15,6 +15,7 @@ import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import { type ReactNode, useState } from "react";
 
 import { FormView } from "./FormView.js";
+import { fieldValue } from "./RecordField.js";
 
 export interface KanbanViewProps {
   schema: KanbanSchema;
@@ -378,11 +379,7 @@ function Card({
       <span key={f.name} className={cls}>
         <W
           name={f.name}
-          value={
-            meta.type === "one2many" || meta.type === "many2many"
-              ? record.list(f.name).records.map((r) => ({ id: r.id, display_name: r.values.display_name }))
-              : record.values[f.name]
-          }
+          value={fieldValue(record, f.name)}
           meta={meta}
           options={f.options ?? {}}
           mode="read"

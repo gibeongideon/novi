@@ -2,16 +2,17 @@
 import { BinaryField } from "./BinaryField.js";
 import { BooleanField, ToggleField } from "./BooleanField.js";
 import { ColorField } from "./ColorField.js";
-import { DateField } from "./DateField.js";
+import { DateField, DateRangeField } from "./DateField.js";
 import { FallbackField } from "./FallbackField.js";
 import { HtmlField } from "./HtmlField.js";
 import { ImageField } from "./ImageField.js";
 import { Many2OneAvatarField, Many2OneField } from "./Many2OneField.js";
 import { FloatTimeField, NumberField, PercentageField } from "./NumberField.js";
 import { ProgressBarField } from "./ProgressBarField.js";
+import { ReferenceField } from "./ReferenceField.js";
 import { fieldRegistry } from "./registry.js";
 import { BadgeField, PriorityField, RadioField, SelectionField } from "./SelectionField.js";
-import { TagsField } from "./TagsField.js";
+import { CheckboxesField, TagsField } from "./TagsField.js";
 import { TaxTotalsField } from "./TaxTotalsField.js";
 import { EmailField, MultilineField, PhoneField, TextField, UrlField } from "./TextField.js";
 
@@ -34,7 +35,8 @@ fieldRegistry
   .register({ types: ["many2one"], component: Many2OneField })
   .register({ types: ["image"], component: ImageField })
   .register({ types: ["binary"], component: BinaryField })
-  .register({ types: ["html"], component: HtmlField });
+  .register({ types: ["html"], component: HtmlField })
+  .register({ types: ["reference"], component: ReferenceField });
 
 // named widgets: their own behaviour, or Odoo's names for what a type's widget already does
 // (registered so the coverage scanner counts them as native)
@@ -53,6 +55,8 @@ fieldRegistry
   .register({ widget: "many2one_avatar_user", types: ["many2one"], component: Many2OneAvatarField })
   .register({ widget: "many2one_avatar_employee", types: ["many2one"], component: Many2OneAvatarField })
   .register({ widget: "many2many_tags", types: ["many2many", "one2many"], component: TagsField })
+  .register({ widget: "daterange", types: ["date", "datetime"], component: DateRangeField })
+  .register({ widget: "many2many_checkboxes", types: ["many2many"], component: CheckboxesField })
   .register({ widget: "image", types: ["binary", "image"], component: ImageField })
   .register({ widget: "contact_image", types: ["binary", "image"], component: ImageField })
   .register({ widget: "image_with_media_dialog", types: ["binary", "image"], component: ImageField })

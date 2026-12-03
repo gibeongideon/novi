@@ -31,6 +31,8 @@ export interface FieldProps<V = unknown> {
   compact?: boolean;
   /** Accessible name when the field has no visible label next to it (a title, a field in text). */
   label?: string;
+  /** Sets several fields of the same record at once (one onchange): a date range's end, … */
+  onChangeValues?(values: Record<string, unknown>): void;
   /** Binary fields: the file's name (the arch's `filename` field), if any. */
   fileName?: string;
   /** Binary fields: a new file (base64) or none, with its name, set together. */

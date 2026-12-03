@@ -7,6 +7,7 @@ Format: `- [TaskID] Short description (author)` under a dated heading. Group ent
 ## Unreleased
 
 ### 2026-12-03
+- [P2.13] Tags show their colours (in NOVI's palette) in lists, forms and cards — and lists now show tags at all; option lists as checkboxes; date ranges (from → to) as one field; links to a record of several kinds (pick the kind, then the record).
 - [P2.13.17] Lists Odoo edits in place (tags, taxes, journal items…) can be edited the same way in NOVI: click a row to change it, Enter to save, Escape to cancel; "New" adds a row right in the list. Where Odoo allows it, changing one of several selected rows offers to change them all.
 - [P2.13] Quotations, invoices and purchase orders show Odoo's totals (untaxed amount, each tax, total). Pictures can be changed (contacts, products, employees) and show at once; files can be downloaded and uploaded; formatted text (notes, descriptions) shows safely and can be edited; progress bars and colours show. Safety: formatted text from Odoo is cleaned before NOVI shows it, so a stored script or unsafe link can never run.
 - [P2.13.6] Related fields (customer, product, salesperson…): type a name that doesn't exist and choose Create "…" to add it on the spot, or "Create and edit…" to fill in its full form first; the arrow button opens the chosen record. Odoo's own settings for a field (no create, no open) are respected.
