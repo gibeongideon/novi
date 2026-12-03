@@ -1,8 +1,10 @@
 import {
+  allowed,
   EMPTY_SEARCH,
   RecordList,
   searchQuery,
   type SearchState,
+  useAccess,
   useAction,
   useActionManager,
   useFavorites,
@@ -61,6 +63,7 @@ import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 
 import { ActionMenus } from "./ActionMenus";
 import { OdooFrame } from "./OdooFrame";
+import { PageError } from "./PageError";
 import { type Crumb, PageTitle } from "./PageTitle";
 import { SaveSearchDialog } from "./SaveSearchDialog";
 import { useActionRunner } from "./useActionRunner";
@@ -106,6 +109,7 @@ export function ActionPage({ actionId, trail }: { actionId: number | undefined; 
     searchState,
   );
   const favorites = useFavorites();
+  const rights = useAccess(action.data?.res_model || undefined);
   const [saving, setSaving] = useState(false);
   const setSearch = (next: SearchState) =>
     setParams((p) => {
@@ -125,10 +129,11 @@ export function ActionPage({ actionId, trail }: { actionId: number | undefined; 
       </div>
     );
   }
-  if (action.isError || !action.data) {
+  if (action.isError) return <PageError error={action.error} />;
+  if (!action.data) {
     return (
       <p role="alert" className="p-6 text-danger">
-        {(action.error as Error | null)?.message ?? t("noAction")}
+        {t("noAction")}
       </p>
     );
   }
@@ -154,14 +159,15 @@ export function ActionPage({ actionId, trail }: { actionId: number | undefined; 
     </Button>
   );
   const selected = list?.selectedIds ?? [];
-  const canArchive = !!data && "active" in data.schema.fields;
+  const can = allowed(rights, data?.schema.access);
+  const hasActive = !!data && "active" in data.schema.fields;
   const bulkContext = { activeModel: data?.action.model, activeIds: selected };
 
   return (
     <div className="grid gap-4 p-6">
       <div className="flex flex-wrap items-center gap-2">
         <PageTitle trail={trail} title={a.name} />
-        {data && data.schema.access.create !== false && !selected.length ? (
+        {data && can.create && !selected.length ? (
           <Button
             variant="primary"
             size="sm"
@@ -182,7 +188,7 @@ export function ActionPage({ actionId, trail }: { actionId: number | undefined; 
             <Badge tone="info">{t("selectedCount", { n: selected.length })}</Badge>
             <ActionMenus
               count={selected.length}
-              canArchive={canArchive}
+              can={{ duplicate: can.duplicate, delete: can.delete, archive: can.archive && hasActive }}
               toolbar={data!.toolbar}
               onDuplicate={() => void runner.guard(async () => void (await list.duplicateSelected()))}
               onArchive={(archived) =>
@@ -300,9 +306,7 @@ export function ActionPage({ actionId, trail }: { actionId: number | undefined; 
                   ))}
                 </div>
               ) : view.isError ? (
-                <p role="alert" className="text-danger">
-                  {(view.error as Error).message}
-                </p>
+                <PageError error={view.error} className="grid gap-1" />
               ) : data && list ? (
                 list instanceof RecordList && list.records.length === 0 ? (
                   <div className="grid justify-items-center gap-2 py-12 text-center text-text-muted">
@@ -314,6 +318,8 @@ export function ActionPage({ actionId, trail }: { actionId: number | undefined; 
                   </div>
                 ) : data.schema.viewType === "kanban" ? (
                   <KanbanView
+                    canCreate={can.create}
+                    canEdit={can.edit}
                     schema={data.schema}
                     list={list}
                     evalContext={data.evalContext}
@@ -323,6 +329,7 @@ export function ActionPage({ actionId, trail }: { actionId: number | undefined; 
                   />
                 ) : (
                   <ListView
+                    canEdit={can.edit}
                     schema={data.schema as ListSchema}
                     list={list}
                     evalContext={data.evalContext}

@@ -77,6 +77,8 @@ export interface ListViewProps {
   onButton?(record: OdooRecord, button: ButtonNode): void;
   /** Saving an edited row failed (Odoo's error): the screen shows its error dialog. */
   onError?(error: unknown): void;
+  /** The user may edit these records (P2.15); without it an `editable` list stays read-only. */
+  canEdit?: boolean;
 }
 
 /** A list column: a field, a button, or Odoo's `<column>` (several fields shown together). */
@@ -271,11 +273,12 @@ export function ListView({
   onOpen,
   onButton,
   onError,
+  canEdit = true,
 }: ListViewProps) {
   const t = useT();
   useModel(list);
   // editable lists (P2.13.17): a row is edited in place; another row, Enter or the ✓ saves it
-  const editable = !!schema.editable;
+  const editable = !!schema.editable && canEdit;
   const [showErrors, setShowErrors] = useState(false);
   const [multi, setMulti] = useState<{ list: RecordList; values: Values; count: number } | null>(null);
   const guard = (step: () => Promise<unknown>) => void step().catch((e: unknown) => onError?.(e));

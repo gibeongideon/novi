@@ -156,6 +156,7 @@ export const en = {
   ssoNotLinked:
     "That sign-in isn't linked to an account in this workspace. Ask your administrator for an invitation, or open your invitation or password-reset email and choose it there.",
   noMatches: "No matches",
+  noCreateRight: "You can't create records here. Ask your administrator for access.",
   "view.list": "List",
   "view.kanban": "Cards",
   "view.calendar": "Calendar",

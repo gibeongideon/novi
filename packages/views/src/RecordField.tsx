@@ -25,6 +25,7 @@ export function RecordField({
   node,
   invalid = false,
   labelled = false,
+  mode = "edit",
 }: {
   record: OdooRecord;
   node: FieldNode;
@@ -32,6 +33,8 @@ export function RecordField({
   invalid?: boolean;
   /** A visible label names it already (else the widget gets an accessible name). */
   labelled?: boolean;
+  /** `read` when the user may not edit the record (P2.15). */
+  mode?: "read" | "edit";
 }) {
   const t = useT();
   if (record.isInvisible(node)) return null;
@@ -50,7 +53,7 @@ export function RecordField({
       value={fieldValue(record, node.name)}
       meta={meta}
       options={options}
-      mode="edit"
+      mode={mode}
       readonly={record.isReadonly(node)}
       required={record.isRequired(node)}
       invalid={record.fieldError(node.name) ?? (invalid ? t("requiredField") : undefined)}

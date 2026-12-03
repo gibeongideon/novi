@@ -527,9 +527,9 @@ This is the complete, tickable list of everything that needs to be built. Each p
 **Done when:** Discuss and a spreadsheet dashboard open inside the shell.
 
 ### P2.15 Access handling
-- [ ] P2.15.1 Respect `create/edit/delete/duplicate` arch attrs and `groups` (already filtered by the server)
-- [ ] P2.15.2 `check_access_rights` probes to hide create/edit buttons
-- [ ] P2.15.3 Show AccessError gracefully (no crash, clear message)
+- [x] P2.15.1 Respect `create/edit/delete/duplicate` arch attrs and `groups` (already filtered by the server): one rule (`allowed`) combines them with the user's rights for New, editable rows, quick create, card moves, the form's editability and the Actions menu
+- [x] P2.15.2 `check_access_rights` probes to hide create/edit buttons: Odoo 20's `has_access(operation)` per model, as its own client asks, cached for the session (`useAccess`); a record the user may not edit opens read-only
+- [x] P2.15.3 Show AccessError gracefully (no crash, clear message): a screen that can't load shows NOVI's title for the kind of error and Odoo's own explanation (`PageError`); actions keep the error dialog
 
 **Done when:** a restricted user sees only what Odoo allows.
 

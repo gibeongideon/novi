@@ -1,5 +1,7 @@
 import {
+  allowed,
   type FormTarget,
+  useAccess,
   useActionManager,
   useFormView,
   useLeaveGuard,
@@ -27,6 +29,7 @@ import { useBlocker, useLocation, useNavigate } from "react-router-dom";
 
 import { ActionMenus } from "./ActionMenus";
 import { OnchangeWarningDialog, useOnchangeWarnings } from "./OnchangeWarning";
+import { PageError } from "./PageError";
 import { type Crumb, PageTitle } from "./PageTitle";
 import { rememberRecent } from "./recent";
 import { RelationalHost } from "./RelationalHost";
@@ -83,6 +86,7 @@ export function FormPage({
         : undefined;
   const form = useFormView(target, warnings.show);
   const record = useModel(form.data?.record);
+  const rights = useAccess(target?.model);
   const runner = useActionRunner(() => record?.reload());
   useLeaveGuard(!!record?.touched);
   // leaving by any way (menu, palette, breadcrumbs, pager, back button) saves first, as Odoo does;
@@ -145,13 +149,7 @@ export function FormPage({
       </p>
     );
   }
-  if (form.isError || action.isError) {
-    return (
-      <p role="alert" className="p-6 text-danger">
-        {((form.error ?? action.error) as Error).message}
-      </p>
-    );
-  }
+  if (form.isError || action.isError) return <PageError error={form.error ?? action.error} />;
   if (!record) {
     return (
       <div className="grid gap-4 p-6">
@@ -165,7 +163,15 @@ export function FormPage({
   const at = record.id ? ids.indexOf(record.id) : -1;
   const sibling = (step: number) => ids[(at + step + ids.length) % ids.length];
   const title = record.isNew ? t("newRecord") : String(record.values.display_name ?? "");
-  const canArchive = "active" in record.fields;
+  // what this user may do here: Odoo's rights and the view's attributes (P2.15)
+  const can = allowed(rights, form.data?.schema.access);
+  const readonly = !record.isNew && !can.edit;
+  if (record.isNew && rights && !can.create)
+    return (
+      <p role="alert" className="p-6 text-danger">
+        {t("noCreateRight")}
+      </p>
+    );
 
   return (
     <RelationalHost>
@@ -194,7 +200,11 @@ export function FormPage({
           {!record.isNew ? (
             <ActionMenus
               count={1}
-              canArchive={canArchive}
+              can={{
+                duplicate: can.duplicate,
+                delete: can.delete,
+                archive: can.archive && "active" in record.fields,
+              }}
               toolbar={form.data!.toolbar}
               onDuplicate={() =>
                 void runner.guard(async () => {
@@ -235,6 +245,7 @@ export function FormPage({
 
         <FormView
           record={record}
+          readonly={readonly}
           onButton={press}
           onSave={() => void save()}
           showErrors={showErrors}

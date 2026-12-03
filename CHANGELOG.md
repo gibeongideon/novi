@@ -7,6 +7,7 @@ Format: `- [TaskID] Short description (author)` under a dated heading. Group ent
 ## Unreleased
 
 ### 2026-12-03
+- [P2.15] Access: users only see buttons they can use — no New, Duplicate or Delete where Odoo would refuse, records they can't change open read-only, and a screen they may not see says so clearly ("You don't have access to this", with Odoo's reason) instead of failing. Odoo still checks everything.
 - [P2.14] Odoo's own screens inside NOVI: Discuss, the Dashboards app (spreadsheet dashboards) and every view NOVI doesn't draw yet — calendar, pivot, charts, map, activities — open inside NOVI from the view buttons, marked as Odoo's classic view, with a link to open them full-size. Fixed: screens that offer cards but no list opened an empty form.
 - [P2.13] Field widgets complete: every kind of field Odoo uses in the demo screens shows and edits in NOVI, in forms, lists and cards alike. A gallery in Storybook shows every widget in both modes, generated from the code so it never falls behind.
 - [P2.13.8] Order lines get Odoo's own add buttons (Add Line, Add Section, Add Note) and sections and notes work; lists of linked records (e.g. a product's optional products) add existing records from a search dialog.

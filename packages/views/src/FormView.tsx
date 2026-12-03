@@ -65,6 +65,8 @@ export interface FormViewProps {
   schema?: FormSchema;
   /** An action of the view failed (adding a line…): the screen shows its error dialog. */
   onError?(error: unknown): void;
+  /** The user may not edit this record (Odoo's rights or the view's `edit="0"`, P2.15): shown read-only. */
+  readonly?: boolean;
 }
 
 interface Ctx {
@@ -74,6 +76,7 @@ interface Ctx {
   onButton(button: ButtonNode): void;
   onSave?(): void;
   onError?(error: unknown): void;
+  readonly: boolean;
 }
 const FormCtx = createContext<Ctx | null>(null);
 const useForm = () => useContext(FormCtx)!;
@@ -86,12 +89,13 @@ export function FormView({
   chatter,
   schema = record.config.schema as FormSchema,
   onError,
+  readonly = false,
 }: FormViewProps) {
   useModel(record);
   const invalid = new Set(showErrors ? record.invalidFields() : []);
   const hasChatter = !!chatter && schema.children.some((n) => n.type === "chatter");
   return (
-    <FormCtx.Provider value={{ record, invalid, showErrors, onButton, onSave, onError }}>
+    <FormCtx.Provider value={{ record, invalid, showErrors, onButton, onSave, onError, readonly }}>
       <div className={cn("grid gap-4", hasChatter && "xl:grid-cols-[minmax(0,1fr)_20rem]")}>
         <div className="grid min-w-0 content-start gap-4">
           <Nodes nodes={schema.children} />
@@ -213,7 +217,7 @@ function Header({ nodes }: { nodes: readonly FormNode[] }) {
 }
 
 function Statusbar({ node }: { node: FieldNode }) {
-  const { record, onSave } = useForm();
+  const { record, onSave, readonly: formReadonly } = useForm();
   const meta = record.fields[node.name];
   const value = record.values[node.name] as unknown;
   const isM2o = meta?.type === "many2one";
@@ -226,7 +230,7 @@ function Statusbar({ node }: { node: FieldNode }) {
     : (meta?.selection ?? []).map(([key, label]) => ({ key, label }));
   if (!isM2o && node.statusbarVisible?.length)
     steps = steps.filter((s) => node.statusbarVisible!.includes(String(s.key)) || s.key === current);
-  const clickable = !!node.options?.clickable && !record.isReadonly(node);
+  const clickable = !!node.options?.clickable && !record.isReadonly(node) && !formReadonly;
   return (
     <Stepper
       aria-label={node.string ?? meta?.string}
@@ -363,7 +367,15 @@ function FieldSlot({
   const invalid = line
     ? form.showErrors && line.invalidFields().includes(node.name)
     : form.invalid.has(node.name);
-  return <RecordField record={record} node={node} invalid={invalid} labelled={labelled} />;
+  return (
+    <RecordField
+      record={record}
+      node={node}
+      invalid={invalid}
+      labelled={labelled}
+      mode={form.readonly ? "read" : "edit"}
+    />
+  );
 }
 
 /**
@@ -372,7 +384,7 @@ function FieldSlot({
  * own form in a dialog, as Odoo does. Lines are saved with the record.
  */
 function Lines({ node }: { node: FieldNode }) {
-  const { record, onError } = useForm();
+  const { record, onError, readonly: formReadonly } = useForm();
   const t = useT();
   const [opened, setOpened] = useState<OdooRecord | null>(null);
   const [checkLine, setCheckLine] = useState(false);
@@ -384,7 +396,7 @@ function Lines({ node }: { node: FieldNode }) {
   const chooser = useOptionalColumns(sub, `${record.config.model}.${node.name}`);
   const columns = sub ? visibleColumns(sub, { ...parentCtx, parent: parentCtx as never }, chooser.shown) : [];
   const label = node.string ?? record.fields[node.name]?.string;
-  const readonly = record.isReadonly(node);
+  const readonly = record.isReadonly(node) || formReadonly;
   const inline = !!sub?.editable || !lineForm;
   const canCreate = !readonly && sub?.access.create !== false && node.canCreate !== false;
   const canDelete = !readonly && sub?.access.delete !== false;
@@ -724,13 +736,13 @@ function Markup({ node }: { node: MarkupNode }) {
 
 /** The record's image, or its initials; served by Odoo's `/web/image` route. */
 function AvatarSlot({ node }: { node: MarkupNode }) {
-  const { record } = useForm();
+  const { record, readonly: formReadonly } = useForm();
   const field = findField(node.children, (n) =>
     ["image", "binary"].includes(record.fields[n.name]?.type ?? ""),
   );
   if (!field) return <Nodes nodes={node.children} />;
   // editable: the picture with its upload (the image widget); else the round avatar
-  if (!record.isInvisible(field) && !record.isReadonly(field))
+  if (!record.isInvisible(field) && !record.isReadonly(field) && !formReadonly)
     return (
       <div className="float-end ms-4">
         <FieldSlot node={field} />

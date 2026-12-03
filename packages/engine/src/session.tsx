@@ -28,6 +28,7 @@ import {
   useSyncExternalStore,
 } from "react";
 
+import type { ModelRights } from "./access.js";
 import { ActionManager, type StackEntry } from "./actions.js";
 import { type AuthClient, directAuth, LoginError, type LoginResult } from "./auth.js";
 import { activeCompanyIds, allowedCompanies, readCidsCookie, writeCidsCookie } from "./companies.js";
@@ -537,6 +538,30 @@ export function useRelatedRecords(model: string | undefined, domain: unknown[], 
       ).records,
     staleTime: 60_000,
   });
+}
+
+/**
+ * The user's rights on a model (P2.15): one `has_access` call per operation, as Odoo's client
+ * asks, cached for the session. Undefined while loading; a failing probe counts as allowed
+ * (Odoo enforces every call regardless).
+ */
+export function useAccess(model: string | undefined): ModelRights | undefined {
+  const { transport } = useEngine();
+  const query = useQuery({
+    queryKey: ["access", model],
+    enabled: !!model,
+    staleTime: Infinity,
+    queryFn: async (): Promise<ModelRights> => {
+      const probe = (operation: string) =>
+        transport.call<boolean>(model!, "has_access", { ids: [], kwargs: { operation } }).then(
+          (ok) => ok !== false,
+          () => true,
+        );
+      const [create, write, unlink] = await Promise.all(["create", "write", "unlink"].map(probe));
+      return { create: create!, write: write!, unlink: unlink! };
+    },
+  });
+  return query.data;
 }
 
 /** Saved searches (P2.12.5): save the current search, or delete one (Odoo's `ir.filters`). */

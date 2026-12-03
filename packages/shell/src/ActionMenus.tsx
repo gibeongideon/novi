@@ -22,7 +22,7 @@ import { useState } from "react";
  */
 export function ActionMenus({
   count,
-  canArchive,
+  can,
   toolbar,
   onDuplicate,
   onArchive,
@@ -31,7 +31,8 @@ export function ActionMenus({
 }: {
   /** How many records the actions apply to (delete confirmation). */
   count: number;
-  canArchive: boolean;
+  /** What the user may do here (Odoo's rights and the view, P2.15; archive also needs `active`). */
+  can: { duplicate: boolean; delete: boolean; archive: boolean };
   toolbar: { action: ToolbarItem[]; print: ToolbarItem[] };
   onDuplicate(): void;
   onArchive(archived: boolean): void;
@@ -40,34 +41,41 @@ export function ActionMenus({
 }) {
   const t = useT();
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const ours = can.duplicate || can.archive || can.delete;
   return (
     <>
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button variant="secondary" size="sm">
-            {t("actions")}
-            <ChevronDown aria-hidden />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="start">
-          <DropdownMenuItem onSelect={onDuplicate}>{t("duplicate")}</DropdownMenuItem>
-          {canArchive ? (
-            <>
-              <DropdownMenuItem onSelect={() => onArchive(true)}>{t("archive")}</DropdownMenuItem>
-              <DropdownMenuItem onSelect={() => onArchive(false)}>{t("unarchive")}</DropdownMenuItem>
-            </>
-          ) : null}
-          <DropdownMenuItem className="text-danger" onSelect={() => setConfirmDelete(true)}>
-            {t("delete")}
-          </DropdownMenuItem>
-          {toolbar.action.length ? <DropdownMenuSeparator /> : null}
-          {toolbar.action.map((item) => (
-            <DropdownMenuItem key={item.id} onSelect={() => onToolbar(item)}>
-              {item.name}
-            </DropdownMenuItem>
-          ))}
-        </DropdownMenuContent>
-      </DropdownMenu>
+      {ours || toolbar.action.length ? (
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="secondary" size="sm">
+              {t("actions")}
+              <ChevronDown aria-hidden />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start">
+            {can.duplicate ? (
+              <DropdownMenuItem onSelect={onDuplicate}>{t("duplicate")}</DropdownMenuItem>
+            ) : null}
+            {can.archive ? (
+              <>
+                <DropdownMenuItem onSelect={() => onArchive(true)}>{t("archive")}</DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => onArchive(false)}>{t("unarchive")}</DropdownMenuItem>
+              </>
+            ) : null}
+            {can.delete ? (
+              <DropdownMenuItem className="text-danger" onSelect={() => setConfirmDelete(true)}>
+                {t("delete")}
+              </DropdownMenuItem>
+            ) : null}
+            {ours && toolbar.action.length ? <DropdownMenuSeparator /> : null}
+            {toolbar.action.map((item) => (
+              <DropdownMenuItem key={item.id} onSelect={() => onToolbar(item)}>
+                {item.name}
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      ) : null}
       {toolbar.print.length ? (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>

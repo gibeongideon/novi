@@ -25,6 +25,9 @@ export interface KanbanViewProps {
   onButton?(record: OdooRecord, button: ButtonNode): void;
   /** A save or move was refused (Odoo's error): the screen shows its error dialog. */
   onError?(error: unknown): void;
+  /** The user's rights (P2.15): quick create needs create; moving cards and stars need edit. */
+  canCreate?: boolean;
+  canEdit?: boolean;
 }
 
 /** Odoo's progress-bar colour names → NOVI's tokens. */
@@ -50,7 +53,16 @@ function segments(colors: Record<string, string>, counts: Record<string, number>
 
 type CardNode = FieldNode | ButtonNode | WidgetNode;
 
-export function KanbanView({ schema, list, evalContext = {}, onOpen, onButton, onError }: KanbanViewProps) {
+export function KanbanView({
+  schema,
+  list,
+  evalContext = {},
+  onOpen,
+  onButton,
+  onError,
+  canCreate = true,
+  canEdit = true,
+}: KanbanViewProps) {
   useModel(list);
   const guard = (step: () => Promise<unknown>) => void step().catch((e: unknown) => onError?.(e));
   const card = (rec: OdooRecord, draggable: boolean) => (
@@ -63,6 +75,7 @@ export function KanbanView({ schema, list, evalContext = {}, onOpen, onButton, o
       onOpen={onOpen}
       onButton={onButton}
       guard={guard}
+      canEdit={canEdit}
     />
   );
   if (list instanceof RecordList)
@@ -74,7 +87,7 @@ export function KanbanView({ schema, list, evalContext = {}, onOpen, onButton, o
     );
   const field = list.config.groupBy[0] ?? "";
   // records move between columns only when the column is a plain field (not `date:month`)
-  const canMove = schema.recordsDraggable !== false && !field.includes(":");
+  const canMove = canEdit && schema.recordsDraggable !== false && !field.includes(":");
   return (
     <div className="flex items-start gap-3 overflow-x-auto pb-3">
       {list.groups.map((g, i) => (
@@ -86,6 +99,7 @@ export function KanbanView({ schema, list, evalContext = {}, onOpen, onButton, o
           guard={guard}
           card={(r) => card(r, canMove)}
           canMove={canMove}
+          canCreate={canCreate}
         />
       ))}
     </div>
@@ -99,6 +113,7 @@ function Column({
   guard,
   card,
   canMove,
+  canCreate,
 }: {
   group: Group;
   list: GroupedList;
@@ -106,6 +121,7 @@ function Column({
   guard(step: () => Promise<unknown>): void;
   card(r: OdooRecord): ReactNode;
   canMove: boolean;
+  canCreate: boolean;
 }) {
   const t = useT();
   const [over, setOver] = useState(false);
@@ -126,7 +142,7 @@ function Column({
     );
   const records = group.list instanceof RecordList ? group.list : undefined;
   const sumField = schema.progressbar?.sumField;
-  const canCreate = schema.quickCreate !== false && schema.access.create !== false;
+  const quickCreate = canCreate && schema.quickCreate !== false && schema.access.create !== false;
   return (
     <section
       aria-label={label}
@@ -160,7 +176,7 @@ function Column({
         <h2 className="min-w-0 truncate text-sm font-semibold">{label}</h2>
         <span className="text-sm text-text-muted">{group.count}</span>
         <span className="ms-auto flex items-center">
-          {canCreate ? (
+          {quickCreate ? (
             <Button
               variant="ghost"
               size="icon"
@@ -348,7 +364,9 @@ function Card({
   onOpen,
   onButton,
   guard,
+  canEdit,
 }: {
+  canEdit: boolean;
   record: OdooRecord;
   schema: KanbanSchema;
   evalContext: EvalContext;
@@ -383,7 +401,7 @@ function Card({
           meta={meta}
           options={f.options ?? {}}
           mode="read"
-          readonly={record.isReadonly(f)}
+          readonly={record.isReadonly(f) || !canEdit}
           required={false}
           context={ctx}
           label={f.string ?? meta.string}
