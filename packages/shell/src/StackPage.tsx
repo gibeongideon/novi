@@ -35,7 +35,7 @@ export function StackPage() {
   // an action without a list (settings, a record to edit) opens its form directly
   const a = action.data;
   const base = encodeStack([...stack.slice(0, -1), { action: last.action }]);
-  const formOnly = a && !a.views.some(([, type]) => type === "list");
+  const formOnly = a && a.views.every(([, type]) => type === "form"); // nothing but a form (settings…)
   if (last.resId === undefined && formOnly)
     return (
       <FormPage key={pathname} actionId={last.action} resId={a.resId ?? "new"} trail={trail} base={base} />

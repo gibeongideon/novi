@@ -520,9 +520,9 @@ This is the complete, tickable list of everything that needs to be built. Each p
 **Done when:** every widget has stories, tests and works inside forms and lists.
 
 ### P2.14 Iframe fallback host
-- [ ] P2.14.1 Embed Odoo's own action URL for unsupported client actions/views
-- [ ] P2.14.2 Session sharing (same domain) / gateway-proxied frame (vault mode)
-- [ ] P2.14.3 Clear "classic view" indicator and an "open in new tab" option
+- [x] P2.14.1 Embed Odoo's own action URL for unsupported client actions/views: client actions open `/odoo/action-<id>`; the view switcher offers every view of the action, those NOVI doesn't render yet (calendar, pivot, graph, map, activity, gantt…) as Odoo's classic view (`?view_type=`), and an action with no native view opens in it directly
+- [x] P2.14.2 Session sharing (same domain) / gateway-proxied frame (vault mode): the frame is same-origin in both modes (the gateway proxies Odoo and allows same-origin framing, D-40), so it shares the user's Odoo session; nothing extra to build
+- [x] P2.14.3 Clear "classic view" indicator and an "open in new tab" option (one `OdooFrame` for every case; the switcher marks classic views)
 
 **Done when:** Discuss and a spreadsheet dashboard open inside the shell.
 

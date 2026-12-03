@@ -118,6 +118,18 @@ function fakeOdoo(loggedIn = false): FakeOdoo {
         session = null; // the Odoo session ended while browsing
         throw new SessionExpiredError("Session expired");
       }
+      if (id === 302)
+        return {
+          id,
+          name: "Pipeline",
+          type: "ir.actions.act_window",
+          res_model: "crm.lead",
+          views: [
+            [false, "kanban"],
+            [false, "pivot"],
+          ],
+        } as T;
+      if (id === 303) return { id, name: "Dashboards", type: "ir.actions.client", tag: "x" } as T;
       return {
         id,
         name: id === 300 ? "Quotations" : "Customers",
@@ -363,6 +375,21 @@ describe("palette quick commands and recent items (P2.10.11)", () => {
     await userEvent.keyboard("{Control>}k{/Control}");
     expect(await screen.findByRole("option", { name: "Azure Interior" })).toBeTruthy();
     localStorage.removeItem("novi.recent");
+  });
+});
+
+describe("Odoo's own screens inside NOVI (P2.14)", () => {
+  it("a view NOVI doesn't render yet opens as Odoo's classic view, labelled, in a frame", async () => {
+    renderShell(fakeOdoo(true), "/action/302?view=pivot");
+    const frame = await screen.findByTitle(/Pipeline/);
+    expect(frame.getAttribute("src")).toBe("/odoo/action-302?view_type=pivot");
+    expect(screen.getByText(/shown with Odoo's own interface/)).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Pivot table \(Odoo's classic view\)/ })).toBeTruthy();
+  });
+
+  it("a client action (a dashboard) opens Odoo's screen in the frame", async () => {
+    renderShell(fakeOdoo(true), "/action/303");
+    expect((await screen.findByTitle("Dashboards")).getAttribute("src")).toBe("/odoo/action-303");
   });
 });
 

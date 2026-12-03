@@ -11,13 +11,40 @@ import {
 import type { ListSchema } from "@novi/odoo-meta";
 import { Badge, Button, cn, Pager, Skeleton, useT } from "@novi/ui";
 import { KanbanView, ListView, SearchBar, SearchPanel } from "@novi/views";
-import { ExternalLink, LayoutGrid, List, Plus } from "lucide-react";
+import {
+  BarChart3,
+  CalendarDays,
+  Clock,
+  ExternalLink,
+  GanttChart,
+  Grid3x3,
+  LayoutGrid,
+  List,
+  type LucideIcon,
+  Map as MapIcon,
+  Network,
+  Plus,
+  Table2,
+} from "lucide-react";
 
 /** View types NOVI renders itself (P2.9 list, P2.11 kanban); others stay in Odoo for now. */
 const NATIVE_VIEWS = ["list", "kanban"] as const;
 type NativeView = (typeof NATIVE_VIEWS)[number];
-const VIEW_ICON = { list: List, kanban: LayoutGrid } as const;
-const VIEW_LABEL = { list: "viewList", kanban: "viewKanban" } as const;
+const isNative = (type: string): type is NativeView => (NATIVE_VIEWS as readonly string[]).includes(type);
+/** Every view an action can switch to; those NOVI doesn't render yet open as Odoo's own (P2.14). */
+const VIEW_ICON: Record<string, LucideIcon> = {
+  list: List,
+  kanban: LayoutGrid,
+  calendar: CalendarDays,
+  pivot: Table2,
+  graph: BarChart3,
+  activity: Clock,
+  map: MapIcon,
+  gantt: GanttChart,
+  hierarchy: Network,
+  cohort: Grid3x3,
+  grid: Grid3x3,
+};
 
 /** `?q=` → the search state; anything unreadable means "the action's defaults". */
 function parseSearch(raw: string | null): SearchState | undefined {
@@ -33,6 +60,7 @@ import { useState } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 
 import { ActionMenus } from "./ActionMenus";
+import { OdooFrame } from "./OdooFrame";
 import { type Crumb, PageTitle } from "./PageTitle";
 import { SaveSearchDialog } from "./SaveSearchDialog";
 import { useActionRunner } from "./useActionRunner";
@@ -66,12 +94,17 @@ export function ActionPage({ actionId, trail }: { actionId: number | undefined; 
   // the views NOVI shows natively, in the action's order; `?view=` keeps the user's choice
   const offered = (action.data?.views ?? [])
     .map(([, type]) => type)
-    .filter((type): type is NativeView => (NATIVE_VIEWS as readonly string[]).includes(type));
-  const requested = params.get("view") as NativeView | null;
+    .filter((type) => type !== "form" && type !== "search" && !!VIEW_ICON[type]);
+  const requested = params.get("view");
   const viewType = requested && offered.includes(requested) ? requested : (offered[0] ?? "list");
+  const native = isNative(viewType);
   // the user's search lives in the URL (P2.12.7): shareable, survives reload and back
   const searchState = parseSearch(params.get("q"));
-  const view = useListView(action.data ? actionId : undefined, viewType, searchState);
+  const view = useListView(
+    action.data && native ? actionId : undefined,
+    native ? viewType : "list",
+    searchState,
+  );
   const favorites = useFavorites();
   const [saving, setSaving] = useState(false);
   const setSearch = (next: SearchState) =>
@@ -104,24 +137,10 @@ export function ActionPage({ actionId, trail }: { actionId: number | undefined; 
   // screens Odoo implements in JavaScript (Discuss, dashboards…): Odoo's own screen, embedded and
   // labelled, until NOVI has its own (client action registry, P2.8.5; iframe host, P2.14)
   if (a.type === "ir.actions.client") {
-    const src = `/odoo/action-${a.id}`;
     return (
       <div className="grid h-full grid-rows-[auto_1fr] gap-2 p-4">
-        <div className="flex flex-wrap items-center gap-2">
-          <h1 className="text-xl font-semibold">{a.name}</h1>
-          <p className="text-sm text-text-muted">{t("classicScreen")}</p>
-          <Button asChild variant="secondary" size="sm" className="ms-auto">
-            <a href={src} target="_blank" rel="noreferrer">
-              <ExternalLink aria-hidden />
-              {t("openInNewTab")}
-            </a>
-          </Button>
-        </div>
-        <iframe
-          title={a.name}
-          src={src}
-          className="h-full min-h-[70vh] w-full rounded-lg border border-border bg-surface"
-        />
+        <PageTitle trail={trail} title={a.name} />
+        <OdooFrame src={`/odoo/action-${a.id}`} title={a.name} />
       </div>
     );
   }
@@ -187,13 +206,20 @@ export function ActionPage({ actionId, trail }: { actionId: number | undefined; 
           {offered.length > 1 ? (
             <span role="group" aria-label={t("views")} className="flex rounded-md border border-border">
               {offered.map((type) => {
-                const Icon = VIEW_ICON[type];
+                const Icon = VIEW_ICON[type]!;
                 return (
                   <Button
                     key={type}
                     variant={type === viewType ? "secondary" : "ghost"}
                     size="icon"
-                    aria-label={t(VIEW_LABEL[type])}
+                    aria-label={
+                      isNative(type)
+                        ? t(`view.${type}` as never)
+                        : t("classicView", { name: t(`view.${type}` as never) })
+                    }
+                    title={
+                      isNative(type) ? undefined : t("classicView", { name: t(`view.${type}` as never) })
+                    }
                     aria-pressed={type === viewType}
                     onClick={() =>
                       setParams((p) => {
@@ -208,105 +234,115 @@ export function ActionPage({ actionId, trail }: { actionId: number | undefined; 
               })}
             </span>
           ) : null}
-          {openInOdoo}
+          {native ? openInOdoo : null}
         </span>
       </div>
-      {data?.search ? (
-        <SearchBar
-          search={data.search}
-          state={data.state}
-          onChange={setSearch}
-          fields={data.list.config.models[data.action.model]?.fields ?? {}}
-          favorites={data.favorites}
-          onSaveFavorite={() => setSaving(true)}
-          onDeleteFavorite={(id) =>
-            void runner.guard(async () => {
-              await favorites.remove(id);
-              if (data.state.favorite === id) setSearch({ ...data.state, favorite: undefined });
-              else await view.refetch();
-            })
-          }
+      {!native ? (
+        // a view NOVI doesn't render yet: Odoo's own, in the frame (P2.14)
+        <OdooFrame
+          src={`/odoo/action-${a.id}?view_type=${viewType}`}
+          title={`${a.name} · ${t(`view.${viewType}` as never)}`}
         />
-      ) : null}
-      {saving && data ? (
-        <SaveSearchDialog
-          onClose={() => setSaving(false)}
-          onSave={(draft) =>
-            void runner.guard(async () => {
-              const q = searchQuery(data.search, data.state, data.evalContext, data.favorites);
-              const id = await favorites.save({
-                ...draft,
-                model: data.action.model,
-                actionId: data.action.id,
-                domain: q.domain,
-                groupBy: q.groupBy,
-              });
-              setSaving(false);
-              setSearch({ ...EMPTY_SEARCH, favorite: id }); // Odoo applies the new favourite alone
-            })
-          }
-        />
-      ) : null}
-
-      <div className={cn("grid gap-4", data?.panel && "md:grid-cols-[14rem_minmax(0,1fr)]")}>
-        {data?.panel ? (
-          <aside className="min-w-0 md:sticky md:top-4 md:max-h-[85vh] md:self-start md:overflow-y-auto md:overflow-x-hidden">
-            <SearchPanel
-              sections={data.panel.sections}
-              state={data.state.panel ?? {}}
-              onChange={(panel) => setSearch({ ...data.state, panel })}
+      ) : (
+        <>
+          {data?.search ? (
+            <SearchBar
+              search={data.search}
+              state={data.state}
+              onChange={setSearch}
+              fields={data.list.config.models[data.action.model]?.fields ?? {}}
+              favorites={data.favorites}
+              onSaveFavorite={() => setSaving(true)}
+              onDeleteFavorite={(id) =>
+                void runner.guard(async () => {
+                  await favorites.remove(id);
+                  if (data.state.favorite === id) setSearch({ ...data.state, favorite: undefined });
+                  else await view.refetch();
+                })
+              }
             />
-          </aside>
-        ) : null}
-        <div className="min-w-0">
-          {view.isPending ? (
-            <div className="grid gap-2">
-              {[0, 1, 2, 3, 4].map((i) => (
-                <Skeleton key={i} className="h-9 w-full" />
-              ))}
+          ) : null}
+          {saving && data ? (
+            <SaveSearchDialog
+              onClose={() => setSaving(false)}
+              onSave={(draft) =>
+                void runner.guard(async () => {
+                  const q = searchQuery(data.search, data.state, data.evalContext, data.favorites);
+                  const id = await favorites.save({
+                    ...draft,
+                    model: data.action.model,
+                    actionId: data.action.id,
+                    domain: q.domain,
+                    groupBy: q.groupBy,
+                  });
+                  setSaving(false);
+                  setSearch({ ...EMPTY_SEARCH, favorite: id }); // Odoo applies the new favourite alone
+                })
+              }
+            />
+          ) : null}
+
+          <div className={cn("grid gap-4", data?.panel && "md:grid-cols-[14rem_minmax(0,1fr)]")}>
+            {data?.panel ? (
+              <aside className="min-w-0 md:sticky md:top-4 md:max-h-[85vh] md:self-start md:overflow-y-auto md:overflow-x-hidden">
+                <SearchPanel
+                  sections={data.panel.sections}
+                  state={data.state.panel ?? {}}
+                  onChange={(panel) => setSearch({ ...data.state, panel })}
+                />
+              </aside>
+            ) : null}
+            <div className="min-w-0">
+              {view.isPending ? (
+                <div className="grid gap-2">
+                  {[0, 1, 2, 3, 4].map((i) => (
+                    <Skeleton key={i} className="h-9 w-full" />
+                  ))}
+                </div>
+              ) : view.isError ? (
+                <p role="alert" className="text-danger">
+                  {(view.error as Error).message}
+                </p>
+              ) : data && list ? (
+                list instanceof RecordList && list.records.length === 0 ? (
+                  <div className="grid justify-items-center gap-2 py-12 text-center text-text-muted">
+                    {(helpText(a.help).length ? helpText(a.help) : [t("noRecords")]).map((p, i) => (
+                      <p key={i} className={i === 0 ? "text-base font-medium text-text" : "max-w-md text-sm"}>
+                        {p}
+                      </p>
+                    ))}
+                  </div>
+                ) : data.schema.viewType === "kanban" ? (
+                  <KanbanView
+                    schema={data.schema}
+                    list={list}
+                    evalContext={data.evalContext}
+                    onOpen={(rec) => navigate(`${pathname}/${rec.id}${search}`)}
+                    onButton={(rec, button) => void runner.guard(() => am.executeButton(rec, button))}
+                    onError={(e) => void runner.guard(() => Promise.reject(e))}
+                  />
+                ) : (
+                  <ListView
+                    schema={data.schema as ListSchema}
+                    list={list}
+                    evalContext={data.evalContext}
+                    storageKey={`${data.action.model}.${data.action.id ?? ""}`}
+                    onOpen={(rec) =>
+                      navigate(`${pathname}/${rec.id}${search}`, {
+                        state: { ids: list instanceof RecordList ? list.records.map((r) => r.id) : [] },
+                      })
+                    }
+                    onButton={(rec, button) => void runner.guard(() => am.executeButton(rec, button))}
+                    onError={(e) => void runner.guard(() => Promise.reject(e))}
+                  />
+                )
+              ) : (
+                <p className="text-text-muted">{t("nativeViewSoon")}</p>
+              )}
             </div>
-          ) : view.isError ? (
-            <p role="alert" className="text-danger">
-              {(view.error as Error).message}
-            </p>
-          ) : data && list ? (
-            list instanceof RecordList && list.records.length === 0 ? (
-              <div className="grid justify-items-center gap-2 py-12 text-center text-text-muted">
-                {(helpText(a.help).length ? helpText(a.help) : [t("noRecords")]).map((p, i) => (
-                  <p key={i} className={i === 0 ? "text-base font-medium text-text" : "max-w-md text-sm"}>
-                    {p}
-                  </p>
-                ))}
-              </div>
-            ) : data.schema.viewType === "kanban" ? (
-              <KanbanView
-                schema={data.schema}
-                list={list}
-                evalContext={data.evalContext}
-                onOpen={(rec) => navigate(`${pathname}/${rec.id}${search}`)}
-                onButton={(rec, button) => void runner.guard(() => am.executeButton(rec, button))}
-                onError={(e) => void runner.guard(() => Promise.reject(e))}
-              />
-            ) : (
-              <ListView
-                schema={data.schema as ListSchema}
-                list={list}
-                evalContext={data.evalContext}
-                storageKey={`${data.action.model}.${data.action.id ?? ""}`}
-                onOpen={(rec) =>
-                  navigate(`${pathname}/${rec.id}${search}`, {
-                    state: { ids: list instanceof RecordList ? list.records.map((r) => r.id) : [] },
-                  })
-                }
-                onButton={(rec, button) => void runner.guard(() => am.executeButton(rec, button))}
-                onError={(e) => void runner.guard(() => Promise.reject(e))}
-              />
-            )
-          ) : (
-            <p className="text-text-muted">{t("nativeViewSoon")}</p>
-          )}
-        </div>
-      </div>
+          </div>
+        </>
+      )}
       {runner.ui}
     </div>
   );

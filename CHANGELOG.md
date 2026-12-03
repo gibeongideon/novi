@@ -7,6 +7,7 @@ Format: `- [TaskID] Short description (author)` under a dated heading. Group ent
 ## Unreleased
 
 ### 2026-12-03
+- [P2.14] Odoo's own screens inside NOVI: Discuss, the Dashboards app (spreadsheet dashboards) and every view NOVI doesn't draw yet — calendar, pivot, charts, map, activities — open inside NOVI from the view buttons, marked as Odoo's classic view, with a link to open them full-size. Fixed: screens that offer cards but no list opened an empty form.
 - [P2.13] Field widgets complete: every kind of field Odoo uses in the demo screens shows and edits in NOVI, in forms, lists and cards alike. A gallery in Storybook shows every widget in both modes, generated from the code so it never falls behind.
 - [P2.13.8] Order lines get Odoo's own add buttons (Add Line, Add Section, Add Note) and sections and notes work; lists of linked records (e.g. a product's optional products) add existing records from a search dialog.
 - [P2.13] Tags show their colours (in NOVI's palette) in lists, forms and cards — and lists now show tags at all; option lists as checkboxes; date ranges (from → to) as one field; links to a record of several kinds (pick the kind, then the record).
