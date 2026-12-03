@@ -7,21 +7,37 @@
  * Not here: inline editing (needs the edit widgets, P2.13), the pager and bulk actions (the
  * screen's control bar).
  */
-import { type Group, GroupedList, type OdooRecord, RecordList, useModel } from "@novi/engine";
+import { type Group, GroupedList, type OdooRecord, RecordList, useModel, type Values } from "@novi/engine";
 import { fieldRegistry } from "@novi/fields";
 import { type EvalContext, evaluateBool } from "@novi/odoo-expr";
-import type { ButtonNode, ColumnNode, FieldNode, ListSchema } from "@novi/odoo-meta";
+import type { ButtonNode, ColumnNode, FieldNode, ListSchema, WidgetNode } from "@novi/odoo-meta";
 import {
   Button,
   cn,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogTitle,
   DropdownMenu,
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuTrigger,
   useT,
 } from "@novi/ui";
-import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, Columns3, GripVertical } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUp,
+  Check,
+  ChevronDown,
+  ChevronRight,
+  Columns3,
+  GripVertical,
+  X,
+} from "lucide-react";
 import { type ReactNode, useState } from "react";
+
+import { RecordField } from "./RecordField.js";
 
 const NUMERIC = new Set(["integer", "float", "monetary"]);
 /** Odoo decoration names → NOVI's own tokens (meaning kept, look ours). */
@@ -59,6 +75,8 @@ export interface ListViewProps {
   storageKey?: string;
   onOpen?(record: OdooRecord): void;
   onButton?(record: OdooRecord, button: ButtonNode): void;
+  /** Saving an edited row failed (Odoo's error): the screen shows its error dialog. */
+  onError?(error: unknown): void;
 }
 
 /** A list column: a field, a button, or Odoo's `<column>` (several fields shown together). */
@@ -245,9 +263,45 @@ export function OptionalColumnsMenu({
   );
 }
 
-export function ListView({ schema, list, evalContext = {}, storageKey, onOpen, onButton }: ListViewProps) {
+export function ListView({
+  schema,
+  list,
+  evalContext = {},
+  storageKey,
+  onOpen,
+  onButton,
+  onError,
+}: ListViewProps) {
   const t = useT();
   useModel(list);
+  // editable lists (P2.13.17): a row is edited in place; another row, Enter or the ✓ saves it
+  const editable = !!schema.editable;
+  const [showErrors, setShowErrors] = useState(false);
+  const [multi, setMulti] = useState<{ list: RecordList; values: Values; count: number } | null>(null);
+  const guard = (step: () => Promise<unknown>) => void step().catch((e: unknown) => onError?.(e));
+  const startEdit = (records: RecordList, rec: OdooRecord) =>
+    guard(async () => setShowErrors(!(await records.edit(rec))));
+  const save = (records: RecordList) =>
+    guard(async () => {
+      const rec = records.editing;
+      if (!rec) return;
+      // multi-edit: the change goes to every selected row, once confirmed (as Odoo)
+      if (
+        schema.multiEdit &&
+        rec.id &&
+        rec.dirty &&
+        records.selection.has(rec.id) &&
+        records.selection.size > 1
+      ) {
+        setMulti({
+          list: records,
+          values: Object.fromEntries(rec.dirtyFields().map((f) => [f, rec.values[f]])),
+          count: records.selection.size,
+        });
+        return;
+      }
+      setShowErrors(!(await records.saveEditing()));
+    });
   const chooser = useOptionalColumns(schema, storageKey);
   const { shown, optional } = chooser;
   const [dragged, setDragged] = useState<number | null>(null);
@@ -280,15 +334,32 @@ export function ListView({ schema, list, evalContext = {}, storageKey, onOpen, o
   };
 
   const row = (rec: OdooRecord, records: RecordList, index: number, depth: number) => {
+    if (records.editing === rec)
+      return (
+        <EditingRow
+          key={rec.id ?? rec.virtualId}
+          record={rec}
+          columns={columns}
+          fields={schema.fields}
+          leading={1 + (canDrag ? 1 : 0)}
+          showErrors={showErrors}
+          onSave={() => save(records)}
+          onDiscard={() => {
+            records.discardEditing();
+            setShowErrors(false);
+          }}
+        />
+      );
     const ctx = { ...evalContext, ...rec.evalValues() };
     const id = rec.id!;
     const selected = records.selection.has(id);
+    const open = editable ? () => startEdit(records, rec) : onOpen ? () => onOpen(rec) : undefined;
     return (
       <tr
         key={rec.id ?? rec.virtualId}
-        tabIndex={onOpen ? 0 : undefined}
-        onClick={onOpen ? () => onOpen(rec) : undefined}
-        onKeyDown={onOpen ? (e) => e.key === "Enter" && onOpen(rec) : undefined}
+        tabIndex={open ? 0 : undefined}
+        onClick={open}
+        onKeyDown={open ? (e) => e.key === "Enter" && open() : undefined}
         onDragOver={canDrag ? (e) => e.preventDefault() : undefined}
         onDrop={
           canDrag && dragged !== null
@@ -300,7 +371,7 @@ export function ListView({ schema, list, evalContext = {}, storageKey, onOpen, o
         }
         className={cn(
           "border-t border-border",
-          onOpen && "cursor-pointer hover:bg-surface-sunken focus-visible:bg-surface-sunken",
+          open && "cursor-pointer hover:bg-surface-sunken focus-visible:bg-surface-sunken",
           selected && "bg-surface-sunken",
           decorations(schema.decorations, ctx),
         )}
@@ -341,7 +412,7 @@ export function ListView({ schema, list, evalContext = {}, storageKey, onOpen, o
             </td>
           );
         })}
-        {optional.length ? <td /> : null}
+        {optional.length || editable ? <td /> : null}
       </tr>
     );
   };
@@ -374,7 +445,7 @@ export function ListView({ schema, list, evalContext = {}, storageKey, onOpen, o
               </td>
             ),
           )}
-          {optional.length ? <td /> : null}
+          {optional.length || editable ? <td /> : null}
         </tr>,
       ];
       if (!group.folded && group.list) {
@@ -453,7 +524,7 @@ export function ListView({ schema, list, evalContext = {}, storageKey, onOpen, o
                 </th>
               );
             })}
-            {optional.length ? (
+            {optional.length || editable ? (
               <th scope="col" className="w-8 px-2">
                 <OptionalColumnsMenu fields={schema.fields} columns={chooser} />
               </th>
@@ -473,11 +544,100 @@ export function ListView({ schema, list, evalContext = {}, storageKey, onOpen, o
                   {c.type === "field" ? total(c, pageTotals[i]) : null}
                 </td>
               ))}
-              {optional.length ? <td /> : null}
+              {optional.length || editable ? <td /> : null}
             </tr>
           </tfoot>
         ) : null}
       </table>
+      {multi ? (
+        <Dialog open onOpenChange={(o) => !o && setMulti(null)}>
+          <DialogContent size="sm">
+            <DialogTitle>{t("multiEditTitle", { n: multi.count })}</DialogTitle>
+            <DialogDescription>{t("multiEditBody")}</DialogDescription>
+            <DialogFooter>
+              <Button variant="ghost" onClick={() => setMulti(null)}>
+                {t("cancel")}
+              </Button>
+              <Button
+                variant="primary"
+                onClick={() => {
+                  const m = multi;
+                  setMulti(null);
+                  guard(() => m.list.writeSelected(m.values)); // reloads the rows
+                }}
+              >
+                {t("updateAll", { n: multi.count })}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      ) : null}
     </div>
+  );
+}
+
+/** The row being edited in place: each field through its widget, ✓ saves, ✕ discards. */
+function EditingRow({
+  record,
+  columns,
+  fields,
+  leading,
+  showErrors,
+  onSave,
+  onDiscard,
+}: {
+  record: OdooRecord;
+  columns: Column[];
+  fields: ListSchema["fields"];
+  leading: number;
+  showErrors: boolean;
+  onSave(): void;
+  onDiscard(): void;
+}) {
+  const t = useT();
+  useModel(record);
+  const invalid = new Set(showErrors ? record.invalidFields() : []);
+  const ctx = record.evalContext();
+  const cell = (c: Column | FieldNode | ButtonNode | WidgetNode): ReactNode =>
+    c.type === "field" ? (
+      <RecordField record={record} node={c} invalid={invalid.has(c.name)} />
+    ) : c.type === "column" ? (
+      <div className="grid gap-1">
+        {c.children.map((child, i) => (
+          <div key={i}>{cell(child)}</div>
+        ))}
+      </div>
+    ) : c.type === "button" ? (
+      <ReadCell record={record} node={c} fields={fields} context={ctx} />
+    ) : null;
+  return (
+    <tr
+      className="border-t border-border bg-surface-sunken/50"
+      onKeyDown={(e) => {
+        if (e.key === "Escape") onDiscard();
+        else if (e.key === "Enter" && !(e.target instanceof HTMLTextAreaElement)) {
+          (e.target as HTMLElement).blur?.(); // the field commits its value first
+          onSave();
+        } else return;
+        e.preventDefault();
+      }}
+    >
+      {Array.from({ length: leading }, (_, i) => (
+        <td key={i} />
+      ))}
+      {columns.map((c, i) => (
+        <td key={i} className="min-w-28 px-1 py-1 align-top">
+          {cell(c)}
+        </td>
+      ))}
+      <td className="whitespace-nowrap px-1 py-1 align-top">
+        <Button variant="ghost" size="icon" aria-label={t("save")} onClick={onSave}>
+          <Check aria-hidden />
+        </Button>
+        <Button variant="ghost" size="icon" aria-label={t("discard")} onClick={onDiscard}>
+          <X aria-hidden />
+        </Button>
+      </td>
+    </tr>
   );
 }

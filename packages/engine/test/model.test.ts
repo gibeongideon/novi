@@ -373,6 +373,40 @@ describe("RecordList (P2.5.2)", () => {
   });
 });
 
+describe("RecordList editing in place (P2.13.17)", () => {
+  it("adds a row from Odoo's defaults, saves it, and saves the edited row before another", async () => {
+    let saved = 100;
+    const { rpc, calls } = fakeRpc({
+      onchange: { value: { name: "New default", qty: 1 } },
+      web_save: () => [{ ...row(), id: ++saved }],
+    });
+    const list = new RecordList(rpc, { ...config, limit: 80 });
+    list.records = [new OdooRecord(rpc, config, row())];
+    list.length = 1;
+    const fresh = (await list.addNew("top"))!;
+    expect(list.records[0]).toBe(fresh);
+    expect(list.editing).toBe(fresh);
+    expect(fresh.values.name).toBe("New default");
+
+    // starting another row saves the new one first
+    expect(await list.edit(list.records[1]!)).toBe(true);
+    expect(fresh.id).toBe(101);
+    expect(list.length).toBe(2);
+    expect(calls.filter((c) => c.method === "web_save")).toHaveLength(1);
+
+    // an untouched row is left without a call; changes are discarded on request
+    list.records[1]!.update({ name: "changed" });
+    list.discardEditing();
+    expect(list.records[1]!.dirty).toBe(false);
+    expect(list.editing).toBeUndefined();
+
+    // a new row that is dropped disappears
+    await list.addNew("bottom");
+    list.discardEditing();
+    expect(list.records).toHaveLength(2);
+  });
+});
+
 describe("GroupedList (P2.5.3)", () => {
   it("reads groups with counts and aggregates, unfolds them lazily, nests group-bys", async () => {
     const groups = [

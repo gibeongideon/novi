@@ -143,7 +143,17 @@ export function ActionPage({ actionId, trail }: { actionId: number | undefined; 
       <div className="flex flex-wrap items-center gap-2">
         <PageTitle trail={trail} title={a.name} />
         {data && data.schema.access.create !== false && !selected.length ? (
-          <Button variant="primary" size="sm" onClick={() => navigate(`${pathname}/new${search}`)}>
+          <Button
+            variant="primary"
+            size="sm"
+            onClick={() => {
+              // an editable list adds the row in place (top or bottom, as the view says); else the form
+              const editable = data.schema.viewType === "list" ? data.schema.editable : undefined;
+              if (editable && list instanceof RecordList)
+                void runner.guard(async () => void (await list.addNew(editable)));
+              else navigate(`${pathname}/new${search}`);
+            }}
+          >
             <Plus aria-hidden />
             {t("newRecord")}
           </Button>
@@ -260,7 +270,7 @@ export function ActionPage({ actionId, trail }: { actionId: number | undefined; 
               {(view.error as Error).message}
             </p>
           ) : data && list ? (
-            list instanceof RecordList && list.length === 0 ? (
+            list instanceof RecordList && list.records.length === 0 ? (
               <div className="grid justify-items-center gap-2 py-12 text-center text-text-muted">
                 {(helpText(a.help).length ? helpText(a.help) : [t("noRecords")]).map((p, i) => (
                   <p key={i} className={i === 0 ? "text-base font-medium text-text" : "max-w-md text-sm"}>
@@ -289,6 +299,7 @@ export function ActionPage({ actionId, trail }: { actionId: number | undefined; 
                   })
                 }
                 onButton={(rec, button) => void runner.guard(() => am.executeButton(rec, button))}
+                onError={(e) => void runner.guard(() => Promise.reject(e))}
               />
             )
           ) : (

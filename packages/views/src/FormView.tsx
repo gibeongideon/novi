@@ -9,7 +9,6 @@
  */
 import { type OdooRecord, useModel, useRelatedRecords } from "@novi/engine";
 import { binaryStamp, type BinaryValue, fieldRegistry } from "@novi/fields";
-import { safeEvaluate } from "@novi/odoo-expr";
 import type {
   ButtonNode,
   FieldNode,
@@ -45,6 +44,7 @@ import {
   useOptionalColumns,
   visibleColumns,
 } from "./ListView.js";
+import { RecordField } from "./RecordField.js";
 
 const NUMERIC = new Set(["integer", "float", "monetary"]);
 
@@ -352,53 +352,15 @@ function FieldSlot({
 }) {
   const form = useForm();
   const record = line ?? form.record;
-  const invalid = line ? new Set(form.showErrors ? line.invalidFields() : []) : form.invalid;
-  const t = useT();
   if (record.isInvisible(node)) return null;
   const meta = record.fields[node.name];
   if (!meta) return null;
-  const isX2m = meta.type === "one2many" || meta.type === "many2many";
-  if (isX2m && !asTags(node, meta.type)) return <Lines node={node} />;
-  const ctx = record.evalContext();
-  const options = node.optionsExpr
-    ? (safeEvaluate(node.optionsExpr, ctx, {}) as Record<string, unknown>)
-    : (node.options ?? {});
-  const W = fieldRegistry.resolve(meta.type, node.widget).component;
-  const relational = ["many2one", "many2many", "one2many"].includes(meta.type);
-  return (
-    <W
-      name={node.name}
-      value={
-        isX2m
-          ? record.list(node.name).records.map((r) => ({ id: r.id, display_name: r.values.display_name }))
-          : record.values[node.name]
-      }
-      meta={meta}
-      options={options}
-      mode="edit"
-      readonly={record.isReadonly(node)}
-      required={record.isRequired(node)}
-      invalid={record.fieldError(node.name) ?? (invalid.has(node.name) ? t("requiredField") : undefined)}
-      context={ctx}
-      domain={relational ? record.fieldDomain(node) : undefined}
-      placeholder={node.placeholder}
-      label={labelled ? undefined : (node.string ?? meta.string)}
-      onChange={(v) =>
-        isX2m
-          ? record.list(node.name).replaceWith(v as { id: number; display_name?: string }[])
-          : record.update({ [node.name]: v })
-      }
-      owner={{ model: record.config.model, id: record.id }}
-      onInvalid={(m) => record.markInvalid(node.name, m)}
-      {...(node.filename
-        ? {
-            fileName: (record.values[node.filename] as string | false) || undefined,
-            onChangeFile: (content: string | false, name: string | false) =>
-              record.update({ [node.name]: content, [node.filename!]: name }),
-          }
-        : {})}
-    />
-  );
+  if ((meta.type === "one2many" || meta.type === "many2many") && !asTags(node, meta.type))
+    return <Lines node={node} />;
+  const invalid = line
+    ? form.showErrors && line.invalidFields().includes(node.name)
+    : form.invalid.has(node.name);
+  return <RecordField record={record} node={node} invalid={invalid} labelled={labelled} />;
 }
 
 /**

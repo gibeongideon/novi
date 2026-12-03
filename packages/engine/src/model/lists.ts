@@ -66,6 +66,7 @@ export class RecordList extends Observable {
     });
     const recordConfig = { ...this.config, spec: this.config.spec };
     this.records = r.records.map((row) => new OdooRecord(this.rpc, recordConfig, row));
+    this.editing = undefined; // the rows were read again
     this.length = r.length;
     this.loading = false;
     for (const id of [...this.selection])
@@ -98,8 +99,53 @@ export class RecordList extends Observable {
     return this;
   }
 
+  /** The row being edited in place (`editable` lists, P2.13.17). */
+  editing: OdooRecord | undefined;
+
+  /** Starts editing a row; the row being edited is saved first (false: it was refused, stay). */
+  async edit(record: OdooRecord): Promise<boolean> {
+    if (this.editing === record) return true;
+    if (!(await this.saveEditing())) return false;
+    this.editing = record;
+    this.notify();
+    return true;
+  }
+
+  /** A new row from Odoo's defaults, at the top or the bottom (the view's `editable`), being edited. */
+  async addNew(where: "top" | "bottom" = "top"): Promise<OdooRecord | undefined> {
+    if (!(await this.saveEditing())) return undefined;
+    const record = await OdooRecord.createWithDefaults(this.rpc, this.config);
+    this.records = where === "top" ? [record, ...this.records] : [...this.records, record];
+    this.editing = record;
+    this.notify();
+    return record;
+  }
+
+  /** Saves the row being edited and stops editing; false when Odoo or a required field refuses. */
+  async saveEditing(): Promise<boolean> {
+    const record = this.editing;
+    if (!record) return true;
+    const wasNew = record.isNew;
+    if ((record.dirty || wasNew) && !(await record.save())) return false;
+    if (wasNew) this.length++;
+    this.editing = undefined;
+    this.notify();
+    return true;
+  }
+
+  /** Drops the row's changes (a new row disappears) and stops editing. */
+  discardEditing(): void {
+    const record = this.editing;
+    if (!record) return;
+    if (record.isNew) this.records = this.records.filter((r) => r !== record);
+    else record.discard();
+    this.editing = undefined;
+    this.notify();
+  }
+
   /** Moves to the page starting at `offset` (clamped to the list). */
   async goTo(offset: number): Promise<this> {
+    if (!(await this.saveEditing())) return this; // as Odoo: the edited row is saved before moving
     this.offset = Math.max(0, Math.min(offset, Math.max(0, this.length - 1)));
     return this.load();
   }
@@ -114,7 +160,8 @@ export class RecordList extends Observable {
   }
 
   /** Sorts by a field; clicking the same field again flips the direction (Odoo's column header). */
-  sortBy(field: string): Promise<this> {
+  async sortBy(field: string): Promise<this> {
+    if (!(await this.saveEditing())) return this;
     const [first] = (this.order ?? "").split(",");
     const [current, dir] = (first ?? "").trim().split(/\s+/);
     this.order = `${field} ${current === field && dir?.toUpperCase() !== "DESC" ? "DESC" : "ASC"}`;
