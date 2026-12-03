@@ -7,6 +7,7 @@ Format: `- [TaskID] Short description (author)` under a dated heading. Group ent
 ## Unreleased
 
 ### 2026-12-03
+- [P2.13] Field widgets complete: every kind of field Odoo uses in the demo screens shows and edits in NOVI, in forms, lists and cards alike. A gallery in Storybook shows every widget in both modes, generated from the code so it never falls behind.
 - [P2.13.8] Order lines get Odoo's own add buttons (Add Line, Add Section, Add Note) and sections and notes work; lists of linked records (e.g. a product's optional products) add existing records from a search dialog.
 - [P2.13] Tags show their colours (in NOVI's palette) in lists, forms and cards — and lists now show tags at all; option lists as checkboxes; date ranges (from → to) as one field; links to a record of several kinds (pick the kind, then the record).
 - [P2.13.17] Lists Odoo edits in place (tags, taxes, journal items…) can be edited the same way in NOVI: click a row to change it, Enter to save, Escape to cancel; "New" adds a row right in the list. Where Odoo allows it, changing one of several selected rows offers to change them all.
