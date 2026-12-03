@@ -214,6 +214,15 @@ export interface ListSchema extends ViewBase {
    * record (the many2one's model), e.g. `<groupby name="move_id">` → `account.move`.
    */
   groupRows: Record<string, { model: string; nodes: (FieldNode | ButtonNode)[] }>;
+  /** Inline x2many lists: the "add a line" choices (`<control><create>`); absent = one plain "add". */
+  controls?: ListControl[];
+}
+
+/** One "add" choice of an x2many list: its label and the context its new line starts with. */
+export interface ListControl extends Modifiers {
+  string: string;
+  /** `{'default_display_type': 'line_section'}`: the new line's starting values. */
+  context?: string;
 }
 
 /** Several fields shown together in one list column (`<column>`). */

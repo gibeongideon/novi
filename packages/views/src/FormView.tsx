@@ -9,12 +9,14 @@
  */
 import { type OdooRecord, useModel, useRelatedRecords } from "@novi/engine";
 import { binaryStamp, type BinaryValue, fieldRegistry } from "@novi/fields";
+import { safeEvaluate, truthy } from "@novi/odoo-expr";
 import type {
   ButtonNode,
   FieldNode,
   FormNode,
   FormSchema,
   GroupNode,
+  ListControl,
   ListSchema,
   MarkupNode,
   SettingsNode,
@@ -44,6 +46,7 @@ import {
   useOptionalColumns,
   visibleColumns,
 } from "./ListView.js";
+import { PickRecords } from "./PickRecords.js";
 import { RecordField } from "./RecordField.js";
 
 const NUMERIC = new Set(["integer", "float", "monetary"]);
@@ -373,6 +376,7 @@ function Lines({ node }: { node: FieldNode }) {
   const t = useT();
   const [opened, setOpened] = useState<OdooRecord | null>(null);
   const [checkLine, setCheckLine] = useState(false);
+  const [picking, setPicking] = useState(false);
   const list = record.list(node.name);
   const sub = node.views?.list as ListSchema | undefined;
   const lineForm = node.views?.form as FormSchema | undefined;
@@ -394,14 +398,18 @@ function Lines({ node }: { node: FieldNode }) {
       </div>
     ) : null;
   }
-  const add = async () => {
+  const isMany2many = record.fields[node.name]?.type === "many2many";
+  /** A new line; a control's context (`default_display_type`…) gives its starting values. */
+  const add = async (control?: ListControl) => {
     try {
-      const line = await list.addWithDefaults();
+      const values = control?.context ? defaultsFrom(control.context, parentCtx) : {};
+      const line = await list.addWithDefaults(values);
       if (!inline) setOpened(line);
     } catch (e) {
       onError?.(e);
     }
   };
+  const controls = (sub?.controls ?? []).filter((c) => !holdsExpr(c.invisible, parentCtx));
   const closeLine = () => {
     if (opened?.invalidFields().length) return setCheckLine(true); // Odoo keeps the dialog open
     setCheckLine(false);
@@ -497,12 +505,40 @@ function Lines({ node }: { node: FieldNode }) {
         </table>
       </div>
       {canCreate ? (
-        <div>
-          <Button variant="ghost" size="sm" onClick={() => void add()}>
-            <Plus aria-hidden />
-            {t("addLine")}
-          </Button>
+        <div className="flex flex-wrap gap-1">
+          {isMany2many ? (
+            // a many2many links records that exist (Odoo's "Add a line" opens a picker)
+            <Button variant="ghost" size="sm" onClick={() => setPicking(true)}>
+              <Plus aria-hidden />
+              {t("addLine")}
+            </Button>
+          ) : controls.length ? (
+            controls.map((c, i) => (
+              <Button key={i} variant="ghost" size="sm" onClick={() => void add(c)}>
+                <Plus aria-hidden />
+                {c.string}
+              </Button>
+            ))
+          ) : (
+            <Button variant="ghost" size="sm" onClick={() => void add()}>
+              <Plus aria-hidden />
+              {t("addLine")}
+            </Button>
+          )}
         </div>
+      ) : null}
+      {picking ? (
+        <PickRecords
+          model={list.relation}
+          title={label ?? ""}
+          exclude={list.records.map((r) => r.id).filter((id): id is number => typeof id === "number")}
+          domain={record.fieldDomain(node)}
+          onClose={() => setPicking(false)}
+          onPick={(rows) => {
+            setPicking(false);
+            for (const row of rows) list.link(row);
+          }}
+        />
       ) : null}
       {opened && lineForm ? (
         <Dialog open onOpenChange={(open) => !open && closeLine()}>
@@ -753,3 +789,16 @@ function Settings({ node }: { node: SettingsNode }) {
     </div>
   );
 }
+
+/** `{'default_display_type': 'line_section'}` → `{display_type: 'line_section'}` (a new line's start). */
+function defaultsFrom(context: string, ctx: Record<string, unknown>): Record<string, unknown> {
+  const v = safeEvaluate(context, { ...ctx, parent: ctx as never } as never, {}) as Record<string, unknown>;
+  return Object.fromEntries(
+    Object.entries(v && typeof v === "object" ? v : {})
+      .filter(([k]) => k.startsWith("default_"))
+      .map(([k, x]) => [k.slice("default_".length), x]),
+  );
+}
+
+const holdsExpr = (m: boolean | string | undefined, ctx: Record<string, unknown>) =>
+  typeof m === "string" ? truthy(safeEvaluate(m, { ...ctx, parent: ctx as never } as never, false)) : !!m;

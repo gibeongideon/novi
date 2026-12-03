@@ -16,6 +16,7 @@ import type {
   FormNode,
   FormSchema,
   KanbanSchema,
+  ListControl,
   ListSchema,
   MarkupHint,
   Modifier,
@@ -319,6 +320,7 @@ function parseList(root: XmlElement, c: Ctx): ListSchema {
   const a = root.attrs;
   const columns: ListSchema["columns"] = [];
   const headerButtons: ButtonNode[] = [];
+  const controls: ListControl[] = [];
   const groupRows: ListSchema["groupRows"] = {};
   for (const el of elements(root)) {
     if (el.tag === "field") columns.push(fieldNode(el, c));
@@ -357,7 +359,19 @@ function parseList(root: XmlElement, c: Ctx): ListSchema {
         ),
       };
     }
-    // <control>/<create>: x2many "add a line" controls, rendered by NOVI's own sub-list
+    // <control>/<create>: an x2many's "add a line" choices (Add a section, Add a note…), each
+    // a label and a context (`default_display_type`…). Its <button>s open model-specific
+    // screens (the sales catalog): not generic, left out.
+    else if (el.tag === "control")
+      for (const x of elements(el))
+        if (x.tag === "create")
+          controls.push(
+            clean({
+              string: x.attrs.string ?? "",
+              context: x.attrs.context,
+              ...modifiers(x.attrs),
+            }) as ListControl,
+          );
   }
   return clean({
     viewType: "list",
@@ -373,6 +387,7 @@ function parseList(root: XmlElement, c: Ctx): ListSchema {
     columns,
     headerButtons,
     groupRows,
+    controls: controls.length ? controls : undefined,
   } as ListSchema);
 }
 

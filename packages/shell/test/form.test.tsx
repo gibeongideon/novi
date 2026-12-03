@@ -139,12 +139,20 @@ describe("x2many lines (P2.13.8)", () => {
       fields: {
         name: { type: "char", string: "Label", required: true },
         qty: { type: "float", string: "Qty" },
+        display_type: {
+          type: "selection",
+          string: "Type",
+          selection: [
+            ["line_section", "Section"],
+            ["line_note", "Note"],
+          ],
+        },
       },
     },
   } as never as ModelsInfo;
 
-  function lines() {
-    const schema = parseView({ arch: LINES_ARCH, model: "x.order", models: lineModels }) as FormSchema;
+  function lines(arch = LINES_ARCH) {
+    const schema = parseView({ arch, model: "x.order", models: lineModels }) as FormSchema;
     const rpc = vi.fn(async () => ({ value: {} })) as unknown as Rpc;
     const record = new OdooRecord(
       rpc,
@@ -170,5 +178,21 @@ describe("x2many lines (P2.13.8)", () => {
     await userEvent.click(screen.getAllByRole("button", { name: "Remove line" })[0]!);
     expect(screen.getAllByRole("textbox", { name: "Label" })).toHaveLength(1);
     expect(record.list("line_ids").commands()).toEqual(expect.arrayContaining([[2, 5]]));
+  });
+
+  it("the list's controls add lines with their context's defaults (Add a section)", async () => {
+    const record = lines(`<form><sheet><field name="line_ids">
+      <list editable="bottom">
+        <control>
+          <create string="Add a product"/>
+          <create string="Add a section" context="{'default_display_type': 'line_section'}"/>
+        </control>
+        <field name="display_type" column_invisible="1"/><field name="name"/>
+      </list>
+    </field></sheet></form>`);
+    expect(screen.queryByRole("button", { name: "Add a line" })).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "Add a section" }));
+    await vi.waitFor(() => expect(record.list("line_ids").records).toHaveLength(2));
+    expect(record.list("line_ids").records[1]!.values.display_type).toBe("line_section");
   });
 });
