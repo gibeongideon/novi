@@ -23,7 +23,7 @@ import {
   UserError,
   ValidationError,
 } from "@novi/odoo-client";
-import { Domain, type EvalContext, evaluate, type PyValue } from "@novi/odoo-expr";
+import { Domain, type EvalContext, evaluate, ExprError, type PyValue } from "@novi/odoo-expr";
 import type { ButtonNode } from "@novi/odoo-meta";
 
 import type { OdooRecord } from "./model/record.js";
@@ -183,7 +183,22 @@ export class ActionManager {
     return { ...this.base(), ...active, context: context as never } as EvalContext;
   }
 
+  /**
+   * An action opened without the record it is meant for: its domain or context reads a name
+   * nobody gave (`active_id`…). Odoo's own client can't open it either; NOVI says why.
+   */
   private windowAction(raw: RawAction, context: OdooContext): WindowAction {
+    try {
+      return this.buildWindowAction(raw, context);
+    } catch (e) {
+      const missing =
+        e instanceof ExprError ? /name '([^']+)' is not defined/.exec(e.message)?.[1] : undefined;
+      if (missing) throw new NeedsRecordError(String(raw.name ?? ""), missing);
+      throw e;
+    }
+  }
+
+  private buildWindowAction(raw: RawAction, context: OdooContext): WindowAction {
     const ctx = { ...context, ...asContext(raw.context, this.evalContext(context)) };
     const evalCtx = this.evalContext(ctx);
     const views = ((raw.views as [number | false, string][] | undefined) ?? []).filter(
@@ -258,6 +273,17 @@ export class ActionManager {
 }
 
 /** A button couldn't run because the record isn't valid yet (required values missing). */
+/** An action that opens from a record (its domain reads `active_id`…), opened without one. */
+export class NeedsRecordError extends Error {
+  constructor(
+    readonly action: string,
+    readonly missing: string,
+  ) {
+    super(`"${action}" opens from a record (it needs ${missing})`);
+    this.name = "NeedsRecordError";
+  }
+}
+
 export class InvalidRecordError extends Error {
   constructor(readonly fields: string[]) {
     super(`Required values missing: ${fields.join(", ")}`);
@@ -280,7 +306,8 @@ function asContext(value: unknown, ctx: EvalContext): OdooContext {
 /** What the error dialog shows for an error raised by a user action (P2.8.9). */
 export interface ErrorInfo {
   /** Picks the dialog's title (translated by the UI). */
-  kind: "user" | "validation" | "access" | "missing" | "invalid" | "session" | "network" | "internal";
+  kind:
+    "user" | "validation" | "access" | "missing" | "invalid" | "context" | "session" | "network" | "internal";
   /** Odoo's own message, as sent (already in the user's language). */
   message: string;
   /** RedirectWarning: the button that opens Odoo's suggested action. */
@@ -291,6 +318,7 @@ export interface ErrorInfo {
 
 export function describeError(err: unknown): ErrorInfo {
   if (err instanceof InvalidRecordError) return { kind: "invalid", message: err.fields.join(", ") };
+  if (err instanceof NeedsRecordError) return { kind: "context", message: err.action };
   if (err instanceof RedirectWarning)
     return {
       kind: "user",

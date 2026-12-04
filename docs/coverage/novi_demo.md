@@ -1,21 +1,20 @@
 # Coverage report: novi_demo
 
-Odoo 20.0+e-20261111 · generated 2026-12-03 07:30 UTC · `pnpm scan`
+Odoo 20.0+e-20261111 · generated 2026-12-04 09:43 UTC · `pnpm scan`
 
 Scanned **604** window actions (**2133** views), 48 client actions, 215 server actions, 46 reports.
 
 | Area | Native | Occurrences | Coverage |
 |---|---|---|---|
-| View types | 1157 | 2133 | **54.2%** |
-| Widgets | 5429 | 8397 | **64.7%** |
-| Field types (default widget) | 29836 | 31251 | **95.5%** |
+| View types | 1761 | 2133 | **82.6%** |
+| Widgets | 5585 | 8397 | **66.5%** |
+| Field types (default widget) | 29900 | 31251 | **95.7%** |
 | Client actions | 0 | 48 | **0%** |
 
 ## Missing view types (by usage)
 
 | Name | Uses | Examples |
 |---|---|---|
-| `search` | 604 |  |
 | `graph` | 114 |  |
 | `pivot` | 102 |  |
 | `activity` | 62 |  |
@@ -30,7 +29,6 @@ Scanned **604** window actions (**2133** views), 48 client actions, 215 server a
 
 | Name | Uses | Examples |
 |---|---|---|
-| `daterange` | 146 | project.task:list, project.task:kanban, project.task:form |
 | `<widget>iap_buy_more_credits` | 119 |  |
 | `relative_date` | 95 | mail.activity:list, project.task:list, project.task:kanban |
 | `list_activity` | 93 | hr.employee:list, project.task:list, project.task:form |
@@ -70,7 +68,8 @@ Scanned **604** window actions (**2133** views), 48 client actions, 215 server a
 | `sms_widget` | 23 | sms.sms:form, sms.composer:form, sms.template:form |
 | `priority_switch` | 22 | project.task:form |
 | `partner_field` | 22 | account.asset.variant:form, account.move:list |
-| … 208 more | | |
+| `documents_html_composer_message` | 22 | mail.compose.message:form |
+| … 206 more | | |
 
 ## Missing field types (default widget) (by usage)
 
@@ -80,7 +79,6 @@ Scanned **604** window actions (**2133** views), 48 client actions, 215 server a
 | `one2many` | 386 | hr.employee:form, res.currency:form, account.fiscal.position:form |
 | `properties` | 178 | hr.employee:kanban, stock.picking:kanban, res.partner:kanban |
 | `json` | 77 |  |
-| `reference` | 64 | ir.model.data:form |
 | `many2one_reference` | 53 |  |
 | `properties_definition` | 1 |  |
 

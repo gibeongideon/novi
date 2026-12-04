@@ -9,6 +9,7 @@ import {
   describeError,
   encodeStack,
   InvalidRecordError,
+  NeedsRecordError,
   OdooRecord,
   type RawAction,
   type Rpc,
@@ -154,6 +155,27 @@ describe("ActionManager.resolve (P2.8.1–P2.8.6)", () => {
       target: "self",
     });
     await expect(am.resolve({ type: "ir.actions.unknown" })).rejects.toThrow(/Unknown action type/);
+  });
+});
+
+describe("actions that open from a record (Phase 2 gate)", () => {
+  it("opened without the record they need, they say so (not an expression error)", async () => {
+    const { t } = fakeTransport({
+      "8": {
+        type: "ir.actions.act_window",
+        id: 8,
+        name: "Department employees",
+        res_model: "hr.employee",
+        views: [[false, "list"]],
+        domain: "[('department_id', '=', active_id)]",
+      },
+    });
+    const err = await new ActionManager(t, base).resolve(8).catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(NeedsRecordError);
+    expect(describeError(err)).toEqual({ kind: "context", message: "Department employees" });
+    // with its record, it opens
+    const d = await new ActionManager(t, base).resolve(8, { activeModel: "hr.department", activeIds: [3] });
+    expect(d).toMatchObject({ kind: "window", action: { domain: [["department_id", "=", 3]] } });
   });
 });
 

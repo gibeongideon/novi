@@ -1,7 +1,7 @@
 {
   "db": "novi_demo",
   "odooVersion": "20.0+e-20261111",
-  "generatedAt": "2026-12-03 07:30 UTC",
+  "generatedAt": "2026-12-04 09:43 UTC",
   "counts": {
     "windowActions": 604,
     "clientActions": 48,
@@ -13,14 +13,10 @@
   "coverage": [
     {
       "label": "View types",
-      "supported": 1157,
+      "supported": 1761,
       "total": 2133,
-      "pct": 54.2,
+      "pct": 82.6,
       "missing": [
-        [
-          "search",
-          604
-        ],
         [
           "graph",
           114
@@ -61,14 +57,10 @@
     },
     {
       "label": "Widgets",
-      "supported": 5429,
+      "supported": 5585,
       "total": 8397,
-      "pct": 64.7,
+      "pct": 66.5,
       "missing": [
-        [
-          "daterange",
-          146
-        ],
         [
           "<widget>iap_buy_more_credits",
           119
@@ -435,10 +427,6 @@
         ],
         [
           "domain",
-          10
-        ],
-        [
-          "many2many_checkboxes",
           10
         ],
         [
@@ -1061,9 +1049,9 @@
     },
     {
       "label": "Field types (default widget)",
-      "supported": 29836,
+      "supported": 29900,
       "total": 31251,
-      "pct": 95.5,
+      "pct": 95.7,
       "missing": [
         [
           "many2many",
@@ -1080,10 +1068,6 @@
         [
           "json",
           77
-        ],
-        [
-          "reference",
-          64
         ],
         [
           "many2one_reference",

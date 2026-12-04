@@ -12,10 +12,10 @@ Phases run **strictly in order**. A phase unlocks only when every **Gate** check
 |---|---|
 | **Current phase** | Phase 2 — Engine core |
 | **In progress** | — |
-| **Next task** | Phase 2 gate: every act_window opens without crashing (check), coverage of List/Form/Kanban/Search; Figma kit + design sign-off (business, D-20) |
+| **Next task** | Phase 2 gate: Figma kit on the tokens + design sign-off (business, D-20) — the last unticked gate item; then Phase 3 (breadth) |
 | **Blockers** | P1.14.2 needs the platform's Google Cloud / Microsoft Entra OAuth client IDs |
 | **Open business items** | Deferred by D-20: Figma kit + design sign-off (Phase 2 gate), Odoo licence + cost (Phase 4 gate) |
-| **Last updated** | 2026-12-03 |
+| **Last updated** | 2026-12-04 |
 
 ---
 

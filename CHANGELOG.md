@@ -6,6 +6,9 @@ Format: `- [TaskID] Short description (author)` under a dated heading. Group ent
 
 ## Unreleased
 
+### 2026-12-04
+- [Phase 2 gate] Every one of the demo database's 604 screens opens in NOVI without failing: 515 drawn by NOVI, 44 shown with Odoo's own view, and the rest answered by Odoo itself (no access, or a screen that only opens from a record — now explained as such). 83% of all views, 67% of widgets and 96% of field types are drawn natively. One gate item is left, the design kit and sign-off (business).
+
 ### 2026-12-03
 - [P2.16] Checked against Odoo's own screens on 50 menus (and every menu of a restricted user): NOVI asks Odoo for the same things and shows the same records, groups, fields and menus. This found and fixed four differences: lists with a drag handle now keep Odoo's order, lists Odoo groups by default (e.g. tasks by stage) are grouped, a hidden setting no longer leaks into reads, and some newer card layouts now show their content. Screens open in about a tenth of a second locally. New: a developer guide for adding widgets and app-specific screens, and app-specific screens can now actually be plugged in.
 - [P2.15] Access: users only see buttons they can use — no New, Duplicate or Delete where Odoo would refuse, records they can't change open read-only, and a screen they may not see says so clearly ("You don't have access to this", with Odoo's reason) instead of failing. Odoo still checks everything.

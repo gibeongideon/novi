@@ -122,6 +122,7 @@ export const en = {
   "error.access": "You don't have access to this",
   "error.missing": "This record no longer exists",
   "error.invalid": "Some required fields are empty",
+  "error.context": "This screen opens from a record — open it from that record's page",
   "error.session": "Your session has ended",
   "error.network": "Can't reach the server",
   "error.internal": "Something went wrong",

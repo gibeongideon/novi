@@ -544,9 +544,9 @@ This is the complete, tickable list of everything that needs to be built. Each p
 
 ### Phase 2 Gate
 - [ ] Figma kit (ex-P0.9.3) built on the tokens and design sign-off (ex-P0.9.6) done (D-20)
-- [ ] Every act_window in the demo DB opens without crashing
-- [ ] Parity tests pass on 50 sampled actions (admin + restricted)
-- [ ] Coverage scanner shows List/Form/Kanban/Search supported
+- [x] Every act_window in the demo DB opens without crashing — all 604 (`gate.contract.test.ts`): 515 natively, 44 as Odoo's classic view, 13 refused by Odoo itself, 32 need the record they open from (now said clearly: "This screen opens from a record"), 0 crashes
+- [x] Parity tests pass on 50 sampled actions (admin + restricted) — 50 of admin's menu actions and all 6 of the restricted user's (P2.16.1)
+- [x] Coverage scanner shows List/Form/Kanban/Search supported — view types 82.6% of the demo's views natively, widgets 66.5%, field types 95.7%
 
 ---
 
