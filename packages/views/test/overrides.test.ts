@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { OverrideRegistry } from "../src/index.js";
+import { findViewOverride, OverrideRegistry, registerOverride } from "../src/index.js";
 
 const Pipeline = () => null;
 const SalesPipeline = () => null;
@@ -53,5 +53,16 @@ describe("OverrideRegistry", () => {
     expect(() =>
       r.register({ model: "crm.lead", view: "kanban", component: Pipeline, reason: "again", owner }),
     ).toThrow(/already registered/);
+  });
+
+  it("findViewOverride: the action by xml id, then by id, then the model", () => {
+    const def = (name: string) => ({ component: () => null, reason: name, owner: "t" });
+    registerOverride({ model: "x.find", view: "kanban", ...def("model") });
+    registerOverride({ model: "x.find", view: "kanban", action: 7, ...def("by id") });
+    registerOverride({ model: "x.find", view: "kanban", action: "x.board", ...def("by xml id") });
+    expect(findViewOverride("x.find", "kanban", { id: 7, xmlId: "x.board" })?.reason).toBe("by xml id");
+    expect(findViewOverride("x.find", "kanban", { id: 7 })?.reason).toBe("by id");
+    expect(findViewOverride("x.find", "kanban", { id: 8 })?.reason).toBe("model");
+    expect(findViewOverride("x.find", "list", { id: 7 })).toBeUndefined();
   });
 });

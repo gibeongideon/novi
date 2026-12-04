@@ -1,6 +1,7 @@
 import {
   allowed,
   EMPTY_SEARCH,
+  type OdooRecord,
   RecordList,
   searchQuery,
   type SearchState,
@@ -10,9 +11,16 @@ import {
   useFavorites,
   useListView,
 } from "@novi/engine";
-import type { ListSchema } from "@novi/odoo-meta";
+import type { ButtonNode, ListSchema } from "@novi/odoo-meta";
 import { Badge, Button, cn, Pager, Skeleton, useT } from "@novi/ui";
-import { KanbanView, ListView, SearchBar, SearchPanel } from "@novi/views";
+import {
+  findViewOverride,
+  KanbanView,
+  ListView,
+  type RecordsOverrideProps,
+  SearchBar,
+  SearchPanel,
+} from "@novi/views";
 import {
   BarChart3,
   CalendarDays,
@@ -58,7 +66,7 @@ function parseSearch(raw: string | null): SearchState | undefined {
     return undefined;
   }
 }
-import { useState } from "react";
+import { type ComponentType, useState } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 
 import { ActionMenus } from "./ActionMenus";
@@ -160,6 +168,10 @@ export function ActionPage({ actionId, trail }: { actionId: number | undefined; 
   );
   const selected = list?.selectedIds ?? [];
   const can = allowed(rights, data?.schema.access);
+  const viewOverride = data
+    ? (findViewOverride(data.action.model, data.schema.viewType, data.action) as
+        { component: ComponentType<RecordsOverrideProps> } | undefined)
+    : undefined;
   const hasActive = !!data && "active" in data.schema.fields;
   const bulkContext = { activeModel: data?.action.model, activeIds: selected };
 
@@ -307,6 +319,15 @@ export function ActionPage({ actionId, trail }: { actionId: number | undefined; 
                 </div>
               ) : view.isError ? (
                 <PageError error={view.error} className="grid gap-1" />
+              ) : data && list && viewOverride ? (
+                // an L5 screen registered for this action or model (reason + owner in the registry)
+                <viewOverride.component
+                  data={data}
+                  onOpen={(rec: OdooRecord) => navigate(`${pathname}/${rec.id}${search}`)}
+                  onButton={(rec: OdooRecord, button: ButtonNode) =>
+                    void runner.guard(() => am.executeButton(rec, button))
+                  }
+                />
               ) : data && list ? (
                 list instanceof RecordList && list.records.length === 0 ? (
                   <div className="grid justify-items-center gap-2 py-12 text-center text-text-muted">

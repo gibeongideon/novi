@@ -20,3 +20,6 @@ deploy/staging/progress/
 !docs/coverage/
 
 dist-storybook/
+
+# Vite leaves these when its dev server is killed mid-start
+*.timestamp-*.mjs

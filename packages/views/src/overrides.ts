@@ -7,8 +7,31 @@
  *
  * Matching is most-specific-first: an override bound to an action beats a model-wide one.
  */
-import type { ViewType } from "@novi/odoo-meta";
+import type { KanbanViewData, ListViewData, OdooRecord } from "@novi/engine";
+import type { ButtonNode, FieldNode, ViewType } from "@novi/odoo-meta";
 import type { ComponentType } from "react";
+
+/** What a whole list/kanban override receives: the loaded view (same data as the generic one). */
+export interface RecordsOverrideProps {
+  data: ListViewData | KanbanViewData;
+  onOpen(record: OdooRecord): void;
+  onButton(record: OdooRecord, button: ButtonNode): void;
+}
+
+/** What a whole form override receives: the live record (save, buttons, modifiers all work). */
+export interface FormOverrideProps {
+  record: OdooRecord;
+  readonly: boolean;
+  onButton(button: ButtonNode): void;
+  onSave(): void;
+}
+
+/** What a slot override receives: the record and the arch node it replaces (one field). */
+export interface SlotOverrideProps {
+  record: OdooRecord;
+  node: FieldNode;
+  readonly: boolean;
+}
 
 export interface OverrideTarget {
   model: string;
@@ -69,6 +92,18 @@ export class OverrideRegistry {
 }
 
 export const overrideRegistry = new OverrideRegistry();
+
+/** The whole-view override for a screen, trying the action by xml id, then by id, then the model. */
+export function findViewOverride(
+  model: string,
+  view: ViewType,
+  action: { id?: number; xmlId?: string } | undefined,
+): OverrideDefinition | undefined {
+  return (
+    (action?.xmlId ? overrideRegistry.view({ model, view, action: action.xmlId }) : undefined) ??
+    overrideRegistry.view({ model, view, action: action?.id })
+  );
+}
 
 export function registerOverride<P>(def: OverrideDefinition<P>): void {
   overrideRegistry.register(def);

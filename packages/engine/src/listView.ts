@@ -66,7 +66,24 @@ export function actionEvalContext(context: OdooContext, base: EvalContext): Eval
 
 /** The context reads are sent with: the action's, without the search defaults (as Odoo's client sends it). */
 export function readContext(context: OdooContext): OdooContext {
-  return Object.fromEntries(Object.entries(context).filter(([k]) => !k.startsWith("search_default_")));
+  return Object.fromEntries(
+    Object.entries(context).filter(
+      ([k]) => !k.startsWith("search_default_") && !k.startsWith("searchpanel_default_"),
+    ),
+  );
+}
+
+/** A view's default order: its `default_order`, else its drag handle then id (as Odoo's client). */
+function viewOrder(schema: ListSchema | KanbanSchema): string | undefined {
+  if (schema.defaultOrder) return normalizeOrder(schema.defaultOrder);
+  const nodes =
+    schema.viewType === "list"
+      ? schema.columns
+      : [...schema.card.main, ...schema.card.aside, ...schema.card.footer];
+  const handle =
+    (schema.viewType === "kanban" ? schema.handle : undefined) ??
+    (nodes.find((n) => n.type === "field" && n.widget === "handle") as { name: string } | undefined)?.name;
+  return handle ? normalizeOrder(`${handle}, id`) : undefined;
 }
 
 /** A domain as Odoo's client sends it: no filter at all is `[]`, not the TRUE leaf. */
@@ -167,7 +184,7 @@ async function loadRecordsView(
     domain: noFilter(Domain.and([searchDomain, panel?.domain ?? []])),
     context,
     evalContext,
-    order: schema.defaultOrder ? normalizeOrder(schema.defaultOrder) : undefined,
+    order: viewOrder(schema),
     limit: action.limit ?? ("limit" in schema ? schema.limit : undefined) ?? LIST_LIMIT,
     countLimit: COUNT_LIMIT,
   };
@@ -194,6 +211,9 @@ async function loadRecordsView(
         })
       : new RecordList(rpc, config);
   } else {
+    // a list's own default grouping (`default_group_by`) when nothing else groups it
+    if (!groupBy.length && !requested && schema.defaultGroupBy)
+      groupBy = schema.defaultGroupBy.split(",").map((g) => withGranularity(g.trim(), modelFields));
     // only stored fields can be totalled by Odoo's database (as Odoo's client does)
     const aggregates = schema.columns.flatMap((c) =>
       c.type === "field" && (c.sum || c.avg) && modelFields[c.name]?.store !== false

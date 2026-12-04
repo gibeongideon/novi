@@ -22,9 +22,9 @@ import {
   toast,
   useT,
 } from "@novi/ui";
-import { FormView } from "@novi/views";
+import { findViewOverride, type FormOverrideProps, FormView } from "@novi/views";
 import { ExternalLink } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { type ComponentType, useCallback, useEffect, useState } from "react";
 import { useBlocker, useLocation, useNavigate } from "react-router-dom";
 
 import { ActionMenus } from "./ActionMenus";
@@ -166,6 +166,8 @@ export function FormPage({
   // what this user may do here: Odoo's rights and the view's attributes (P2.15)
   const can = allowed(rights, form.data?.schema.access);
   const readonly = !record.isNew && !can.edit;
+  const FormOverride = findViewOverride(record.config.model, "form", a ?? undefined)?.component as
+    ComponentType<FormOverrideProps> | undefined;
   if (record.isNew && rights && !can.create)
     return (
       <p role="alert" className="p-6 text-danger">
@@ -243,15 +245,21 @@ export function FormPage({
           </span>
         </div>
 
-        <FormView
-          record={record}
-          readonly={readonly}
-          onButton={press}
-          onSave={() => void save()}
-          showErrors={showErrors}
-          onError={(e) => void runner.guard(() => Promise.reject(e))}
-          chatter={record.id ? <ChatterSlot model={record.config.model} id={record.id} /> : undefined}
-        />
+        {FormOverride ? (
+          // an L5 form registered for this action or model; the page around it stays NOVI's
+          <FormOverride record={record} readonly={readonly} onButton={press} onSave={() => void save()} />
+        ) : (
+          <FormView
+            record={record}
+            readonly={readonly}
+            actionId={a?.xmlId ?? a?.id}
+            onButton={press}
+            onSave={() => void save()}
+            showErrors={showErrors}
+            onError={(e) => void runner.guard(() => Promise.reject(e))}
+            chatter={record.id ? <ChatterSlot model={record.config.model} id={record.id} /> : undefined}
+          />
+        )}
 
         <Dialog open={!!confirm} onOpenChange={(open) => !open && setConfirm(null)}>
           <DialogContent size="sm">

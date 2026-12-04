@@ -36,7 +36,7 @@ import {
   useT,
 } from "@novi/ui";
 import { Plus, Trash2 } from "lucide-react";
-import { createContext, Fragment, type ReactNode, useContext, useState } from "react";
+import { type ComponentType, createContext, Fragment, type ReactNode, useContext, useState } from "react";
 
 import {
   type Column,
@@ -46,6 +46,7 @@ import {
   useOptionalColumns,
   visibleColumns,
 } from "./ListView.js";
+import { overrideRegistry, type SlotOverrideProps } from "./overrides.js";
 import { PickRecords } from "./PickRecords.js";
 import { RecordField } from "./RecordField.js";
 
@@ -67,6 +68,8 @@ export interface FormViewProps {
   onError?(error: unknown): void;
   /** The user may not edit this record (Odoo's rights or the view's `edit="0"`, P2.15): shown read-only. */
   readonly?: boolean;
+  /** The action showing it, for action-specific slot overrides. */
+  actionId?: string | number;
 }
 
 interface Ctx {
@@ -77,6 +80,7 @@ interface Ctx {
   onSave?(): void;
   onError?(error: unknown): void;
   readonly: boolean;
+  actionId?: string | number;
 }
 const FormCtx = createContext<Ctx | null>(null);
 const useForm = () => useContext(FormCtx)!;
@@ -90,12 +94,13 @@ export function FormView({
   schema = record.config.schema as FormSchema,
   onError,
   readonly = false,
+  actionId,
 }: FormViewProps) {
   useModel(record);
   const invalid = new Set(showErrors ? record.invalidFields() : []);
   const hasChatter = !!chatter && schema.children.some((n) => n.type === "chatter");
   return (
-    <FormCtx.Provider value={{ record, invalid, showErrors, onButton, onSave, onError, readonly }}>
+    <FormCtx.Provider value={{ record, invalid, showErrors, onButton, onSave, onError, readonly, actionId }}>
       <div className={cn("grid gap-4", hasChatter && "xl:grid-cols-[minmax(0,1fr)_20rem]")}>
         <div className="grid min-w-0 content-start gap-4">
           <Nodes nodes={schema.children} />
@@ -360,6 +365,12 @@ function FieldSlot({
   const form = useForm();
   const record = line ?? form.record;
   if (record.isInvisible(node)) return null;
+  // an L5 slot override replaces just this field of the form (registered, with a reason and owner)
+  const Slot = line
+    ? undefined
+    : (overrideRegistry.slot({ model: record.config.model, view: "form", action: form.actionId }, node.name)
+        ?.component as ComponentType<SlotOverrideProps> | undefined);
+  if (Slot) return <Slot record={record} node={node} readonly={form.readonly} />;
   const meta = record.fields[node.name];
   if (!meta) return null;
   if ((meta.type === "one2many" || meta.type === "many2many") && !asTags(node, meta.type))

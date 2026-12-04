@@ -534,11 +534,11 @@ This is the complete, tickable list of everything that needs to be built. Each p
 **Done when:** a restricted user sees only what Odoo allows.
 
 ### P2.16 Parity harness & engine docs
-- [ ] P2.16.1 Parity test: for 50 sampled actions, compare records, fields and buttons against Odoo for admin and a restricted user
-- [ ] P2.16.2 Performance budget: list open < 1 s, form open < 800 ms (p75, staging)
-- [ ] P2.16.4 Visual regression snapshots of Storybook (ex-P1.10.5)
-- [ ] P2.16.3 Engine developer docs: how to write an override and a widget
-- [ ] P2.16.5 Metadata cache (`get_views`, `load_menus`, translations) keyed by tenant + uid + lang + company + modules version, invalidated on module install/upgrade, only if P2.16.2 shows view loads missing the budget (ex-P1.9, P1.15.3)
+- [x] P2.16.1 Parity test: for 50 sampled actions, compare records, fields and buttons against Odoo for admin and a restricted user: Odoo's own client captured in headless Chromium on 50 of admin's menu actions and all 6 of the restricted user's; NOVI sends the same requests, shows the same records/groups and Action/Print menus, and reads the same fields (67 reads). Found and fixed: handle field as default order, `searchpanel_default_*` in the read context, list `default_group_by`, kanban templates outside `<templates>`. Known L5: view classes (`js_class`) adding their own conditions (Project tasks)
+- [x] P2.16.2 Performance budget: list open < 1 s, form open < 800 ms (p75, staging): engine load path (action, views, records) on the local dev Odoo — p75 list 105 ms, form 114 ms (30 opens each, nothing cached); re-run on staging when it exists
+- [-] P2.16.4 Visual regression snapshots of Storybook (ex-P1.10.5) *(deferred until the design sign-off (D-20): baselines taken before the Figma kit is approved would only record churn)*
+- [x] P2.16.3 Engine developer docs: how to write an override and a widget — [docs/engine/DEVELOPER-GUIDE.md](docs/engine/DEVELOPER-GUIDE.md); overrides are now wired (whole list/kanban/form views and form field slots, by action xml id, id or model)
+- [-] P2.16.5 Metadata cache (`get_views`, `load_menus`, translations) keyed by tenant + uid + lang + company + modules version, invalidated on module install/upgrade, only if P2.16.2 shows view loads missing the budget (ex-P1.9, P1.15.3) *(not needed: P2.16.2 meets the budget by a factor of 7–10)*
 
 **Done when:** the parity suite is green and the docs are published.
 

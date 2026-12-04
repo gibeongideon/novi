@@ -21,8 +21,16 @@ interface Capture {
   specification?: Record<string, unknown>;
   result?: { views: Record<string, { arch: string }>; models: ModelsInfo };
 }
-const file = fileURLToPath(new URL("../../../.cache/client-specs.json", import.meta.url));
-const captures: Capture[] | null = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : null;
+// the 11 screens, plus the P2.16 parity samples (50 menu actions as admin, the restricted
+// user's own); steps are prefixed per file so the same action in two files never mixes
+const files = ["client-specs", "parity-admin", "parity-restricted"]
+  .map((n) => [n, fileURLToPath(new URL(`../../../.cache/${n}.json`, import.meta.url))] as const)
+  .filter(([, f]) => existsSync(f));
+const captures: Capture[] | null = files.length
+  ? files.flatMap(([n, f]) =>
+      (JSON.parse(readFileSync(f, "utf8")) as Capture[]).map((c) => ({ ...c, step: `${n}/${c.step}` })),
+    )
+  : null;
 
 const WIDGET_INJECTED = /^(activity_|write_date$)/;
 

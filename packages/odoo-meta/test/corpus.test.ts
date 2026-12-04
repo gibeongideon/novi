@@ -70,6 +70,7 @@ function archFields(root: XmlElement): number {
     if (typeof el === "string") continue;
     if (el.tag === "field") n++;
     if (el.tag === "card") n += count(el);
+    if (el.tag === "t" && el.attrs["t-name"] === "card") n += count(el); // Odoo 18+: no <templates> wrapper
     if (el.tag === "templates")
       for (const t of el.children) if (typeof t !== "string" && t.attrs["t-name"] === "card") n += count(t);
   }

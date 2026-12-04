@@ -6,3 +6,6 @@ pnpm-lock.yaml
 docs/coverage
 deploy/staging/progress
 *.md
+
+# Vite leaves these when its dev server is killed mid-start
+*.timestamp-*.mjs

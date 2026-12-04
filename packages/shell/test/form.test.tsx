@@ -6,7 +6,7 @@
 import { EngineProvider, OdooRecord, type Rpc, type SessionTransport } from "@novi/engine";
 import { buildSpec, type FormSchema, type ModelsInfo, parseView } from "@novi/odoo-meta";
 import { I18nProvider } from "@novi/ui";
-import { FormView } from "@novi/views";
+import { FormView, registerOverride, type SlotOverrideProps } from "@novi/views";
 import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
@@ -126,6 +126,24 @@ describe("form view (P2.10)", () => {
     const { onButton } = setup();
     await userEvent.click(screen.getByRole("button", { name: /Lines/ }));
     expect(onButton).toHaveBeenCalledWith(expect.objectContaining({ name: "action_view_lines" }));
+  });
+});
+
+describe("L5 slot overrides in the generic form (P2.16.3)", () => {
+  it("a registered slot replaces just that field, with the live record", async () => {
+    registerOverride<SlotOverrideProps>({
+      model: "x.order",
+      view: "form",
+      slot: "amount",
+      component: ({ record, node }) => (
+        <output aria-label="Custom amount">{String(record.values[node.name])} €</output>
+      ),
+      reason: "test",
+      owner: "test",
+    });
+    setup();
+    expect(screen.getByLabelText("Custom amount").textContent).toBe("2.5 €");
+    expect(screen.getByLabelText("Kind")).toBeTruthy(); // the rest of the form is the generic one
   });
 });
 

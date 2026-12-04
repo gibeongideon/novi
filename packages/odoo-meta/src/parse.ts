@@ -7,6 +7,15 @@
 import type { FieldInfo } from "@novi/odoo-client";
 import { evaluate, ExprError, type PyValue, referencedNames } from "@novi/odoo-expr";
 
+/** The names an arch expression reads; none when it doesn't parse. */
+const safeNames = (expr: string): string[] => {
+  try {
+    return referencedNames(expr).names;
+  } catch {
+    return [];
+  }
+};
+
 import type {
   ButtonNode,
   CardRole,
@@ -451,9 +460,13 @@ function parseKanban(root: XmlElement, c: Ctx): KanbanSchema {
   let progressbar: KanbanSchema["progressbar"];
   let cardEl: XmlElement | undefined;
   let hasMenu = false;
+  const others: XmlElement[] = []; // the menu and other templates: what they read is loaded too
+  let handle: string | undefined;
   for (const el of elements(root)) {
-    if (el.tag === "field" && el.attrs.name) extraFields.push(el.attrs.name);
-    else if (el.tag === "progressbar" && el.attrs.field) {
+    if (el.tag === "field" && el.attrs.name) {
+      extraFields.push(el.attrs.name);
+      if (el.attrs.widget === "handle") handle = el.attrs.name; // cards are ordered by it
+    } else if (el.tag === "progressbar" && el.attrs.field) {
       let colors: Record<string, string> = {};
       try {
         colors = JSON.parse(el.attrs.colors ?? "{}") as Record<string, string>;
@@ -462,10 +475,12 @@ function parseKanban(root: XmlElement, c: Ctx): KanbanSchema {
       }
       progressbar = clean({ field: el.attrs.field, colors, sumField: el.attrs.sum_field });
     } else if (el.tag === "card") cardEl = el;
-    else if (el.tag === "templates")
-      for (const t of elements(el)) {
+    // templates, inside <templates> or (Odoo 18+) directly in <kanban>
+    else
+      for (const t of el.tag === "templates" ? elements(el) : el.tag === "t" ? [el] : []) {
         if (t.attrs["t-name"] === "card") cardEl = t;
         if (t.attrs["t-name"] === "menu") hasMenu = true;
+        if (t.attrs["t-name"] && t.attrs["t-name"] !== "card") others.push(t);
       }
   }
 
@@ -506,7 +521,19 @@ function parseKanban(root: XmlElement, c: Ctx): KanbanSchema {
         for (const m of v.matchAll(/\brecord\.([A-Za-z_]\w*)/g)) refs.add(m[1]!);
     elements(el).forEach(scan);
   };
-  for (const el of elements(root)) if (el.tag === "templates" || el.tag === "card") scan(el);
+  for (const el of elements(root))
+    if (el.tag === "templates" || el.tag === "card" || (el.tag === "t" && el.attrs["t-name"])) scan(el);
+  // the other templates (menu…): their <field>s and the fields their conditions read, as Odoo's
+  // client loads them (checked against its capture: account.return audit kanban)
+  const visitOther = (el: XmlElement) => {
+    if (el.tag === "field" && el.attrs.name) refs.add(el.attrs.name);
+    for (const k of ["invisible", "readonly", "required"]) {
+      const expr = el.attrs[k];
+      if (expr) for (const n of safeNames(expr)) refs.add(n);
+    }
+    elements(el).forEach(visitOther);
+  };
+  others.forEach(visitOther);
   const templateFields = [...refs].filter((f) => fieldsOf(c)[f] && !extraFields.includes(f));
 
   // roles: by widget, then by type; one title (first emphasised value, else name/display_name)
@@ -549,6 +576,7 @@ function parseKanban(root: XmlElement, c: Ctx): KanbanSchema {
     progressbar,
     extraFields,
     templateFields,
+    handle,
     card,
     hasMenu,
   } as KanbanSchema);

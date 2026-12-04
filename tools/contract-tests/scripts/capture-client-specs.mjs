@@ -14,8 +14,22 @@ import { join } from "node:path";
 import WebSocket from "ws";
 
 const ODOO = process.env.ODOO_URL ?? "http://localhost:18069";
-const PORT = 9333;
-const OUT = new URL("../../../.cache/client-specs.json", import.meta.url);
+// own port and profile per run: a leftover snap Chromium (which cannot be signalled) never blocks it
+const PORT = Number(process.env.CAPTURE_PORT ?? 9335);
+// P2.16 parity: CAPTURE_USER=<seed login> CAPTURE_SAMPLE=<n> samples n of that user's own menu
+// actions (evenly by id) instead of SCREENS, into .cache/parity-<user>.json
+const USER = process.env.CAPTURE_USER ?? "admin";
+const SAMPLE = Number(process.env.CAPTURE_SAMPLE ?? 0);
+const OUT = new URL(
+  SAMPLE ? `../../../.cache/parity-${USER}.json` : "../../../.cache/client-specs.json",
+  import.meta.url,
+);
+const SEED = JSON.parse(
+  await import("node:fs").then((fs) =>
+    fs.readFileSync(new URL("../../../.cache/dev-credentials.json", import.meta.url), "utf8"),
+  ),
+);
+const CRED = SEED.users[USER] ?? { login: "admin", password: "admin" };
 // [action xmlid, open the first record too?]
 const SCREENS = [
   ["sale.action_quotations_with_onboarding", true],
@@ -31,7 +45,7 @@ const SCREENS = [
   ["product.product_template_action", true],
 ];
 
-const dir = join(homedir(), "novi-chrome-profile"); // snap Chromium: under $HOME, not a hidden folder
+const dir = join(homedir(), `novi-chrome-profile-${process.env.CAPTURE_USER ?? "admin"}-${PORT}`); // snap: under $HOME, not hidden
 mkdirSync(dir, { recursive: true });
 spawn(
   "chromium",
@@ -131,11 +145,25 @@ const go = async (url, settle = 3500) => {
 
 await go(`${ODOO}/web/login`, 1500);
 await evalJs(
-  `document.querySelector('input[name=login]').value='admin';document.querySelector('input[name=password]').value='admin';document.querySelector('form.oe_login_form, form').submit();`,
+  `document.querySelector('input[name=login]').value=${JSON.stringify(CRED.login)};document.querySelector('input[name=password]').value=${JSON.stringify(CRED.password)};document.querySelector('form.oe_login_form, form').submit();`,
 );
 await sleep(3000);
 console.log("after login:", await evalJs("location.href"));
-for (const [action, openRecord] of SCREENS) {
+let screens = SCREENS;
+if (SAMPLE) {
+  // the user's own menus: every window action they can open, sampled evenly by id
+  const ids =
+    await evalJs(`(async()=>{const r=await fetch('/web/webclient/load_menus');const m=await r.json();
+    const ids=[...new Set(Object.values(m).filter(x=>x&&x.actionModel==='ir.actions.act_window'&&x.actionID).map(x=>x.actionID))];
+    return ids.sort((a,b)=>a-b)})()`);
+  const step = Math.max(1, ids.length / SAMPLE);
+  screens = Array.from({ length: Math.min(SAMPLE, ids.length) }, (_, i) => [
+    ids[Math.floor(i * step)],
+    false,
+  ]);
+  console.log(`${USER}: ${ids.length} menu actions, sampling ${screens.length}`);
+}
+for (const [action, openRecord] of screens) {
   step = `${action}:main`;
   await go(`${ODOO}/odoo/action-${action}`);
   if (openRecord) {

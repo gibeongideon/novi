@@ -32,6 +32,8 @@ export type RawAction = Record<string, unknown> & { type?: string; id?: number }
 
 export interface WindowAction {
   id?: number;
+  /** The action's xml id (`sale.action_orders`), when it has one: overrides may target it. */
+  xmlId?: string;
   name: string;
   model: string;
   /** Open this record (form) instead of a list. */
@@ -193,6 +195,7 @@ export class ActionManager {
       raw.target === "new" || raw.target === "fullscreen" || raw.target === "main" ? raw.target : "current";
     return {
       id: typeof raw.id === "number" ? raw.id : undefined,
+      xmlId: typeof raw.xml_id === "string" && raw.xml_id ? raw.xml_id : undefined,
       name: String(raw.name ?? ""),
       model: String(raw.res_model),
       resId,
