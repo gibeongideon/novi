@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   appPalette,
+  chartPalette,
   color,
   contrastRatio,
   cssVariables,
@@ -44,6 +45,14 @@ describe("contrast (WCAG 2.1)", () => {
     expect(issues.map((i) => i.pair)).toEqual(
       expect.arrayContaining(["primaryText on primary", "primary on surface"]),
     );
+  });
+});
+
+describe("chart palette", () => {
+  it("has the same eight series in both schemes, as CSS variables", () => {
+    expect(chartPalette.light).toHaveLength(8);
+    expect(chartPalette.dark).toHaveLength(8);
+    expect(cssVariables("dark")["--novi-chart-1"]).toBe(chartPalette.dark[0]);
   });
 });
 

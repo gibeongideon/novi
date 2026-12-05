@@ -5,6 +5,7 @@ export * from "./auth.js";
 export * from "./companies.js";
 export * from "./format.js";
 export * from "./formView.js";
+export * from "./graph.js";
 export * from "./listView.js";
 export * from "./menus.js";
 export * from "./model/index.js";

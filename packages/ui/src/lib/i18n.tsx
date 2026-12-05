@@ -257,13 +257,25 @@ export const en = {
   discussionSoon:
     "Messages, activities and followers arrive with NOVI's chatter. Open the record in Odoo to use them now.",
   "pivot.measures": "Measures",
-  "pivot.count": "Count",
+  "analysis.count": "Count",
   "pivot.swap": "Swap rows and columns",
   "pivot.breakDown": "Break down by",
   "pivot.collapse": "Collapse {name}",
   "pivot.expand": "Expand {name}",
-  "pivot.empty": "No records match this search.",
+  "analysis.empty": "No records match this search.",
   "pivot.open": "Open the records of {name} ({measure})",
+  "chart.other": "Other",
+  "graph.measure": "Measure",
+  "graph.type": "Chart type",
+  "graph.bar": "Bars",
+  "graph.line": "Lines",
+  "graph.pie": "Pie",
+  "graph.stacked": "Stacked",
+  "graph.cumulative": "Cumulative",
+  "graph.ascending": "Smallest first",
+  "graph.descending": "Largest first",
+  "graph.table": "Show as table",
+  "graph.open": "Open the records of {name}",
 } as const;
 
 export type MessageKey = keyof typeof en;

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   type FormSchema,
+  type GraphSchema,
   type KanbanSchema,
   type ListSchema,
   type ModelsInfo,
@@ -247,6 +248,37 @@ describe("pivot", () => {
   });
 });
 
+describe("graph", () => {
+  it("reads the chart type, group-bys (with intervals), measures and options, as Odoo's client", () => {
+    const s =
+      parse(`<graph string="Pipeline" type="line" stacked="0" cumulated="1" order="desc" disable_linking="1">
+      <field name="stage_id"/><field name="date_deadline" interval="month"/>
+      <field name="expected_revenue" type="measure"/><field name="prorated_revenue" type="measure"/>
+      <field name="duration" widget="float_time" invisible="1"/>
+      <field name="color" invisible="1"/><field name="id"/>
+    </graph>`) as GraphSchema;
+    expect(s).toMatchObject({
+      viewType: "graph",
+      string: "Pipeline",
+      mode: "line",
+      groupBy: ["stage_id", "date_deadline:month"],
+      measure: "prorated_revenue",
+      measures: ["expected_revenue", "prorated_revenue"],
+      stacked: false,
+      cumulated: true,
+      order: "DESC",
+      disableLinking: true,
+      widgets: { duration: "float_time" },
+    });
+    expect(parse(`<graph type="radar"><field name="state"/></graph>`)).toMatchObject({
+      mode: "bar",
+      measure: "__count",
+      stacked: true,
+      cumulated: false,
+    });
+  });
+});
+
 describe("search", () => {
   it("groups filters by separators, splits out group-bys, date filters and the search panel", () => {
     const s = parse(`<search>
@@ -269,5 +301,10 @@ describe("search", () => {
       { name: "by_month", string: "Month", fieldName: "date:month" },
     ]);
     expect(s.panel).toEqual([{ name: "partner_id", select: "multi", enableCounters: true }]);
+    expect(s.panelViews).toBeUndefined(); // Odoo's default: list and kanban
+    const wide = parse(
+      `<search><searchpanel view_types="kanban,list,graph"><field name="partner_id"/></searchpanel></search>`,
+    ) as SearchSchema;
+    expect(wide.panelViews).toEqual(["kanban", "list", "graph"]);
   });
 });

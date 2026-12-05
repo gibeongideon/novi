@@ -6,7 +6,7 @@
  */
 import type { Config } from "tailwindcss";
 
-import { color, layout, radius, shadow, space, typography } from "./src/tokens";
+import { chartPalette, color, layout, radius, shadow, space, typography } from "./src/tokens";
 
 const kebab = (s: string) => s.replace(/[A-Z]/g, (c) => "-" + c.toLowerCase());
 const vars = <T extends object>(obj: T, prefix: string, name: (k: string) => string = (k) => k) =>
@@ -18,6 +18,10 @@ const noviPreset: Partial<Config> = {
     extend: {
       colors: {
         ...vars(color.light, "color", kebab),
+        // chart series: chart-1 … chart-8 (fill-chart-1, stroke-chart-1, bg-chart-1)
+        ...Object.fromEntries(
+          chartPalette.light.map((_, i) => [`chart-${i + 1}`, `var(--novi-chart-${i + 1})`]),
+        ),
         // Tailwind's preflight reads gray.400 for placeholders; point it at the token (no stray hex)
         gray: { 400: "var(--novi-color-text-muted)" },
       },

@@ -1,5 +1,6 @@
 import {
   allowed,
+  type CustomFilter,
   EMPTY_SEARCH,
   type OdooRecord,
   RecordList,
@@ -15,6 +16,7 @@ import type { ButtonNode, ListSchema } from "@novi/odoo-meta";
 import { Badge, Button, cn, Pager, Skeleton, useT } from "@novi/ui";
 import {
   findViewOverride,
+  GraphView,
   KanbanView,
   ListView,
   PivotView,
@@ -38,8 +40,8 @@ import {
   Table2,
 } from "lucide-react";
 
-/** View types NOVI renders itself (P2.9 list, P2.11 kanban, P3.2 pivot); others stay in Odoo. */
-const NATIVE_VIEWS = ["list", "kanban", "pivot"] as const;
+/** View types NOVI renders itself (P2.9 list, P2.11 kanban, P3.2 pivot, P3.3 graph); others stay in Odoo. */
+const NATIVE_VIEWS = ["list", "kanban", "pivot", "graph"] as const;
 type NativeView = (typeof NATIVE_VIEWS)[number];
 const isNative = (type: string): type is NativeView => (NATIVE_VIEWS as readonly string[]).includes(type);
 /** Every view an action can switch to; those NOVI doesn't render yet open as Odoo's own (P2.14). */
@@ -108,8 +110,11 @@ export function ActionPage({ actionId, trail }: { actionId: number | undefined; 
     .map(([, type]) => type)
     .filter((type) => type !== "form" && type !== "search" && !!VIEW_ICON[type]);
   const requested = params.get("view");
-  // a pivot's drill-down opens a list even when the action names none (the model's default list)
-  const drill = requested === "list" && !offered.includes("list") && offered.includes("pivot");
+  // a pivot's or chart's drill-down opens a list even when the action names none (the model's default list)
+  const drill =
+    requested === "list" &&
+    !offered.includes("list") &&
+    (offered.includes("pivot") || offered.includes("graph"));
   const viewType = (requested && offered.includes(requested)) || drill ? requested! : (offered[0] ?? "list");
   const native = isNative(viewType);
   // the user's search lives in the URL (P2.12.7): shareable, survives reload and back
@@ -132,7 +137,19 @@ export function ActionPage({ actionId, trail }: { actionId: number | undefined; 
   const records = data && "list" in data ? data : undefined; // list or kanban
   const list = records?.list;
   const pivot = data && "pivot" in data ? data.pivot : undefined;
-  const runner = useActionRunner(() => (list ?? pivot)?.load());
+  const graph = data && "graph" in data ? data.graph : undefined;
+  const runner = useActionRunner(() => (list ?? pivot ?? graph)?.load());
+  /** A pivot cell's or a chart point's records: the same search, narrowed by it (a removable facet). */
+  const openRecords = (domain: CustomFilter["domain"], label: string) =>
+    setParams((p) => {
+      const state = data?.state ?? EMPTY_SEARCH;
+      p.set("view", "list");
+      p.set(
+        "q",
+        JSON.stringify({ ...state, groupBy: [], custom: [...(state.custom ?? []), { domain, label }] }),
+      );
+      return p;
+    });
 
   if (action.isPending) {
     return (
@@ -274,7 +291,7 @@ export function ActionPage({ actionId, trail }: { actionId: number | undefined; 
               search={data.search}
               state={data.state}
               onChange={setSearch}
-              fields={(pivot ? pivot.config.fields : list?.config.models[data.action.model]?.fields) ?? {}}
+              fields={(pivot ?? graph)?.config.fields ?? list?.config.models[data.action.model]?.fields ?? {}}
               favorites={data.favorites}
               onSaveFavorite={() => setSaving(true)}
               onDeleteFavorite={(id) =>
@@ -329,22 +346,16 @@ export function ActionPage({ actionId, trail }: { actionId: number | undefined; 
                 <PivotView
                   pivot={pivot}
                   search={data?.search}
-                  onOpen={(domain, label) =>
-                    setParams((p) => {
-                      // the cell's records: the same search, narrowed by the cell (a facet the user can remove)
-                      const state = data?.state ?? EMPTY_SEARCH;
-                      p.set("view", "list");
-                      p.set(
-                        "q",
-                        JSON.stringify({
-                          ...state,
-                          groupBy: [],
-                          custom: [...(state.custom ?? []), { domain, label }],
-                        }),
-                      );
-                      return p;
-                    })
-                  }
+                  onOpen={openRecords}
+                  onError={(e) => void runner.guard(() => Promise.reject(e))}
+                />
+              ) : graph && data && "schema" in data && data.schema.viewType === "graph" ? (
+                <GraphView
+                  graph={graph}
+                  title={data.schema.string}
+                  widgets={data.schema.widgets}
+                  disableLinking={data.schema.disableLinking}
+                  onOpen={openRecords}
                   onError={(e) => void runner.guard(() => Promise.reject(e))}
                 />
               ) : records && list && viewOverride ? (

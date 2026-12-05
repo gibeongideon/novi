@@ -116,6 +116,17 @@ export const appPalette = {
   ],
 } as const satisfies Record<ColorScheme, readonly { from: string; to: string }[]>;
 
+/**
+ * Chart series colours (P3.3), in this fixed order (never cycled, never by rank): the order is what
+ * keeps neighbouring series apart for colour-blind readers. Validated (dataviz six checks) on the
+ * light and dark surfaces: adjacent CVD ΔE ≥ 10, normal-vision ΔE ≥ 20; four light steps are under
+ * 3:1 on white, so every chart also offers its figures as a table. Dark: the same hues, stepped.
+ */
+export const chartPalette = {
+  light: ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"],
+  dark: ["#338ced", "#e76624", "#00a888", "#d28e05", "#e24d8b", "#0aac23", "#9887ef", "#eb6263"],
+} as const satisfies Record<ColorScheme, readonly string[]>;
+
 /** Layout grammar (P0.9.2): how Odoo structures map onto NOVI layout. */
 export const layout = {
   sidebarWidth: "248px",
@@ -158,6 +169,7 @@ export function cssVariables(scheme: ColorScheme, theme: TenantTheme = {}): Reco
   for (const [k, v] of Object.entries(radius)) vars[`--novi-radius-${k}`] = v;
   for (const [k, v] of Object.entries(shadow)) vars[`--novi-shadow-${k}`] = v;
   for (const [k, v] of Object.entries(motion)) vars[`--novi-motion-${k}`] = v;
+  chartPalette[scheme].forEach((c, i) => (vars[`--novi-chart-${i + 1}`] = c));
   appPalette[scheme].forEach((p, i) => {
     vars[`--novi-app-${i + 1}-from`] = p.from;
     vars[`--novi-app-${i + 1}-to`] = p.to;

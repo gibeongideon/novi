@@ -93,7 +93,7 @@ function noFilter(d: Domain): PyValue[] {
 }
 
 /** `group_by` in a context: a field, a list of fields, or nothing. */
-function contextGroupBy(context: OdooContext): string[] {
+export function contextGroupBy(context: OdooContext): string[] {
   const g = context.group_by;
   return typeof g === "string" && g
     ? [g]
@@ -182,9 +182,19 @@ export async function loadSearchedView<S extends ViewSchema>(
   const context = { ...readContext(action.context), ...query.context };
   // the search panel narrows what the search found (its values are counted within the search)
   const searchDomain = noFilter(Domain.and([action.domain, query.domain]));
-  const panel = search?.panel.length
-    ? await loadSearchPanel(rpc, action.model, search, state.panel ?? {}, searchDomain, context, evalContext)
-    : undefined;
+  // shown on the views it names, list and kanban by default (Odoo's client)
+  const panel =
+    search?.panel.length && (search.panelViews ?? ["kanban", "list"]).includes(viewType)
+      ? await loadSearchPanel(
+          rpc,
+          action.model,
+          search,
+          state.panel ?? {},
+          searchDomain,
+          context,
+          evalContext,
+        )
+      : undefined;
   const toolbar = views.views[viewType]!.toolbar;
   return {
     models: views.models,

@@ -34,6 +34,7 @@ import { type AuthClient, directAuth, LoginError, type LoginResult } from "./aut
 import { activeCompanyIds, allowedCompanies, readCidsCookie, writeCidsCookie } from "./companies.js";
 import { createFormatter, type CurrencyInfo, type Formatter, type LangParameters } from "./format.js";
 import { type FormTarget, loadFormView } from "./formView.js";
+import { type GraphViewData, loadGraphView } from "./graph.js";
 import { type KanbanViewData, type ListViewData, loadKanbanView, loadListView } from "./listView.js";
 import { buildMenuTree, type MenuTree, type RawMenu } from "./menus.js";
 import { type ListConfig, RecordList } from "./model/lists.js";
@@ -424,14 +425,19 @@ export function useActionManager(): ActionManager {
 }
 
 /** The views of an action NOVI renders itself, and how each is loaded. */
-const VIEW_LOADERS = { list: loadListView, kanban: loadKanbanView, pivot: loadPivotView } as const;
+const VIEW_LOADERS = {
+  list: loadListView,
+  kanban: loadKanbanView,
+  pivot: loadPivotView,
+  graph: loadGraphView,
+} as const;
 export type ActionViewType = keyof typeof VIEW_LOADERS;
-export type ActionViewData = ListViewData | KanbanViewData | PivotViewData;
+export type ActionViewData = ListViewData | KanbanViewData | PivotViewData | GraphViewData;
 
 /**
- * An action's list (P2.9), kanban (P2.11) or pivot (P3.2): resolved through the ActionManager,
+ * An action's list (P2.9), kanban (P2.11), pivot (P3.2) or graph (P3.3): resolved through the ActionManager,
  * loaded like Odoo's client loads it (view + search views, toolbar, search defaults, order,
- * paging, kanban columns, pivot groups). `null` when the action has no such view.
+ * paging, kanban columns, pivot and chart groups). `null` when the action has no such view.
  */
 export function useActionView(
   actionId: number | undefined,
@@ -461,7 +467,7 @@ export function useActionView(
     placeholderData: keepPreviousData, // a new search keeps the screen while it loads
   });
   const data = query.data;
-  useModel(data ? ("pivot" in data ? data.pivot : data.list) : undefined);
+  useModel(data ? ("pivot" in data ? data.pivot : "graph" in data ? data.graph : data.list) : undefined);
   return query;
 }
 

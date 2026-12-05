@@ -68,6 +68,7 @@ Odoo-agnostic composites that encode the **layout grammar** (DESIGN-SYSTEM.md §
 | `Board` (columns, drag-and-drop, fold, column header aggregates) | Kanban | kanban view |
 | `RecordCard` (title, subtitle, tags, avatar, meta, footer slots) | Kanban, mobile list, search results | kanban card |
 | `FacetSearch` (facets, filter/group menus, saved filters slot) | every multi-record view | search view |
+| `Chart` (SVG bars, stacked bars, lines, ring; `chart-1…8` tokens; tooltip, legend, table view) | Graph | graph view (Chart.js) |
 | `SidePanel` (collapsible categories/filters) | List, Kanban | search panel |
 | `DetailDrawer` | chatter, previews | chatter column |
 | `EmptyState` | every view | `help` |

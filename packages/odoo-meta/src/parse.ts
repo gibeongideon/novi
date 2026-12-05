@@ -24,6 +24,7 @@ import type {
   FieldNode,
   FormNode,
   FormSchema,
+  GraphSchema,
   KanbanSchema,
   ListControl,
   ListSchema,
@@ -653,6 +654,7 @@ function parseSearch(root: XmlElement, c: Ctx): SearchSchema {
         walk(x);
         close();
       } else if (x.tag === "searchpanel") {
+        if (x.attrs.view_types) schema.panelViews = x.attrs.view_types.split(",").map((v) => v.trim());
         for (const s of elements(x).filter((f) => f.tag === "field" && f.attrs.name)) {
           const p = s.attrs;
           schema.panel.push(
@@ -705,6 +707,36 @@ function parsePivot(root: XmlElement, c: Ctx): PivotSchema {
   } as PivotSchema);
 }
 
+/** `<graph type="bar|line|pie" stacked cumulated order>` with group-by and `type="measure"` fields. */
+function parseGraph(root: XmlElement, c: Ctx): GraphSchema {
+  const groupBy: string[] = [];
+  const measures: string[] = [];
+  const widgets: Record<string, string> = {};
+  for (const el of elements(root)) {
+    const name = el.attrs.name;
+    if (el.tag !== "field" || !name || name === "id") continue;
+    if (el.attrs.widget) widgets[name] = el.attrs.widget;
+    if (flag(el.attrs.invisible)) continue;
+    if (el.attrs.type === "measure") measures.push(name);
+    else groupBy.push(el.attrs.interval ? `${name}:${el.attrs.interval}` : name);
+  }
+  const type = root.attrs.type;
+  const order = root.attrs.order?.toUpperCase();
+  return clean({
+    viewType: "graph",
+    ...base(root, c),
+    mode: type === "line" || type === "pie" ? type : "bar",
+    groupBy,
+    measure: measures.at(-1) ?? "__count",
+    measures,
+    stacked: flag(root.attrs.stacked) ?? true,
+    cumulated: flag(root.attrs.cumulated) ?? false,
+    order: order === "ASC" || order === "DESC" ? order : undefined,
+    disableLinking: flag(root.attrs.disable_linking),
+    widgets: Object.keys(widgets).length ? widgets : undefined,
+  } as GraphSchema);
+}
+
 function parseRoot(root: XmlElement, c: Ctx): ViewSchema {
   switch (root.tag) {
     case "form":
@@ -718,6 +750,8 @@ function parseRoot(root: XmlElement, c: Ctx): ViewSchema {
       return parseSearch(root, c);
     case "pivot":
       return parsePivot(root, c);
+    case "graph":
+      return parseGraph(root, c);
     default:
       throw new Error(`Unsupported view type <${root.tag}> (iframe fallback)`);
   }

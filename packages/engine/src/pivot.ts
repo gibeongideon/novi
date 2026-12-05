@@ -12,6 +12,14 @@ import type { FieldMeta, PivotSchema, SearchSchema } from "@novi/odoo-meta";
 
 import type { WindowAction } from "./actions.js";
 import { loadSearchedView, type ToolbarItem, withGranularity } from "./listView.js";
+import {
+  currencySpecs,
+  groupLabel,
+  measureCurrency,
+  measureOptions,
+  measureSpec,
+  measureValue,
+} from "./measures.js";
 import { Observable, type Rpc } from "./model/observable.js";
 import type { Favorite, SearchState } from "./search.js";
 import type { SearchPanelData } from "./searchPanel.js";
@@ -67,16 +75,9 @@ export class PivotTable extends Observable {
     this.measures = [...config.measures];
   }
 
-  private meta(m: string) {
-    return this.config.fields[m] as
-      (FieldMeta & { aggregator?: string; currency_field?: string }) | undefined;
-  }
-
   /** How a measure is read: `field:aggregator` (the field's own; a many2one counts its values). */
   measureSpec(m: string): string {
-    if (m === "__count") return m;
-    const f = this.meta(m);
-    return `${m}:${f?.type === "many2one" ? "count_distinct" : (f?.aggregator ?? "sum")}`;
+    return measureSpec(this.config.fields, m);
   }
 
   /**
@@ -84,45 +85,21 @@ export class PivotTable extends Observable {
    * for a plain sum, its total converted to the company currency), and the record count.
    */
   aggregates(): string[] {
-    const out: string[] = [];
-    for (const m of [...this.measures, "__count"]) {
-      out.push(this.measureSpec(m));
-      const f = this.meta(m);
-      if (f?.currency_field) {
-        out.push(`${f.currency_field}:array_agg_distinct`);
-        if (f.aggregator === "sum") out.push(`${m}:sum_currency`);
-      }
-    }
-    return [...new Set(out)];
+    const fields = this.config.fields;
+    return [
+      ...new Set(
+        [...this.measures, "__count"].flatMap((m) => [measureSpec(fields, m), ...currencySpecs(fields, m)]),
+      ),
+    ];
   }
 
-  /** The currencies of a cell's records, for an amount. */
-  private currencies(g: Group | undefined, m: string): unknown[] {
-    const field = this.meta(m)?.currency_field;
-    const ids = field ? g?.[`${field}:array_agg_distinct`] : undefined;
-    return Array.isArray(ids) ? ids : [];
-  }
-
-  /** What can be measured: stored numbers Odoo aggregates, by label (the record count is `__count`). */
+  /** What can be measured (the record count is `__count`). */
   measureOptions(): { name: string; string: string }[] {
-    return Object.entries(this.config.fields)
-      .filter(
-        ([name, f]) =>
-          name !== "id" &&
-          ["integer", "float", "monetary"].includes(f.type) &&
-          f.store !== false &&
-          !!(f as { aggregator?: string }).aggregator,
-      )
-      .map(([name, f]) => ({ name, string: String(f.string ?? name) }))
-      .sort((a, b) => a.string.localeCompare(b.string));
+    return measureOptions(this.config.fields);
   }
 
   label(groupBy: string, v: unknown): string {
-    if (Array.isArray(v)) return String(v[1] ?? v[0]);
-    if (v === false || v === null || v === undefined) return "";
-    const meta = this.config.fields[groupBy.split(":")[0]!];
-    if (meta?.type === "selection") return String(meta.selection?.find(([k]) => k === v)?.[1] ?? v);
-    return String(v);
+    return groupLabel(this.config.fields, groupBy, v);
   }
 
   async load(): Promise<this> {
@@ -197,25 +174,18 @@ export class PivotTable extends Observable {
    */
   value(row: PivotHeader, col: PivotHeader, measure: string): number | undefined {
     const g = this.cells.get(JSON.stringify([row.values, col.values]));
-    if (!g) return undefined;
-    const mixed = this.meta(measure)?.aggregator === "sum" && this.currencies(g, measure).length > 1;
-    return Number(g[mixed ? `${measure}:sum_currency` : this.measureSpec(measure)] ?? 0);
+    return g ? measureValue(this.config.fields, g, measure) : undefined;
   }
 
-  /**
-   * The currency of an amount in a cell: the company's (`companyCurrency`) when Odoo converted it
-   * (a `_currency` aggregate, or a sum over several currencies), else its records' one currency.
-   */
+  /** The currency of an amount in a cell (the company's when Odoo converted it). */
   currency(
     row: PivotHeader,
     col: PivotHeader,
     measure: string,
     companyCurrency?: number,
   ): number | undefined {
-    const agg = this.meta(measure)?.aggregator ?? "";
-    const ids = this.currencies(this.cells.get(JSON.stringify([row.values, col.values])), measure);
-    if (agg.endsWith("_currency") || (ids.length > 1 && agg === "sum")) return companyCurrency;
-    return ids.length === 1 && typeof ids[0] === "number" ? ids[0] : undefined;
+    const g = this.cells.get(JSON.stringify([row.values, col.values]));
+    return measureCurrency(this.config.fields, g, measure, companyCurrency);
   }
 
   /** What a cell is, in words: its row and column labels (a drill-down's facet). */

@@ -577,10 +577,11 @@ This is the complete, tickable list of everything that needs to be built. Each p
 
 **Done when:** sales and invoice analysis pivots match Odoo totals.
 
-### P3.3 Graph view
-- [ ] P3.3.1 Bar, line and pie charts (Recharts/ECharts) from `formatted_read_group`
-- [ ] P3.3.2 Stacked, cumulative, measure switch, group-by switch
-- [ ] P3.3.3 Click → filtered list
+### P3.3 Graph view `[x]`
+- [x] P3.3.1 Bar, line and pie charts from `formatted_read_group` (NOVI's own SVG Chart pattern, no chart library, D-51)
+- [x] P3.3.2 Stacked, cumulative, measure switch, group-by switch (group-by from the search bar, as Odoo), sort, table view
+- [x] P3.3.3 Click → filtered list (bars and slices, as Odoo; lines don't open)
+- [x] P3.3.4 Search panel only on the views it names (`view_types`, default list and kanban), found by the expenses chart; fixes pivots too
 
 **Done when:** every graph view in the demo DB renders.
 

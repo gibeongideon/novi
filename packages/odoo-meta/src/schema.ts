@@ -319,6 +319,8 @@ export interface SearchSchema extends ViewBase {
   filterGroups: SearchFilter[][];
   groupBys: SearchGroupBy[];
   panel: SearchPanelSection[];
+  /** The views the search panel shows on (`view_types`); Odoo's default: list and kanban. */
+  panelViews?: string[];
 }
 
 /** One group-by of a pivot axis: a field, with a date interval (`date:month`) or not. */
@@ -337,4 +339,30 @@ export interface PivotSchema extends ViewBase {
   disableLinking?: boolean;
 }
 
-export type ViewSchema = FormSchema | ListSchema | KanbanSchema | SearchSchema | PivotSchema;
+/**
+ * A graph view (P3.3): its chart type, the fields grouping it (the first is the x-axis or the pie's
+ * slices, the next split it into series), the measure drawn (`__count` = number of records) and
+ * the measures the arch names, as Odoo's client reads the arch.
+ */
+export interface GraphSchema extends ViewBase {
+  viewType: "graph";
+  mode: "bar" | "line" | "pie";
+  /** Group-bys in arch order (`date:month`); the engine keeps the groupable ones. */
+  groupBy: PivotGroupBy[];
+  /** The measure drawn: the arch's last `type="measure"` field, else the count. */
+  measure: string;
+  /** Every `type="measure"` field of the arch (offered first). */
+  measures: string[];
+  /** Bars of several series stacked (default true). */
+  stacked: boolean;
+  /** Lines drawn as running totals. */
+  cumulated: boolean;
+  /** Bars sorted by their total. */
+  order?: "ASC" | "DESC";
+  /** Bars and slices don't open the matching records (`disable_linking`). */
+  disableLinking?: boolean;
+  /** How a measure's figures are shown (`widget="float_time"`), by field. */
+  widgets?: Record<string, string>;
+}
+
+export type ViewSchema = FormSchema | ListSchema | KanbanSchema | SearchSchema | PivotSchema | GraphSchema;

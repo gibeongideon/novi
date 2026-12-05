@@ -5,14 +5,16 @@ export interface TooltipProps {
   content: ReactNode;
   children: ReactNode;
   side?: "top" | "right" | "bottom" | "left";
+  /** Milliseconds before it opens (charts: 0, read as the pointer moves). */
+  delay?: number;
 }
 
 /** Wrap the app once in <TooltipProvider>; then <Tooltip content="…">trigger</Tooltip>. */
 export const TooltipProvider = TooltipPrimitive.Provider;
 
-export function Tooltip({ content, children, side = "top" }: TooltipProps) {
+export function Tooltip({ content, children, side = "top", delay = 300 }: TooltipProps) {
   return (
-    <TooltipPrimitive.Root delayDuration={300}>
+    <TooltipPrimitive.Root delayDuration={delay}>
       <TooltipPrimitive.Trigger asChild>{children}</TooltipPrimitive.Trigger>
       <TooltipPrimitive.Portal>
         <TooltipPrimitive.Content

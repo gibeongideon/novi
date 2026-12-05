@@ -54,7 +54,8 @@ export function PivotView({ pivot, search, onOpen, onError }: PivotViewProps) {
   const fields = pivot.config.fields;
   const run = (step: Promise<unknown>) => void step.catch((e: unknown) => onError?.(e));
   const groupables = groupByOptions(search, fields);
-  const measureLabel = (m: string) => (m === "__count" ? t("pivot.count") : String(fields[m]?.string ?? m));
+  const measureLabel = (m: string) =>
+    m === "__count" ? t("analysis.count") : String(fields[m]?.string ?? m);
   const measureChoices = [
     "__count",
     ...pivot.measureOptions().map((o) => o.name),
@@ -178,7 +179,7 @@ export function PivotView({ pivot, search, onOpen, onError }: PivotViewProps) {
       </div>
 
       {empty ? (
-        <p className="py-12 text-center text-text-muted">{t("pivot.empty")}</p>
+        <p className="py-12 text-center text-text-muted">{t("analysis.empty")}</p>
       ) : (
         <div
           className={cn("overflow-auto rounded-md border border-border", pivot.loading && "opacity-60")}
