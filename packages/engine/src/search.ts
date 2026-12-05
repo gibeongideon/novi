@@ -337,3 +337,29 @@ export function canGroupBy(
     !["one2many", "many2many", "binary", "properties", "properties_definition", "json"].includes(f.type)
   );
 }
+
+/** A field a screen can group by: the search view's own group-bys first, then any groupable field. */
+export interface GroupByOption {
+  fieldName: string;
+  string: string;
+  /** Not one of the search view's: offered under "custom group". */
+  custom: boolean;
+}
+
+/** What a user can group by (search bar, pivot and graph headers): one list, one order. */
+export function groupByOptions(
+  search: SearchSchema | undefined,
+  fields: Record<string, { type: string; string?: string; store?: boolean; groupable?: boolean }>,
+): GroupByOption[] {
+  const known = (search?.groupBys ?? []).filter(
+    (g) => g.invisible !== true && canGroupBy(g.fieldName, fields),
+  );
+  const custom = Object.entries(fields)
+    .filter(([name]) => name !== "id" && canGroupBy(name, fields))
+    .filter(([name]) => !search?.groupBys.some((g) => g.fieldName === name))
+    .sort(([, a], [, b]) => String(a.string).localeCompare(String(b.string)));
+  return [
+    ...known.map((g) => ({ fieldName: g.fieldName, string: g.string, custom: false })),
+    ...custom.map(([name, f]) => ({ fieldName: name, string: String(f.string ?? name), custom: true })),
+  ];
+}

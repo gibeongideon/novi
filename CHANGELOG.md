@@ -6,6 +6,9 @@ Format: `- [TaskID] Short description (author)` under a dated heading. Group ent
 
 ## Unreleased
 
+### 2026-12-05
+- [P3.2] Pivot tables are drawn by NOVI (Sales Analysis, Invoices Analysis, attendance, time off and every other pivot): rows and columns grouped as Odoo opens them, totals for every row and column, amounts in their currency (converted to the company's when they mix currencies, as Odoo does). Click a group to fold it or break it down by any field, pick the figures shown (Measures), swap rows and columns, and click a figure to see exactly the records behind it as a list (a filter you can remove). Same figures as Odoo's own screens (checked against Odoo's client). Fixed: a stock pivot that names the count the old way (`__count__`) no longer fails.
+
 ### 2026-12-04
 - [Phase 2 gate] Every one of the demo database's 604 screens opens in NOVI without failing: 515 drawn by NOVI, 44 shown with Odoo's own view, and the rest answered by Odoo itself (no access, or a screen that only opens from a record — now explained as such). 83% of all views, 67% of widgets and 96% of field types are drawn natively. One gate item is left, the design kit and sign-off (business).
 

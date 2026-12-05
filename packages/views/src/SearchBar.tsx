@@ -5,9 +5,9 @@
  * (the view's and any groupable field) and favourites. Controlled: the state lives in the URL.
  */
 import {
-  canGroupBy,
   type Favorite,
   filterKey,
+  groupByOptions,
   PERIODS,
   type SearchFieldValue,
   type SearchState,
@@ -175,10 +175,7 @@ export function SearchBar({
     return p.toUpperCase();
   }
 
-  const customGroupable = Object.entries(fields)
-    .filter(([name]) => name !== "id" && canGroupBy(name, fields))
-    .filter(([name]) => !search.groupBys.some((g) => g.fieldName === name))
-    .sort(([, a], [, b]) => String(a.string).localeCompare(String(b.string)));
+  const groupables = groupByOptions(search, fields);
 
   return (
     <div
@@ -322,8 +319,8 @@ export function SearchBar({
           <DropdownMenuItem onSelect={() => setBuilding(true)}>{t("addCustomFilter")}</DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuLabel>{t("groupBy")}</DropdownMenuLabel>
-          {search.groupBys
-            .filter((g) => g.invisible !== true && canGroupBy(g.fieldName, fields))
+          {groupables
+            .filter((g) => !g.custom)
             .map((g) => (
               <DropdownMenuCheckboxItem
                 key={g.fieldName}
@@ -342,11 +339,13 @@ export function SearchBar({
               onChange={(e) => e.target.value && set({ groupBy: [...state.groupBy, e.target.value] })}
             >
               <option value="">{t("customGroupBy")}</option>
-              {customGroupable.map(([name, f]) => (
-                <option key={name} value={name}>
-                  {f.string}
-                </option>
-              ))}
+              {groupables
+                .filter((g) => g.custom)
+                .map((g) => (
+                  <option key={g.fieldName} value={g.fieldName}>
+                    {g.string}
+                  </option>
+                ))}
             </select>
           </div>
           <DropdownMenuSeparator />

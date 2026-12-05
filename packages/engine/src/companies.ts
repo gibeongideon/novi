@@ -10,6 +10,7 @@ export interface Company {
   name: string;
   sequence?: number;
   parent_id?: number | false;
+  currency_id?: number;
 }
 
 export const CIDS_COOKIE = "cids";

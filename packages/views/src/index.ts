@@ -3,6 +3,7 @@ export { FormView, type FormViewProps } from "./FormView.js";
 export { KanbanView, type KanbanViewProps } from "./KanbanView.js";
 export { ListView, type ListViewProps } from "./ListView.js";
 export * from "./overrides.js";
+export { PivotView, type PivotViewProps } from "./PivotView.js";
 export { SearchBar, type SearchBarProps } from "./SearchBar.js";
 export { SearchPanel, type SearchPanelProps } from "./SearchPanel.js";
 

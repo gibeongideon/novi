@@ -14,6 +14,7 @@ URL /action/12/42 ──▶ StackPage ──▶ ActionManager.resolve(12)       
                                   │
          list / kanban            ▼               form
    loadListView / loadKanbanView           loadFormView                 (engine/listView.ts, formView.ts)
+   loadPivotView (engine/pivot.ts)
      get_views (+search, toolbar)            get_views (form, toolbar)
      SearchState → domain/group-by           OdooRecord.load / createWithDefaults
      RecordList | GroupedList                 (onchange, save, x2many commands)
@@ -22,7 +23,7 @@ URL /action/12/42 ──▶ StackPage ──▶ ActionManager.resolve(12)       
    findViewOverride(model, view, action) ── L5 override registered? ──▶ your component
                                   │ no
                                   ▼
-   ListView / KanbanView / FormView  (packages/views, L4: render the ViewSchema)
+   ListView / KanbanView / PivotView / FormView  (packages/views, L4: render the ViewSchema)
                                   │ every value
                                   ▼
    RecordField / ReadCell ──▶ fieldRegistry.resolve(type, widget) ──▶ widget (packages/fields, L3)

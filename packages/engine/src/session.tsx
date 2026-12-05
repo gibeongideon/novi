@@ -39,6 +39,7 @@ import { buildMenuTree, type MenuTree, type RawMenu } from "./menus.js";
 import { type ListConfig, RecordList } from "./model/lists.js";
 import type { Observable, Rpc } from "./model/observable.js";
 import { OdooRecord, type OnchangeWarning, type RecordConfig } from "./model/record.js";
+import { loadPivotView, type PivotViewData } from "./pivot.js";
 import { modelLabels, type RecordGroup, SEARCHABLE_MODELS, searchRecords } from "./recordSearch.js";
 import { type FavoriteDraft, saveFavorite, type SearchState } from "./search.js";
 
@@ -422,14 +423,19 @@ export function useActionManager(): ActionManager {
   );
 }
 
+/** The views of an action NOVI renders itself, and how each is loaded. */
+const VIEW_LOADERS = { list: loadListView, kanban: loadKanbanView, pivot: loadPivotView } as const;
+export type ActionViewType = keyof typeof VIEW_LOADERS;
+export type ActionViewData = ListViewData | KanbanViewData | PivotViewData;
+
 /**
- * An action's list (P2.9) or kanban (P2.11): resolved through the ActionManager, loaded like
- * Odoo's client loads it (view + search views, toolbar, search defaults, order, paging,
- * kanban columns). `null` when the action has no such view.
+ * An action's list (P2.9), kanban (P2.11) or pivot (P3.2): resolved through the ActionManager,
+ * loaded like Odoo's client loads it (view + search views, toolbar, search defaults, order,
+ * paging, kanban columns, pivot groups). `null` when the action has no such view.
  */
-export function useListView(
+export function useActionView(
   actionId: number | undefined,
-  viewType: "list" | "kanban" = "list",
+  viewType: ActionViewType = "list",
   /** The user's search (P2.12), from the URL; the action's defaults when absent. */
   search?: SearchState,
 ) {
@@ -443,21 +449,27 @@ export function useListView(
   const query = useQuery({
     queryKey: ["list-view", actionId, viewType, JSON.stringify(search ?? null)],
     enabled: actionId !== undefined && !!session.data,
-    queryFn: async (): Promise<ListViewData | KanbanViewData | null> => {
+    queryFn: async (): Promise<ActionViewData | null> => {
       const d = await am.resolve(actionId!);
       if (d.kind !== "window") return null;
       const rpc: Rpc = (model, method, call) => transport.call(model, method, call);
       const base = baseEvalContext(session.data ?? null);
-      return viewType === "kanban"
-        ? loadKanbanView(rpc, d.action, base, search)
-        : loadListView(rpc, d.action, base, search);
+      return VIEW_LOADERS[viewType](rpc, d.action, base, search);
     },
     staleTime: 0,
     gcTime: 0, // the list is a live model: never served stale
     placeholderData: keepPreviousData, // a new search keeps the screen while it loads
   });
-  useModel(query.data?.list);
+  const data = query.data;
+  useModel(data ? ("pivot" in data ? data.pivot : data.list) : undefined);
   return query;
+}
+
+/** The current company's currency: what amounts converted across currencies are shown in. */
+export function useCompanyCurrency(): number | undefined {
+  const { info } = useSession();
+  const current = activeCompanyIds(info, readCidsCookie())[0];
+  return allowedCompanies(info).find((c) => c.id === current)?.currency_id;
 }
 
 /**

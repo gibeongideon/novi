@@ -8,6 +8,7 @@ export * from "./formView.js";
 export * from "./listView.js";
 export * from "./menus.js";
 export * from "./model/index.js";
+export * from "./pivot.js";
 export * from "./recordSearch.js";
 export * from "./search.js";
 export * from "./searchPanel.js";

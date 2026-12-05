@@ -8,8 +8,8 @@ import {
   useAccess,
   useAction,
   useActionManager,
+  useActionView,
   useFavorites,
-  useListView,
 } from "@novi/engine";
 import type { ButtonNode, ListSchema } from "@novi/odoo-meta";
 import { Badge, Button, cn, Pager, Skeleton, useT } from "@novi/ui";
@@ -17,6 +17,7 @@ import {
   findViewOverride,
   KanbanView,
   ListView,
+  PivotView,
   type RecordsOverrideProps,
   SearchBar,
   SearchPanel,
@@ -37,8 +38,8 @@ import {
   Table2,
 } from "lucide-react";
 
-/** View types NOVI renders itself (P2.9 list, P2.11 kanban); others stay in Odoo for now. */
-const NATIVE_VIEWS = ["list", "kanban"] as const;
+/** View types NOVI renders itself (P2.9 list, P2.11 kanban, P3.2 pivot); others stay in Odoo. */
+const NATIVE_VIEWS = ["list", "kanban", "pivot"] as const;
 type NativeView = (typeof NATIVE_VIEWS)[number];
 const isNative = (type: string): type is NativeView => (NATIVE_VIEWS as readonly string[]).includes(type);
 /** Every view an action can switch to; those NOVI doesn't render yet open as Odoo's own (P2.14). */
@@ -107,11 +108,13 @@ export function ActionPage({ actionId, trail }: { actionId: number | undefined; 
     .map(([, type]) => type)
     .filter((type) => type !== "form" && type !== "search" && !!VIEW_ICON[type]);
   const requested = params.get("view");
-  const viewType = requested && offered.includes(requested) ? requested : (offered[0] ?? "list");
+  // a pivot's drill-down opens a list even when the action names none (the model's default list)
+  const drill = requested === "list" && !offered.includes("list") && offered.includes("pivot");
+  const viewType = (requested && offered.includes(requested)) || drill ? requested! : (offered[0] ?? "list");
   const native = isNative(viewType);
   // the user's search lives in the URL (P2.12.7): shareable, survives reload and back
   const searchState = parseSearch(params.get("q"));
-  const view = useListView(
+  const view = useActionView(
     action.data && native ? actionId : undefined,
     native ? viewType : "list",
     searchState,
@@ -126,8 +129,10 @@ export function ActionPage({ actionId, trail }: { actionId: number | undefined; 
     });
   const am = useActionManager();
   const data = view.data;
-  const list = data?.list;
-  const runner = useActionRunner(() => list?.load());
+  const records = data && "list" in data ? data : undefined; // list or kanban
+  const list = records?.list;
+  const pivot = data && "pivot" in data ? data.pivot : undefined;
+  const runner = useActionRunner(() => (list ?? pivot)?.load());
 
   if (action.isPending) {
     return (
@@ -168,10 +173,11 @@ export function ActionPage({ actionId, trail }: { actionId: number | undefined; 
   );
   const selected = list?.selectedIds ?? [];
   const can = allowed(rights, data?.schema.access);
-  const viewOverride = data
-    ? (findViewOverride(data.action.model, data.schema.viewType, data.action) as
-        { component: ComponentType<RecordsOverrideProps> } | undefined)
-    : undefined;
+  const viewOverride =
+    data && list
+      ? (findViewOverride(data.action.model, data.schema.viewType, data.action) as
+          { component: ComponentType<RecordsOverrideProps> } | undefined)
+      : undefined;
   const hasActive = !!data && "active" in data.schema.fields;
   const bulkContext = { activeModel: data?.action.model, activeIds: selected };
 
@@ -179,7 +185,7 @@ export function ActionPage({ actionId, trail }: { actionId: number | undefined; 
     <div className="grid gap-4 p-6">
       <div className="flex flex-wrap items-center gap-2">
         <PageTitle trail={trail} title={a.name} />
-        {data && can.create && !selected.length ? (
+        {data && list && can.create && !selected.length ? (
           <Button
             variant="primary"
             size="sm"
@@ -268,7 +274,7 @@ export function ActionPage({ actionId, trail }: { actionId: number | undefined; 
               search={data.search}
               state={data.state}
               onChange={setSearch}
-              fields={data.list.config.models[data.action.model]?.fields ?? {}}
+              fields={(pivot ? pivot.config.fields : list?.config.models[data.action.model]?.fields) ?? {}}
               favorites={data.favorites}
               onSaveFavorite={() => setSaving(true)}
               onDeleteFavorite={(id) =>
@@ -319,10 +325,32 @@ export function ActionPage({ actionId, trail }: { actionId: number | undefined; 
                 </div>
               ) : view.isError ? (
                 <PageError error={view.error} className="grid gap-1" />
-              ) : data && list && viewOverride ? (
+              ) : pivot ? (
+                <PivotView
+                  pivot={pivot}
+                  search={data?.search}
+                  onOpen={(domain, label) =>
+                    setParams((p) => {
+                      // the cell's records: the same search, narrowed by the cell (a facet the user can remove)
+                      const state = data?.state ?? EMPTY_SEARCH;
+                      p.set("view", "list");
+                      p.set(
+                        "q",
+                        JSON.stringify({
+                          ...state,
+                          groupBy: [],
+                          custom: [...(state.custom ?? []), { domain, label }],
+                        }),
+                      );
+                      return p;
+                    })
+                  }
+                  onError={(e) => void runner.guard(() => Promise.reject(e))}
+                />
+              ) : records && list && viewOverride ? (
                 // an L5 screen registered for this action or model (reason + owner in the registry)
                 <viewOverride.component
-                  data={data}
+                  data={records}
                   onOpen={(rec: OdooRecord) => navigate(`${pathname}/${rec.id}${search}`)}
                   onButton={(rec: OdooRecord, button: ButtonNode) =>
                     void runner.guard(() => am.executeButton(rec, button))

@@ -20,8 +20,16 @@ const PORT = Number(process.env.CAPTURE_PORT ?? 9335);
 // actions (evenly by id) instead of SCREENS, into .cache/parity-<user>.json
 const USER = process.env.CAPTURE_USER ?? "admin";
 const SAMPLE = Number(process.env.CAPTURE_SAMPLE ?? 0);
+// CAPTURE_ACTIONS=<xmlid,…> CAPTURE_VIEW=<pivot|graph|…> CAPTURE_NAME=<name>: those actions opened
+// in that view, into .cache/<name>.json (P3 views: pivot, graph…)
+const ACTIONS = process.env.CAPTURE_ACTIONS?.split(",").filter(Boolean);
+const VIEW = process.env.CAPTURE_VIEW;
 const OUT = new URL(
-  SAMPLE ? `../../../.cache/parity-${USER}.json` : "../../../.cache/client-specs.json",
+  ACTIONS
+    ? `../../../.cache/${process.env.CAPTURE_NAME ?? "views"}.json`
+    : SAMPLE
+      ? `../../../.cache/parity-${USER}.json`
+      : "../../../.cache/client-specs.json",
   import.meta.url,
 );
 const SEED = JSON.parse(
@@ -113,6 +121,8 @@ listeners.push(async (m) => {
         "web_read_group",
         "search_panel_select_range",
         "search_panel_select_multi_range",
+        "formatted_read_grouping_sets",
+        "formatted_read_group",
       ].includes(body.method)
     )
       requests.set(m.params.requestId, {
@@ -149,7 +159,7 @@ await evalJs(
 );
 await sleep(3000);
 console.log("after login:", await evalJs("location.href"));
-let screens = SCREENS;
+let screens = ACTIONS ? ACTIONS.map((a) => [a, false]) : SCREENS;
 if (SAMPLE) {
   // the user's own menus: every window action they can open, sampled evenly by id
   const ids =
@@ -165,7 +175,7 @@ if (SAMPLE) {
 }
 for (const [action, openRecord] of screens) {
   step = `${action}:main`;
-  await go(`${ODOO}/odoo/action-${action}`);
+  await go(`${ODOO}/odoo/action-${action}${VIEW ? `?view_type=${VIEW}` : ""}`, VIEW ? 5000 : 3500);
   if (openRecord) {
     const id = captures.filter((c) => c.step === step && c.method === "web_search_read").length
       ? await evalJs(

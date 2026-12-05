@@ -15,6 +15,7 @@ import {
   normalizeOrder,
   parseView,
   type SearchSchema,
+  type ViewSchema,
 } from "@novi/odoo-meta";
 
 import type { WindowAction } from "./actions.js";
@@ -125,14 +126,22 @@ export function loadKanbanView(
   return loadRecordsView(rpc, action, base, "kanban", state) as Promise<KanbanViewData | null>;
 }
 
-async function loadRecordsView(
+/**
+ * What every searchable view shares (list, kanban, pivot, graph): its arch and the search view,
+ * the user's search (or the action's defaults, or the default favourite), the search panel, and
+ * the resulting domain and context — loaded the way Odoo's client loads them.
+ */
+export async function loadSearchedView<S extends ViewSchema>(
   rpc: Rpc,
   action: WindowAction,
   base: EvalContext,
-  viewType: "list" | "kanban",
+  viewType: string,
   requested?: SearchState,
-): Promise<RecordsViewData<ListSchema | KanbanSchema> | null> {
-  const view = action.views.find(([, type]) => type === viewType);
+) {
+  // a list the action doesn't name is the model's default one (a pivot's drill-down, as Odoo)
+  const view =
+    action.views.find(([, type]) => type === viewType) ??
+    (viewType === "list" ? ([false, "list"] as const) : undefined);
   if (!view) return null;
   const views = await rpc<{
     views: Record<string, { arch: string; toolbar?: ListViewData["toolbar"]; filters?: Favorite[] }>;
@@ -151,7 +160,7 @@ async function loadRecordsView(
     arch: views.views[viewType]!.arch,
     model: action.model,
     models: views.models,
-  }) as ListSchema | KanbanSchema;
+  }) as S;
   const search = views.views.search
     ? (parseView({
         arch: views.views.search.arch,
@@ -176,12 +185,40 @@ async function loadRecordsView(
   const panel = search?.panel.length
     ? await loadSearchPanel(rpc, action.model, search, state.panel ?? {}, searchDomain, context, evalContext)
     : undefined;
+  const toolbar = views.views[viewType]!.toolbar;
+  return {
+    models: views.models,
+    modelFields: views.models[action.model]?.fields ?? {},
+    schema,
+    search,
+    state,
+    query,
+    favorites,
+    panel,
+    evalContext,
+    context,
+    domain: noFilter(Domain.and([searchDomain, panel?.domain ?? []])),
+    toolbar: { action: toolbar?.action ?? [], print: toolbar?.print ?? [] },
+  };
+}
+
+async function loadRecordsView(
+  rpc: Rpc,
+  action: WindowAction,
+  base: EvalContext,
+  viewType: "list" | "kanban",
+  requested?: SearchState,
+): Promise<RecordsViewData<ListSchema | KanbanSchema> | null> {
+  const loaded = await loadSearchedView<ListSchema | KanbanSchema>(rpc, action, base, viewType, requested);
+  if (!loaded) return null;
+  const { schema, search, state, query, favorites, panel, evalContext, context, modelFields, toolbar } =
+    loaded;
   const config: ListConfig = {
     model: action.model,
-    models: views.models,
+    models: loaded.models,
     spec: buildSpec(schema, { evalContext }),
     schema,
-    domain: noFilter(Domain.and([searchDomain, panel?.domain ?? []])),
+    domain: loaded.domain,
     context,
     evalContext,
     order: viewOrder(schema),
@@ -189,7 +226,6 @@ async function loadRecordsView(
     countLimit: COUNT_LIMIT,
   };
   // the user's search decides the grouping; without one, the action's context may group too
-  const modelFields = views.models[action.model]?.fields ?? {};
   let groupBy = (requested ? [...query.groupBy] : [...contextGroupBy(action.context), ...query.groupBy]).map(
     (g) => withGranularity(g, modelFields),
   );
@@ -225,12 +261,11 @@ async function loadRecordsView(
       : new RecordList(rpc, config);
   }
   await list.load();
-  const toolbar = views.views[viewType]!.toolbar;
   return {
     action,
     schema,
     search,
-    toolbar: { action: toolbar?.action ?? [], print: toolbar?.print ?? [] },
+    toolbar,
     list,
     evalContext,
     state,

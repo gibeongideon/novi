@@ -562,11 +562,11 @@ This is the complete, tickable list of everything that needs to be built. Each p
 
 **Done when:** time off and CRM activities calendars work.
 
-### P3.2 Pivot view
-- [ ] P3.2.1 Row/column headers via `formatted_read_grouping_sets`
-- [ ] P3.2.2 Expand/collapse, swap axes, multiple measures
-- [ ] P3.2.3 Totals and comparison periods
-- [ ] P3.2.4 Download xlsx; drill-down to list
+### P3.2 Pivot view `[~]`
+- [x] P3.2.1 Row/column headers via `formatted_read_grouping_sets`
+- [x] P3.2.2 Expand/collapse, swap axes, multiple measures
+- [ ] P3.2.3 Totals and comparison periods (totals on both axes ✓; comparison periods open)
+- [ ] P3.2.4 Download xlsx; drill-down to list (drill-down ✓; xlsx open, see D-49)
 
 **Done when:** sales and invoice analysis pivots match Odoo totals.
 

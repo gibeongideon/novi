@@ -321,4 +321,20 @@ export interface SearchSchema extends ViewBase {
   panel: SearchPanelSection[];
 }
 
-export type ViewSchema = FormSchema | ListSchema | KanbanSchema | SearchSchema;
+/** One group-by of a pivot axis: a field, with a date interval (`date:month`) or not. */
+export type PivotGroupBy = string;
+
+/**
+ * A pivot view (P3.2): the fields grouping its rows and columns (outermost first), the measures
+ * it sums (`__count` = number of records), and whether its cells open the matching records.
+ */
+export interface PivotSchema extends ViewBase {
+  viewType: "pivot";
+  rows: PivotGroupBy[];
+  cols: PivotGroupBy[];
+  measures: string[];
+  /** Cells don't open the matching records (`disable_linking`). */
+  disableLinking?: boolean;
+}
+
+export type ViewSchema = FormSchema | ListSchema | KanbanSchema | SearchSchema | PivotSchema;

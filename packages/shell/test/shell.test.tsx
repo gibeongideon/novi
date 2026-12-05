@@ -126,7 +126,7 @@ function fakeOdoo(loggedIn = false): FakeOdoo {
           res_model: "crm.lead",
           views: [
             [false, "kanban"],
-            [false, "pivot"],
+            [false, "calendar"],
           ],
         } as T;
       if (id === 303) return { id, name: "Dashboards", type: "ir.actions.client", tag: "x" } as T;
@@ -380,11 +380,11 @@ describe("palette quick commands and recent items (P2.10.11)", () => {
 
 describe("Odoo's own screens inside NOVI (P2.14)", () => {
   it("a view NOVI doesn't render yet opens as Odoo's classic view, labelled, in a frame", async () => {
-    renderShell(fakeOdoo(true), "/action/302?view=pivot");
+    renderShell(fakeOdoo(true), "/action/302?view=calendar");
     const frame = await screen.findByTitle(/Pipeline/);
-    expect(frame.getAttribute("src")).toBe("/odoo/action-302?view_type=pivot");
+    expect(frame.getAttribute("src")).toBe("/odoo/action-302?view_type=calendar");
     expect(screen.getByText(/shown with Odoo's own interface/)).toBeTruthy();
-    expect(screen.getByRole("button", { name: /Pivot table \(Odoo's classic view\)/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Calendar \(Odoo's classic view\)/ })).toBeTruthy();
   });
 
   it("a client action (a dashboard) opens Odoo's screen in the frame", async () => {

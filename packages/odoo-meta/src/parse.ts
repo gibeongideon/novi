@@ -30,6 +30,7 @@ import type {
   MarkupHint,
   Modifier,
   Modifiers,
+  PivotSchema,
   SearchFilter,
   SearchSchema,
   ViewAccess,
@@ -677,6 +678,33 @@ function parseSearch(root: XmlElement, c: Ctx): SearchSchema {
   return schema;
 }
 
+/**
+ * `<pivot>`: `<field type="row|col|measure" [interval="month"]>`; measures default to the record
+ * count, which `display_quantity` adds to the others (as Odoo's client reads the arch).
+ */
+function parsePivot(root: XmlElement, c: Ctx): PivotSchema {
+  const rows: string[] = [];
+  const cols: string[] = [];
+  const measures: string[] = [];
+  for (const el of elements(root)) {
+    if (el.tag !== "field" || !el.attrs.name || el.attrs.invisible === "1" || el.attrs.invisible === "True")
+      continue;
+    const name = el.attrs.interval ? `${el.attrs.name}:${el.attrs.interval}` : el.attrs.name;
+    if (el.attrs.type === "row") rows.push(name);
+    else if (el.attrs.type === "col") cols.push(name);
+    else if (el.attrs.type === "measure") measures.push(el.attrs.name);
+  }
+  if (!measures.length || flag(root.attrs.display_quantity)) measures.push("__count");
+  return clean({
+    viewType: "pivot",
+    ...base(root, c),
+    rows,
+    cols,
+    measures,
+    disableLinking: flag(root.attrs.disable_linking),
+  } as PivotSchema);
+}
+
 function parseRoot(root: XmlElement, c: Ctx): ViewSchema {
   switch (root.tag) {
     case "form":
@@ -688,6 +716,8 @@ function parseRoot(root: XmlElement, c: Ctx): ViewSchema {
       return parseKanban(root, c);
     case "search":
       return parseSearch(root, c);
+    case "pivot":
+      return parsePivot(root, c);
     default:
       throw new Error(`Unsupported view type <${root.tag}> (iframe fallback)`);
   }

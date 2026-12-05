@@ -256,6 +256,14 @@ export const en = {
   discussion: "Discussion",
   discussionSoon:
     "Messages, activities and followers arrive with NOVI's chatter. Open the record in Odoo to use them now.",
+  "pivot.measures": "Measures",
+  "pivot.count": "Count",
+  "pivot.swap": "Swap rows and columns",
+  "pivot.breakDown": "Break down by",
+  "pivot.collapse": "Collapse {name}",
+  "pivot.expand": "Expand {name}",
+  "pivot.empty": "No records match this search.",
+  "pivot.open": "Open the records of {name} ({measure})",
 } as const;
 
 export type MessageKey = keyof typeof en;

@@ -7,6 +7,7 @@ import {
   type ModelsInfo,
   parseView,
   parseXml,
+  type PivotSchema,
   type SearchSchema,
 } from "../src/index.js";
 
@@ -222,6 +223,29 @@ describe("kanban", () => {
   });
 });
 type FieldNodeLike = { name: string; invisible?: unknown };
+
+describe("pivot", () => {
+  it("reads rows, columns (with date intervals) and measures; the count when none or asked", () => {
+    const s = parse(`<pivot string="Sales" disable_linking="1">
+      <field name="date" interval="month" type="row"/><field name="user_id" type="row"/>
+      <field name="state" type="col"/><field name="amount" type="measure"/>
+    </pivot>`) as PivotSchema;
+    expect(s).toMatchObject({
+      viewType: "pivot",
+      rows: ["date:month", "user_id"],
+      cols: ["state"],
+      measures: ["amount"],
+      disableLinking: true,
+    });
+    expect((parse(`<pivot><field name="state" type="row"/></pivot>`) as PivotSchema).measures).toEqual([
+      "__count",
+    ]);
+    expect(
+      (parse(`<pivot display_quantity="1"><field name="amount" type="measure"/></pivot>`) as PivotSchema)
+        .measures,
+    ).toEqual(["amount", "__count"]);
+  });
+});
 
 describe("search", () => {
   it("groups filters by separators, splits out group-bys, date filters and the search panel", () => {
