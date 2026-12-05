@@ -78,7 +78,7 @@ Browser ──HTTPS──▶ Traefik (existing, dafeapp stack, 80/443, *.dafeapp
                      ├─ rapha-kanna.dafeapp.com … → existing Odoo containers (unchanged)
                      └─ novi-staging.dafeapp.com  → novi-staging-gateway-1:4000   (by container labels)
                                                        └─ internal network → odoo (8069/8072) → db
-GitHub: CI on main ──pushes──▶ ghcr.io/<repo>/gateway:sha-<commit>
+GitHub: CI on dev ──pushes──▶ ghcr.io/<repo>/gateway:sha-<commit>
         deploy-novi-staging.yml ──SSH as "novi" (forced command)──▶ novi-staging-deploy <sha>
 ```
 
@@ -112,7 +112,7 @@ the gateway; Odoo and its database are never redeployed.
 
 ## Deploy, check, roll back
 
-- Every push to `main`: CI → images → **Deploy NOVI staging**. Manually: Actions → Deploy NOVI
+- Every push to `dev` (staging's branch; `main` is not deployed here): CI → images → **Deploy NOVI staging**. Manually: Actions → Deploy NOVI
   staging → Run workflow (optionally a commit sha).
 - The deploy pulls `gateway:sha-<commit>`, switches, checks `https://novi-staging.dafeapp.com/healthz`
   and Odoo's `/web/webclient/version_info` through Traefik, and rolls back to the previous image if

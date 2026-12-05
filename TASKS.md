@@ -185,7 +185,7 @@ This is the complete, tickable list of everything that needs to be built. Each p
 - [~] P0.13.12 NOVI staging (Odoo + gateway + web) on the shared server 169.58.67.241 (D-50)
   - [x] P0.13.12.1 Stack `deploy/novi-staging/` (own compose project, memory caps, existing Traefik by labels, no host ports); gateway image carries the web app
   - [x] P0.13.12.2 Server setup: `novi` user (forced-command CI key), secrets, staging DB with demo data and random passwords; Odoo image loaded from the laptop (never in a registry)
-  - [x] P0.13.12.3 Workflow `deploy-novi-staging.yml` (after CI on `main`: pull `gateway:sha-<commit>`, switch, health check through Traefik, roll back)
+  - [x] P0.13.12.3 Workflow `deploy-novi-staging.yml` (after CI on `dev`, staging's branch: pull `gateway:sha-<commit>`, switch, health check through Traefik, roll back)
   - [ ] P0.13.12.4 GitHub (owner: user): secrets `STAGING_HOST=169.58.67.241`, `STAGING_SSH_KEY`; package read token for the server (`docker login ghcr.io`)
   - [ ] P0.13.12.5 DNS (owner: user): `novi-staging.dafeapp.com` A → 169.58.67.241 (Cloudflare, DNS only)
   - [ ] P0.13.12.6 First workflow deploy green

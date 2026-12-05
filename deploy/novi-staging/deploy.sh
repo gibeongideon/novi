@@ -16,6 +16,8 @@ case "$req" in
 esac
 [[ "$sha" =~ ^[0-9a-f]{40}$ ]] || { echo "not a full git sha: $sha" >&2; exit 2; }
 
+# a dropped SSH connection (cancelled CI run) must not stop a deploy halfway through switching
+trap '' HUP
 exec 9>.deploy.lock
 flock -w 600 9 || { echo "another deploy is still running" >&2; exit 1; }
 

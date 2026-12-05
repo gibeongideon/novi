@@ -1,18 +1,21 @@
 name: Deploy NOVI staging (novi-staging.dafeapp.com)
 
-# After CI passes on main (its "images" job has pushed ghcr.io/<repo>/gateway:sha-<commit>), the
-# staging server pulls that image and switches the gateway, rolling back if the site doesn't answer.
-# Server: 169.58.67.241, shared with other Odoo instances (D-50). The deploy key can only run
-# /usr/local/bin/novi-staging-deploy (forced command); Odoo and its database are never touched.
+# Staging follows the dev branch (D-50). CI calls this as its last job on every push to dev, after
+# its "images" job has pushed ghcr.io/<repo>/gateway:sha-<commit> (a workflow_run trigger would only
+# fire from the default branch). The server pulls that image and switches the gateway, rolling back
+# if the site doesn't answer. Server: 169.58.67.241, shared with other Odoo instances. The deploy key
+# can only run /usr/local/bin/novi-staging-deploy (forced command); Odoo and its database are never
+# touched.
 on:
-  workflow_run:
-    workflows: [CI]
-    types: [completed]
-    branches: [main]
+  workflow_call:
+    inputs:
+      sha:
+        type: string
+        required: true
   workflow_dispatch:
     inputs:
       sha:
-        description: Commit to deploy (full sha; its CI must have pushed the image). Empty = latest main.
+        description: Commit to deploy (full sha; its CI must have pushed the image). Empty = the branch's latest commit.
         required: false
 
 concurrency:
@@ -21,7 +24,6 @@ concurrency:
 
 jobs:
   deploy:
-    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -38,9 +40,8 @@ jobs:
         id: sha
         env:
           INPUT_SHA: ${{ inputs.sha }}
-          RUN_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
-          sha="${INPUT_SHA:-${RUN_SHA:-$GITHUB_SHA}}"
+          sha="${INPUT_SHA:-$GITHUB_SHA}"
           [[ "$sha" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::not a full sha: $sha"; exit 1; }
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
 
