@@ -56,7 +56,7 @@ if (!corpus && process.env.CONTRACT_REQUIRED)
   });
 
 describe.runIf(corpus)("odoo-expr corpus (all views of Odoo 20)", () => {
-  const entries = corpus!.entries;
+  const entries = corpus?.entries ?? []; // the body runs at collection even when skipped
 
   it("parses 100% of the expressions", () => {
     const failures = entries.filter((e) => {

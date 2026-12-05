@@ -78,7 +78,7 @@ function archFields(root: XmlElement): number {
 }
 
 describe.runIf(corpus)("odoo-meta: every view of the dev Odoo", () => {
-  const views = corpus!.views;
+  const views = corpus?.views ?? []; // the body runs at collection even when skipped
   const parsed: [View, ViewSchema][] = [];
 
   it("parses every view into a schema without errors", () => {
