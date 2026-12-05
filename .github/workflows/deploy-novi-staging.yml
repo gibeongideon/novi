@@ -1,0 +1,76 @@
+name: Deploy NOVI staging (novi-staging.dafeapp.com)
+
+# After CI passes on main (its "images" job has pushed ghcr.io/<repo>/gateway:sha-<commit>), the
+# staging server pulls that image and switches the gateway, rolling back if the site doesn't answer.
+# Server: 169.58.67.241, shared with other Odoo instances (D-50). The deploy key can only run
+# /usr/local/bin/novi-staging-deploy (forced command); Odoo and its database are never touched.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: Commit to deploy (full sha; its CI must have pushed the image). Empty = latest main.
+        required: false
+
+concurrency:
+  group: novi-staging
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    environment:
+      name: staging
+      url: https://novi-staging.dafeapp.com
+    steps:
+      - name: Checkout (pinned host keys)
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: deploy/novi-staging
+
+      - name: Commit to deploy
+        id: sha
+        env:
+          INPUT_SHA: ${{ inputs.sha }}
+          RUN_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          sha="${INPUT_SHA:-${RUN_SHA:-$GITHUB_SHA}}"
+          [[ "$sha" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::not a full sha: $sha"; exit 1; }
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
+      - name: Validate deploy secrets
+        env:
+          STAGING_HOST: ${{ secrets.STAGING_HOST }}
+          STAGING_SSH_KEY: ${{ secrets.STAGING_SSH_KEY }}
+        run: |
+          for v in STAGING_HOST STAGING_SSH_KEY; do
+            [ -n "${!v}" ] || { echo "::error::Missing GitHub secret $v"; exit 1; }
+          done
+          case "$STAGING_SSH_KEY" in
+            *"BEGIN OPENSSH PRIVATE KEY"*) ;;
+            *) echo "::error::STAGING_SSH_KEY must be the full private key (cat ~/.ssh/novi_staging_deploy)"; exit 1 ;;
+          esac
+          grep -q "^$STAGING_HOST " deploy/novi-staging/known_hosts || {
+            echo "::error::STAGING_HOST ($STAGING_HOST) has no pinned host key in deploy/novi-staging/known_hosts"; exit 1; }
+
+      - name: Deploy
+        env:
+          STAGING_HOST: ${{ secrets.STAGING_HOST }}
+          STAGING_SSH_KEY: ${{ secrets.STAGING_SSH_KEY }}
+          SHA: ${{ steps.sha.outputs.sha }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$STAGING_SSH_KEY" > ~/.ssh/deploy_key && chmod 600 ~/.ssh/deploy_key
+          cp deploy/novi-staging/known_hosts ~/.ssh/known_hosts
+          ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o BatchMode=yes \
+            "novi@$STAGING_HOST" "deploy $SHA"
+
+      - name: Clean up key
+        if: always()
+        run: rm -f ~/.ssh/deploy_key

@@ -65,3 +65,58 @@ Then delete the DNS record and update the GitHub secrets for the new server.
 | `Host key verification failed` / `no verified host key` | `VPS_HOST` must be `68.183.91.240`; if the server was rebuilt, refresh `deploy/staging/known_hosts` from the provider console |
 | Certificate / site not reachable | DNS record (step 3); on the server: `sudo journalctl -u caddy -n 50` |
 | Login keeps asking | Re-run step 1 with a new password (it won't duplicate the block; to change the password, edit the hash in `/etc/caddy/Caddyfile` and `sudo systemctl reload caddy`) |
+
+---
+
+# NOVI staging with Odoo (novi-staging.dafeapp.com)
+
+DECISIONS D-50. Odoo 20, its database and the gateway (which serves the web app) run on the shared
+server **169.58.67.241** next to the dafeapp Odoo instances, which must never be affected.
+
+```text
+Browser ──HTTPS──▶ Traefik (existing, dafeapp stack, 80/443, *.dafeapp.com certificate)
+                     ├─ rapha-kanna.dafeapp.com … → existing Odoo containers (unchanged)
+                     └─ novi-staging.dafeapp.com  → novi-staging-gateway-1:4000   (by container labels)
+                                                       └─ internal network → odoo (8069/8072) → db
+GitHub: CI on main ──pushes──▶ ghcr.io/<repo>/gateway:sha-<commit>
+        deploy-novi-staging.yml ──SSH as "novi" (forced command)──▶ novi-staging-deploy <sha>
+```
+
+**Isolation:** its own compose project (`/opt/novi-staging`), its own PostgreSQL container, no
+host ports, Odoo and the database on an internal network with no route out, memory caps (Odoo
+1.8 GB, db 512 MB, gateway 256 MB). Traefik's own config is not changed. A deploy only replaces
+the gateway; Odoo and its database are never redeployed.
+
+## One-time setup
+
+1. **Images onto the server** (from the laptop; the Odoo image never goes to a registry):
+   ```bash
+   pnpm odoo:build
+   docker build -f infra/images/gateway/Dockerfile -t novi/gateway:bootstrap .
+   docker save novi/gateway:bootstrap novi/odoo20:stock | gzip -1 | ssh root@169.58.67.241 'gunzip | docker load'
+   ```
+2. **Server** (as root, from a copy of `deploy/novi-staging/`; re-runnable):
+   ```bash
+   scp deploy/novi-staging/{compose.yml,deploy.sh,setup-server.sh} ~/.ssh/novi_staging_deploy.pub root@169.58.67.241:/root/novi-staging-setup/
+   ssh root@169.58.67.241 'bash /root/novi-staging-setup/setup-server.sh /root/novi-staging-setup/novi_staging_deploy.pub'
+   ```
+   Creates user `novi` (docker group, no sudo; its only key runs `/usr/local/bin/novi-staging-deploy`),
+   `/opt/novi-staging` with generated secrets, and the `novi_staging` database with demo data. Every
+   user gets a random password: `/opt/novi-staging/credentials.txt` (root only).
+3. **GitHub** (repo → Settings → Secrets and variables → Actions):
+   - `STAGING_HOST` = `169.58.67.241` (its host keys are pinned in `deploy/novi-staging/known_hosts`)
+   - `STAGING_SSH_KEY` = the full private key `~/.ssh/novi_staging_deploy`
+4. **Registry access for the server** (packages are private): create a classic token with only
+   `read:packages`, then once on the server: `su - novi -c 'docker login ghcr.io -u <github user>'`.
+5. **DNS** (Cloudflare, `dafeapp.com`): `novi-staging` A → `169.58.67.241`, DNS only.
+
+## Deploy, check, roll back
+
+- Every push to `main`: CI → images → **Deploy NOVI staging**. Manually: Actions → Deploy NOVI
+  staging → Run workflow (optionally a commit sha).
+- The deploy pulls `gateway:sha-<commit>`, switches, checks `https://novi-staging.dafeapp.com/healthz`
+  and Odoo's `/web/webclient/version_info` through Traefik, and rolls back to the previous image if
+  either fails.
+- On the server: `cd /opt/novi-staging && docker compose ps` / `docker compose logs -f gateway`.
+- **Remove everything:** `cd /opt/novi-staging && docker compose down -v`, then
+  `userdel -r novi; rm -rf /opt/novi-staging /usr/local/bin/novi-staging-deploy`.

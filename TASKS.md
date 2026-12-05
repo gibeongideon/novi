@@ -182,6 +182,13 @@ This is the complete, tickable list of everything that needs to be built. Each p
 - [x] P0.13.9 First deploy green; https://novi.dafeapp.com/progress/ loads behind the login
 - [-] P0.13.10 Get a separate staging server (≥ 8 GB) for Odoo, gateway and web *(deferred until the MVP, D-21: everything runs locally; the MT5 server only hosts the static dashboard)*
 - [ ] P0.13.11 Fix stale server info in dafeapp (`SERVER_SETUP.md`, `DO_HOST` secret still point to 192.34.61.66)
+- [~] P0.13.12 NOVI staging (Odoo + gateway + web) on the shared server 169.58.67.241 (D-50)
+  - [x] P0.13.12.1 Stack `deploy/novi-staging/` (own compose project, memory caps, existing Traefik by labels, no host ports); gateway image carries the web app
+  - [x] P0.13.12.2 Server setup: `novi` user (forced-command CI key), secrets, staging DB with demo data and random passwords; Odoo image loaded from the laptop (never in a registry)
+  - [x] P0.13.12.3 Workflow `deploy-novi-staging.yml` (after CI on `main`: pull `gateway:sha-<commit>`, switch, health check through Traefik, roll back)
+  - [ ] P0.13.12.4 GitHub (owner: user): secrets `STAGING_HOST=169.58.67.241`, `STAGING_SSH_KEY`; package read token for the server (`docker login ghcr.io`)
+  - [ ] P0.13.12.5 DNS (owner: user): `novi-staging.dafeapp.com` A → 169.58.67.241 (Cloudflare, DNS only)
+  - [ ] P0.13.12.6 First workflow deploy green
 
 **Done when:** every push to `main` updates https://novi.dafeapp.com within ~2 min, with no effect on the MT5 bots.
 

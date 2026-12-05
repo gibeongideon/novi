@@ -1,0 +1,81 @@
+# NOVI staging (D-50) on the shared server 169.58.67.241: Odoo, its database and the gateway in
+# their own compose project. Nothing is published on the host: HTTPS comes from the server's
+# existing Traefik (owned by the dafeapp stack), which finds the gateway by its labels on
+# `odoo-network`. Memory is capped so NOVI can never starve the Odoo instances already there.
+# Values come from .env (written once by setup-server.sh; GATEWAY_IMAGE updated by deploy.sh).
+name: novi-staging
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: odoo
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: postgres
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks: [internal]
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U odoo"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  odoo:
+    image: ${ODOO_IMAGE}
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./odoo.conf:/etc/odoo/odoo.conf:ro
+      - filestore:/var/lib/odoo
+    networks: [internal]
+    mem_limit: 1800m
+    cpus: 2
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8069/web/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+  gateway:
+    image: ${GATEWAY_IMAGE}
+    restart: unless-stopped
+    environment:
+      PORT: "4000"
+      DEFAULT_TENANT: "off"
+      TENANTS_FILE: /config/tenants.json
+      # Traefik's network: only its forwarded client IP is believed (Odoo's login cooldown)
+      TRUST_PROXY: ${TRUST_PROXY}
+      # no sign-up on staging (it needs the provisioner and Docker): an unroutable platform host
+      PLATFORM_HOSTS: signup.invalid
+      PLATFORM_SECRET: ${PLATFORM_SECRET}
+      SIGNUPS_DIR: /tmp/signups
+    volumes:
+      - ./tenants.json:/config/tenants.json:ro
+    networks: [internal, edge]
+    mem_limit: 256m
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: odoo-network
+      traefik.http.routers.novi-staging.rule: Host(`${STAGING_HOST}`)
+      traefik.http.routers.novi-staging.entrypoints: websecure
+      traefik.http.routers.novi-staging.tls: "true"
+      traefik.http.routers.novi-staging.tls.certresolver: letsencrypt
+      traefik.http.services.novi-staging.loadbalancer.server.port: "4000"
+
+networks:
+  # database and Odoo: no route to the internet or to the server's other containers
+  internal:
+    internal: true
+  # the existing Traefik's network (not created or changed by NOVI)
+  edge:
+    external: true
+    name: odoo-network
+
+volumes:
+  pgdata:
+  filestore:
