@@ -82,6 +82,11 @@ const BY_MODULE: Record<string, AppIdentity> = {
   },
 };
 
+/** Every known app's identity, once per icon (the sign-in page's floating tiles). */
+export const knownApps = (): AppIdentity[] => [
+  ...new Map(Object.values(BY_MODULE).map((a) => [a.icon, a])).values(),
+];
+
 /** Root menus owned by `base` are told apart by their xmlid. */
 const BY_XMLID: Record<string, AppIdentity> = {
   "base.menu_management": { icon: Blocks, tone: 2, group: "admin", description: "app.apps" },

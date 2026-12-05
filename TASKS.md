@@ -323,6 +323,7 @@ This is the complete, tickable list of everything that needs to be built. Each p
 - [x] P1.11.4 Breadcrumbs (restored from URL via `load_breadcrumbs`) (derived from the already-loaded menu tree; *Musk step 2: `load_breadcrumbs` call deleted*; one `menuUrl()` helper for launcher/breadcrumbs/redirect)
 - [x] P1.11.5 Responsive layout: desktop, tablet, mobile (bottom nav) *(sidebar collapses behind a menu button on small screens; Musk step 2: mobile bottom nav deleted until users ask for it)*
 - [-] P1.11.6 `useFormat()` React hook over `createFormatter()` (settings from session + translations, cached per user/lang) *(moved to P2.13.15: first consumer is the first field widget)*
+- [x] P1.11.7 Sign-in, sign-up and reset screens in the apps' colours: a soft glow from the app tile tokens and app tiles floating behind the card (user, 2026-12-05; still under reduced motion, hidden on phones)
 
 **Done when:** every menu of every installed app is reachable and deep links survive a reload.
 

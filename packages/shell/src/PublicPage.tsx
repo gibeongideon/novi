@@ -1,9 +1,60 @@
 import { cn } from "@novi/ui";
 import type { ReactNode } from "react";
 
+import { knownApps } from "./appIcons";
+
+/**
+ * Where the floating app tiles sit (around the card, never under it) and how each drifts: classes
+ * spelled out so Tailwind keeps them (no inline styles).
+ */
+const SLOTS = [
+  "left-[6%] top-[10%] [animation-delay:0s]",
+  "left-[22%] top-[24%] [animation-delay:-3s] scale-75",
+  "left-[10%] top-[46%] [animation-delay:-6s]",
+  "left-[18%] top-[72%] [animation-delay:-1.5s] scale-90",
+  "left-[5%] top-[86%] [animation-delay:-4.5s] scale-75",
+  "left-[34%] top-[86%] [animation-delay:-7s] scale-75",
+  "right-[8%] top-[8%] [animation-delay:-2s] scale-90",
+  "right-[24%] top-[18%] [animation-delay:-5s] scale-75",
+  "right-[10%] top-[40%] [animation-delay:-8s]",
+  "right-[20%] top-[66%] [animation-delay:-2.5s] scale-75",
+  "right-[6%] top-[82%] [animation-delay:-6.5s] scale-90",
+  "right-[36%] top-[6%] [animation-delay:-4s] scale-75",
+];
+
+/** The apps inside, floating behind the card: decoration only (hidden from assistive tech). */
+function FloatingApps() {
+  const apps = knownApps();
+  return (
+    <div aria-hidden className="pointer-events-none absolute inset-0 hidden overflow-hidden sm:block">
+      {SLOTS.map((slot, i) => {
+        const app = apps[i % apps.length]!;
+        const Icon = app.icon;
+        return (
+          <span
+            key={slot}
+            data-tone={app.tone}
+            className={cn(
+              "novi-tile novi-float absolute grid size-14 place-items-center rounded-2xl opacity-70 [&_svg]:size-7",
+              slot,
+            )}
+          >
+            <Icon strokeWidth={1.75} />
+          </span>
+        );
+      })}
+    </div>
+  );
+}
+
 /** Page frame for the screens shown without a session: sign-in, sign-up, password reset. */
 export function PublicPage({ children }: { children: ReactNode }) {
-  return <main className="novi-backdrop grid min-h-screen place-items-center bg-bg p-4">{children}</main>;
+  return (
+    <main className="novi-backdrop-vivid relative isolate grid min-h-screen place-items-center overflow-hidden bg-bg p-4">
+      <FloatingApps />
+      <div className="relative grid w-full place-items-center">{children}</div>
+    </main>
+  );
 }
 
 /** The card those screens sit in (`md` for longer forms). */
