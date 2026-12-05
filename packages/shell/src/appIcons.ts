@@ -51,41 +51,109 @@ export interface AppIdentity {
   tone: Tone;
   group: AppGroup;
   description?: MessageKey;
+  /** NOVI's own short name, for screens without Odoo's menus (sign-in); Odoo's name wins elsewhere. */
+  name?: MessageKey;
 }
 
 const BY_MODULE: Record<string, AppIdentity> = {
-  crm: { icon: Handshake, tone: 3, group: "sell", description: "app.crm" },
-  sale: { icon: ShoppingBag, tone: 1, group: "sell", description: "app.sale" },
-  contacts: { icon: Contact, tone: 8, group: "sell", description: "app.contacts" },
-  account: { icon: Receipt, tone: 6, group: "finance", description: "app.account" },
+  crm: { icon: Handshake, tone: 3, group: "sell", description: "app.crm", name: "appName.crm" },
+  sale: { icon: ShoppingBag, tone: 1, group: "sell", description: "app.sale", name: "appName.sale" },
+  contacts: { icon: Contact, tone: 8, group: "sell", description: "app.contacts", name: "appName.contacts" },
+  account: { icon: Receipt, tone: 6, group: "finance", description: "app.account", name: "appName.account" },
   account_accountant: { icon: Receipt, tone: 6, group: "finance", description: "app.account" },
   // with Odoo Accounting installed, the finance root menu belongs to the `accountant` module
-  accountant: { icon: Landmark, tone: 6, group: "finance", description: "app.accountant" },
-  purchase: { icon: ShoppingCart, tone: 4, group: "operations", description: "app.purchase" },
-  stock: { icon: Boxes, tone: 7, group: "operations", description: "app.stock" },
-  stock_barcode: { icon: ScanBarcode, tone: 2, group: "operations", description: "app.stock_barcode" },
-  hr: { icon: Users, tone: 1, group: "people", description: "app.hr" },
-  hr_attendance: { icon: Clock, tone: 8, group: "people", description: "app.hr_attendance" },
-  hr_holidays: { icon: TreePalm, tone: 6, group: "people", description: "app.hr_holidays" },
-  hr_expense: { icon: Wallet, tone: 5, group: "people", description: "app.hr_expense" },
-  project: { icon: FolderKanban, tone: 4, group: "operations", description: "app.project" },
-  project_todo: { icon: ListTodo, tone: 6, group: "workspace", description: "app.project_todo" },
-  databases: { icon: Database, tone: 8, group: "admin", description: "app.databases" },
-  mail: { icon: MessagesSquare, tone: 7, group: "workspace", description: "app.mail" },
-  calendar: { icon: CalendarDays, tone: 3, group: "workspace", description: "app.calendar" },
-  documents: { icon: FileStack, tone: 5, group: "workspace", description: "app.documents" },
+  accountant: {
+    icon: Landmark,
+    tone: 6,
+    group: "finance",
+    description: "app.accountant",
+    name: "appName.accountant",
+  },
+  purchase: {
+    icon: ShoppingCart,
+    tone: 4,
+    group: "operations",
+    description: "app.purchase",
+    name: "appName.purchase",
+  },
+  stock: { icon: Boxes, tone: 7, group: "operations", description: "app.stock", name: "appName.stock" },
+  stock_barcode: {
+    icon: ScanBarcode,
+    tone: 2,
+    group: "operations",
+    description: "app.stock_barcode",
+    name: "appName.stock_barcode",
+  },
+  hr: { icon: Users, tone: 1, group: "people", description: "app.hr", name: "appName.hr" },
+  hr_attendance: {
+    icon: Clock,
+    tone: 8,
+    group: "people",
+    description: "app.hr_attendance",
+    name: "appName.hr_attendance",
+  },
+  hr_holidays: {
+    icon: TreePalm,
+    tone: 6,
+    group: "people",
+    description: "app.hr_holidays",
+    name: "appName.hr_holidays",
+  },
+  hr_expense: {
+    icon: Wallet,
+    tone: 5,
+    group: "people",
+    description: "app.hr_expense",
+    name: "appName.hr_expense",
+  },
+  project: {
+    icon: FolderKanban,
+    tone: 4,
+    group: "operations",
+    description: "app.project",
+    name: "appName.project",
+  },
+  project_todo: {
+    icon: ListTodo,
+    tone: 6,
+    group: "workspace",
+    description: "app.project_todo",
+    name: "appName.project_todo",
+  },
+  databases: {
+    icon: Database,
+    tone: 8,
+    group: "admin",
+    description: "app.databases",
+    name: "appName.databases",
+  },
+  mail: { icon: MessagesSquare, tone: 7, group: "workspace", description: "app.mail", name: "appName.mail" },
+  calendar: {
+    icon: CalendarDays,
+    tone: 3,
+    group: "workspace",
+    description: "app.calendar",
+    name: "appName.calendar",
+  },
+  documents: {
+    icon: FileStack,
+    tone: 5,
+    group: "workspace",
+    description: "app.documents",
+    name: "appName.documents",
+  },
   spreadsheet_dashboard: {
     icon: LayoutDashboard,
     tone: 2,
     group: "workspace",
     description: "app.spreadsheet_dashboard",
+    name: "appName.spreadsheet_dashboard",
   },
 };
 
 /** Every known app's identity, once per icon (the sign-in page's floating tiles). */
-export const knownApps = (): AppIdentity[] => [
-  ...new Map(Object.values(BY_MODULE).map((a) => [a.icon, a])).values(),
-];
+export const knownApps = (): AppIdentity[] =>
+  Object.values(BY_MODULE).filter((a, i, all) => all.findIndex((b) => b.icon === a.icon) === i);
 
 /** Root menus owned by `base` are told apart by their xmlid. */
 const BY_XMLID: Record<string, AppIdentity> = {

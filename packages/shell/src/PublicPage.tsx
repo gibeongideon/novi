@@ -1,4 +1,4 @@
-import { cn } from "@novi/ui";
+import { cn, useT } from "@novi/ui";
 import type { ReactNode } from "react";
 
 import { knownApps } from "./appIcons";
@@ -24,6 +24,7 @@ const SLOTS = [
 
 /** The apps inside, floating behind the card: decoration only (hidden from assistive tech). */
 function FloatingApps() {
+  const t = useT();
   const apps = knownApps();
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0 hidden overflow-hidden sm:block">
@@ -33,13 +34,15 @@ function FloatingApps() {
         return (
           <span
             key={slot}
-            data-tone={app.tone}
-            className={cn(
-              "novi-tile novi-float absolute grid size-14 place-items-center rounded-2xl opacity-70 [&_svg]:size-7",
-              slot,
-            )}
+            className={cn("novi-float absolute grid justify-items-center gap-1.5 opacity-75", slot)}
           >
-            <Icon strokeWidth={1.75} />
+            <span
+              data-tone={app.tone}
+              className="novi-tile grid size-14 place-items-center rounded-2xl [&_svg]:size-7"
+            >
+              <Icon strokeWidth={1.75} />
+            </span>
+            {app.name ? <span className="text-xs font-medium text-text-muted">{t(app.name)}</span> : null}
           </span>
         );
       })}
