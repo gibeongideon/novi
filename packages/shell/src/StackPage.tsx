@@ -1,4 +1,4 @@
-import { decodeStack, encodeStack, useStackLabels, useWindowAction } from "@novi/engine";
+import { decodeStack, encodeStack, isStashed, useStackLabels, useWindowAction } from "@novi/engine";
 import { useT } from "@novi/ui";
 import { useLocation } from "react-router-dom";
 
@@ -41,7 +41,11 @@ export function StackPage() {
       <FormPage key={pathname} actionId={last.action} resId={a.resId ?? "new"} trail={trail} base={base} />
     );
   return last.resId === undefined ? (
-    <ActionPage key={pathname} actionId={Number(last.action) || undefined} trail={trail} />
+    <ActionPage
+      key={pathname}
+      actionId={isStashed(last.action) ? last.action : Number(last.action) || undefined}
+      trail={trail}
+    />
   ) : (
     <FormPage key={pathname} actionId={last.action} resId={last.resId} trail={trail} base={base} />
   );

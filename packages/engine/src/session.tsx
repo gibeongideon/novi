@@ -29,8 +29,14 @@ import {
 } from "react";
 
 import type { ModelRights } from "./access.js";
-import { ActionManager, type StackEntry } from "./actions.js";
-import { type ActivityViewData, loadActivityView } from "./activity.js";
+import { ActionManager, loadRawAction, type StackEntry } from "./actions.js";
+import {
+  type ActivityGroup,
+  activityGroupAction,
+  type ActivityViewData,
+  loadActivityView,
+  loadMyActivities,
+} from "./activity.js";
 import { type AuthClient, directAuth, LoginError, type LoginResult } from "./auth.js";
 import { activeCompanyIds, allowedCompanies, readCidsCookie, writeCidsCookie } from "./companies.js";
 import { createFormatter, type CurrencyInfo, type Formatter, type LangParameters } from "./format.js";
@@ -64,6 +70,8 @@ export interface SessionTransport {
     context?: Record<string, unknown>,
   ): Promise<T>;
   setContext(patch: Record<string, unknown>): void;
+  /** Any JSON-RPC route of PLAN §1 (`/mail/store` …); optional for test fakes. */
+  route?<T = unknown>(path: string, params?: Record<string, unknown>): Promise<T>;
   /** `/web/webclient/translations` (lang_parameters for formatting); optional for test fakes. */
   translations?<T = unknown>(lang?: string): Promise<T>;
   call<T = unknown>(
@@ -230,12 +238,12 @@ export interface ActionInfo {
 }
 
 /** An Odoo action (ir.actions.*) by id. */
-export function useAction(actionId: number | undefined) {
+export function useAction(actionId: number | string | undefined) {
   const { transport } = useEngine();
   return useQuery({
     queryKey: ["action", actionId],
     enabled: actionId !== undefined,
-    queryFn: () => transport.loadAction<ActionInfo>(actionId!),
+    queryFn: () => loadRawAction<ActionInfo>(transport, actionId!),
     staleTime: Infinity,
   });
 }
@@ -317,7 +325,7 @@ export function useStackLabels(entries: readonly StackEntry[]): { action?: strin
   const actions = useQueries({
     queries: entries.map((e) => ({
       queryKey: ["action", e.action],
-      queryFn: () => transport.loadAction<ActionInfo>(e.action as number),
+      queryFn: () => loadRawAction<ActionInfo>(transport, e.action),
       staleTime: Infinity,
     })),
   });
@@ -397,6 +405,32 @@ export function useFormat(): Formatter {
  * The engine's ActionManager for this session (P2.8): actions resolved with the user's context,
  * companies and uid.
  */
+/**
+ * The "My activities" menu (P3.4.3): Odoo's counts by model, and a group's screen, resolved as Odoo's
+ * menu opens it (late and today's activities; a group with only future ones opens those).
+ */
+export function useMyActivities() {
+  const { transport } = useEngine();
+  const am = useActionManager();
+  const query = useQuery({
+    queryKey: ["my-activities"],
+    enabled: !!transport.route,
+    queryFn: () => loadMyActivities((path, params) => transport.route!(path, params)),
+    staleTime: 60_000,
+  });
+  const open = useCallback(
+    async (group: ActivityGroup) => {
+      const filter = group.overdue || group.today ? "all" : "upcoming_all";
+      const { action, context } = await activityGroupAction(group, filter, (x) =>
+        loadRawAction(transport, x),
+      );
+      return am.resolve(action, { context });
+    },
+    [am, transport],
+  );
+  return { ...query, open };
+}
+
 export function useActionManager(): ActionManager {
   const { transport } = useEngine();
   const session = useQuery({
@@ -442,7 +476,7 @@ export type ActionViewData = ListViewData | KanbanViewData | PivotViewData | Gra
  * paging, kanban columns, pivot and chart groups). `null` when the action has no such view.
  */
 export function useActionView(
-  actionId: number | undefined,
+  actionId: number | string | undefined,
   viewType: ActionViewType = "list",
   /** The user's search (P2.12), from the URL; the action's defaults when absent. */
   search?: SearchState,

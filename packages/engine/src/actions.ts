@@ -48,6 +48,8 @@ export interface WindowAction {
   /** current: the main area; new: a dialog (wizards); fullscreen/main: the main area without the dialog stack. */
   target: "current" | "new" | "fullscreen" | "main";
   limit?: number;
+  /** An action without an id (a button's or a menu's dict): its key in the tab's stash, for the URL. */
+  ref?: string;
 }
 
 export type ActionDescriptor =
@@ -82,6 +84,47 @@ export interface ResolveOptions {
   context?: OdooContext;
 }
 
+const STASH = "novi:action:";
+const stash = new Map<string, RawAction>();
+
+/** A stashed action's key (`~…`), as it appears in the URL. */
+export const isStashed = (ref: unknown): ref is string => typeof ref === "string" && ref.startsWith("~");
+
+/**
+ * Keeps an action that exists only in the browser (no id) for this tab, as Odoo's client keeps it
+ * in sessionStorage, so its screen has a URL that survives a reload. Returns its key.
+ */
+export function stashAction(raw: RawAction): string {
+  const json = JSON.stringify(raw);
+  let h = 0;
+  for (let i = 0; i < json.length; i++) h = (Math.imul(31, h) + json.charCodeAt(i)) | 0;
+  const key = `~${(h >>> 0).toString(36)}`;
+  stash.set(key, raw);
+  try {
+    globalThis.sessionStorage?.setItem(STASH + key, json);
+  } catch {
+    // storage full or blocked: this page still works, a reload won't
+  }
+  return key;
+}
+
+/** Loads an action by id, xmlid or stash key: the one place NOVI reads an action's definition. */
+export async function loadRawAction<T = RawAction>(
+  transport: Pick<ActionTransport, "loadAction">,
+  ref: number | string,
+  context?: OdooContext,
+): Promise<T> {
+  if (!isStashed(ref)) return transport.loadAction<T>(ref, context);
+  let raw = stash.get(ref);
+  if (!raw) {
+    const json = globalThis.sessionStorage?.getItem(STASH + ref);
+    raw = json ? (JSON.parse(json) as RawAction) : undefined;
+  }
+  // opened in another tab or session: like a deleted action
+  if (!raw) throw new MissingError("This screen was opened elsewhere. Open it again from its menu.");
+  return raw as T;
+}
+
 export class ActionManager {
   constructor(
     private readonly transport: ActionTransport,
@@ -105,11 +148,15 @@ export class ActionManager {
     if (action === false || action === null || action === undefined || action === true)
       return { kind: "none" };
     const context = this.contextFor(opts);
-    const raw =
-      typeof action === "object" ? action : await this.transport.loadAction<RawAction>(action, context);
+    const raw = typeof action === "object" ? action : await loadRawAction(this.transport, action, context);
     switch (raw.type) {
-      case "ir.actions.act_window":
-        return { kind: "window", action: this.windowAction(raw, context) };
+      case "ir.actions.act_window": {
+        const w = this.windowAction(raw, context);
+        if (isStashed(action)) w.ref = action;
+        else if (!w.id && typeof action === "object" && w.target !== "new")
+          w.ref = stashAction({ ...raw, domain: w.domain, context: w.context });
+        return { kind: "window", action: w };
+      }
       case "ir.actions.server": {
         const next = await this.transport.runAction<RawAction | false>(raw.id!, {
           ...context,

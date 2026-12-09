@@ -100,7 +100,7 @@ const helpText = (html: unknown) =>
  * sorting, selection with bulk actions (Odoo's toolbar included), groups, empty state. Client
  * actions show Odoo's own screen embedded until NOVI has its own (P2.8.5).
  */
-export function ActionPage({ actionId, trail }: { actionId: number | undefined; trail: Crumb[] }) {
+export function ActionPage({ actionId, trail }: { actionId: number | string | undefined; trail: Crumb[] }) {
   const t = useT();
   const navigate = useNavigate();
   const { pathname, search } = useLocation();

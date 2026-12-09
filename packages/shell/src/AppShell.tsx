@@ -15,6 +15,7 @@ import { LayoutGrid, LogOut, Menu as MenuIcon, Moon, Search, Sun, UserCog } from
 import { lazy, type ReactNode, Suspense, useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 
+import { ActivityMenu } from "./ActivityMenu";
 import { AppIcon } from "./AppIcon";
 import { CompanySwitcher } from "./CompanySwitcher";
 import { ErrorBoundary } from "./ErrorBoundary";
@@ -107,6 +108,7 @@ export function AppShell({ children, productName = "NOVI" }: { children: ReactNo
           })}
         />
         <CompanySwitcher />
+        <ActivityMenu />
         <Button
           variant="ghost"
           size="icon"

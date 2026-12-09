@@ -586,10 +586,11 @@ This is the complete, tickable list of everything that needs to be built. Each p
 
 **Done when:** every graph view in the demo DB renders.
 
-### P3.4 Activity view & activities `[~]`
+### P3.4 Activity view & activities `[x]`
 - [x] P3.4.1 Activity matrix view (records × activity types) from `get_activity_data` (D-52)
 - [x] P3.4.2 Schedule (Odoo's wizard), mark done with feedback, edit (Odoo's form), cancel activities
-- [ ] P3.4.3 "My activities" systray widget
+- [x] P3.4.3 "My activities" systray widget: Odoo's `/mail/store` counts; a group opens its records (D-53)
+- [x] P3.4.4 Actions without an id (a button's dict, a menu group) get a URL that survives a reload (stashed per tab, as Odoo's client does); before, NOVI ignored them
 
 **Done when:** a user can plan and complete activities on any record.
 

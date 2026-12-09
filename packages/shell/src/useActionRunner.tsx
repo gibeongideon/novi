@@ -31,7 +31,8 @@ export function useActionRunner(refresh: () => unknown): {
           const a = d.action;
           setDialog(a.target === "new" ? a : null);
           if (a.target === "new") return;
-          if (a.id) navigate(`${stack}${encodeStack([{ action: a.id, resId: a.resId }])}${search}`);
+          const ref = a.id ?? a.ref; // an action without an id is stashed for the URL
+          if (ref) navigate(`${stack}${encodeStack([{ action: ref, resId: a.resId }])}${search}`);
           else if (a.resId) navigate(`/record/${a.model}/${a.resId}`);
           return;
         }

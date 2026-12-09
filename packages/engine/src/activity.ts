@@ -259,3 +259,97 @@ export async function loadActivityView(
     activity,
   };
 }
+
+/** One line of the "My activities" menu (P3.4.3): a model (or Odoo's special group) with its counts. */
+export interface ActivityGroup {
+  /** Odoo's group: an activity model, "Other activities" (`mail.activity`) or today's meetings. */
+  type: string;
+  name: string;
+  model: string;
+  domain: PyValue[];
+  viewType: string;
+  overdue: number;
+  today: number;
+  planned: number;
+  activityIds: number[];
+}
+
+export interface MyActivities {
+  /** The user's activities to do (Odoo's counter: overdue and today, plus today's meetings). */
+  counter: number;
+  groups: ActivityGroup[];
+}
+
+/** The filters a group opens with, as Odoo's activity menu names them. */
+export type ActivityFilter = "all" | "overdue" | "today" | "upcoming_all";
+
+type Route = <T>(path: string, params: Record<string, unknown>) => Promise<T>;
+
+/** The user's activities by model, from Odoo's own `/mail/store` (what its activity menu reads). */
+export async function loadMyActivities(route: Route): Promise<MyActivities> {
+  const { Store: s } = await route<{ Store: Record<string, unknown> }>("/mail/store", {
+    fetch_params: ["systray_get_activities"],
+  });
+  const groups = ((s.activity_groups as Record<string, unknown>[] | undefined) ?? []).map((g) => ({
+    type: String(g.type ?? "activity"),
+    name: String(g.name ?? ""),
+    model: String(g.model ?? ""),
+    domain: (g.domain as PyValue[] | undefined) ?? [],
+    viewType: String(g.view_type ?? "list"),
+    overdue: Number(g.overdue_count ?? 0),
+    today: Number(g.today_count ?? 0),
+    planned: Number(g.planned_count ?? 0),
+    activityIds: (g.activity_ids as number[] | undefined) ?? [],
+  }));
+  return { counter: Number(s.activityCounter ?? 0), groups };
+}
+
+/**
+ * The screen a group opens, as Odoo's activity menu builds it: the model's records with the user's
+ * activities (its search's "My activities" filter and the chosen one). Odoo's two special groups
+ * open their own actions, loaded by `load`, with the group's context. The action has no id, so the
+ * ActionManager stashes it for the URL; resolve it with `context`.
+ */
+export async function activityGroupAction(
+  group: ActivityGroup,
+  filter: ActivityFilter,
+  load: (xmlId: string) => Promise<RawAction>,
+): Promise<{ action: RawAction; context: OdooContext }> {
+  const own = async (xmlId: string, context: OdooContext) => ({
+    action: { ...(await load(xmlId)), id: undefined, xml_id: undefined },
+    context,
+  });
+  if (group.type === "meeting")
+    return own("calendar.action_calendar_event", { search_default_mymeetings: 1 });
+  const context: OdooContext = {
+    // activity_ids is auto_join: duplicates would fake the count without it
+    force_search_count: 1,
+    search_default_filter_activities_my: 1,
+    ...(filter === "all"
+      ? { search_default_activities_overdue: 1, search_default_activities_today: 1 }
+      : { [`search_default_activities_${filter}`]: 1 }),
+    ...(group.model === "project.task" ? { activity_action: true } : {}),
+  };
+  if (group.model === "mail.activity")
+    return own("mail.mail_activity_without_access_action", {
+      ...context,
+      active_ids: group.activityIds,
+      active_model: "mail.activity",
+    });
+  return {
+    action: {
+      type: "ir.actions.act_window",
+      name: group.name,
+      res_model: group.model,
+      domain: group.domain,
+      search_view_id: [false],
+      views: [
+        [false, "kanban"],
+        [false, "list"],
+        [false, "form"],
+        [false, "activity"],
+      ],
+    },
+    context,
+  };
+}

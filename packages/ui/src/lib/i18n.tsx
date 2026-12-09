@@ -308,6 +308,11 @@ export const en = {
   "activity.markDone": "Mark done",
   "activity.edit": "Edit",
   "activity.cancel": "Cancel activity",
+  "activity.myActivities": "My activities",
+  "activity.mine": "My activities ({count} to do)",
+  "activity.overdueN": "{count} late",
+  "activity.todayN": "{count} today",
+  "activity.plannedN": "{count} later",
 } as const;
 
 export type MessageKey = keyof typeof en;

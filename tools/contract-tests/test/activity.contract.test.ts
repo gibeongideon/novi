@@ -5,9 +5,13 @@
  */
 import {
   ActionManager,
+  activityGroupAction,
   type ActivityMatrix,
   baseEvalContext,
   loadActivityView,
+  loadListView,
+  loadMyActivities,
+  loadRawAction,
   NeedsRecordError,
   type Rpc,
 } from "@novi/engine";
@@ -100,4 +104,28 @@ describe.runIf(odooUp)("P3.4 activity view, live", () => {
     });
     expect(archived.map((a) => a.id)).toEqual([done]);
   });
+
+  it(
+    "P3.4.3: my activities match Odoo's counts, and every group opens its records",
+    { timeout: 120_000 },
+    async () => {
+      const { t, rpc, base } = await setup();
+      const mine = await loadMyActivities((path, params) => t.route(path, params));
+      expect(mine.groups.length).toBeGreaterThan(0);
+      const am = new ActionManager(t, () => base);
+      for (const g of mine.groups) {
+        const { action, context } = await activityGroupAction(
+          g,
+          g.overdue || g.today ? "all" : "upcoming_all",
+          (x) => loadRawAction(t, x),
+        );
+        const d = await am.resolve(action, { context });
+        if (d.kind !== "window") throw new Error(`${g.name}: ${d.kind}`);
+        const list = await loadListView(rpc, { ...d.action, viewType: "list" }, base);
+        // the screen shows the records behind the counts (Odoo counts activities, a record may have several)
+        expect(list?.list.length, g.name).toBeGreaterThan(0);
+        expect(list!.list.length).toBeLessThanOrEqual(g.overdue + g.today + g.planned);
+      }
+    },
+  );
 });
