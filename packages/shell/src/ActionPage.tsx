@@ -13,12 +13,13 @@ import {
   useFavorites,
 } from "@novi/engine";
 import type { ButtonNode, ListSchema } from "@novi/odoo-meta";
-import { Badge, Button, cn, Pager, Skeleton, useT } from "@novi/ui";
+import { Badge, Button, cn, Pager, Skeleton, toast, useT } from "@novi/ui";
 import {
   ActivityView,
   ExportDialog,
   findViewOverride,
   GraphView,
+  ImportDialog,
   KanbanView,
   ListView,
   PivotView,
@@ -40,6 +41,7 @@ import {
   Network,
   Plus,
   Table2,
+  Upload,
 } from "lucide-react";
 
 /** View types NOVI renders itself (P2.9 list, P2.11 kanban, P3.2 pivot, P3.3 graph, P3.4 activity); others stay in Odoo. */
@@ -130,6 +132,7 @@ export function ActionPage({ actionId, trail }: { actionId: number | string | un
   const rights = useAccess(action.data?.res_model || undefined);
   const [saving, setSaving] = useState(false);
   const [exporting, setExporting] = useState(false);
+  const [importing, setImporting] = useState(false);
   const setSearch = (next: SearchState) =>
     setParams((p) => {
       p.set("q", JSON.stringify(next));
@@ -279,6 +282,12 @@ export function ActionPage({ actionId, trail }: { actionId: number | string | un
                 );
               })}
             </span>
+          ) : null}
+          {data && can.create && (viewType === "list" || viewType === "kanban") ? (
+            <Button variant="secondary" size="sm" onClick={() => setImporting(true)}>
+              <Upload aria-hidden />
+              {t("import.button")}
+            </Button>
           ) : null}
           {native ? openInOdoo : null}
         </span>
@@ -437,6 +446,19 @@ export function ActionPage({ actionId, trail }: { actionId: number | string | un
             storageKey: `${data.action.model}.${data.action.id ?? ""}`,
           }}
           onClose={() => setExporting(false)}
+          onError={(e) => void runner.guard(() => Promise.reject(e))}
+        />
+      ) : null}
+      {importing && data ? (
+        <ImportDialog
+          model={data.action.model}
+          context={data.action.context}
+          onClose={() => setImporting(false)}
+          onDone={(ids) => {
+            setImporting(false);
+            toast.success(t("import.done", { n: ids.length }));
+            void runner.guard(async () => void (await view.refetch()));
+          }}
           onError={(e) => void runner.guard(() => Promise.reject(e))}
         />
       ) : null}

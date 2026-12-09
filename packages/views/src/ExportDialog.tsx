@@ -16,7 +16,7 @@ import {
   exportTemplates,
   saveTemplate,
   templateFields,
-  useExportTransport,
+  useFileTransport,
 } from "@novi/engine";
 import type { ListSchema } from "@novi/odoo-meta";
 import {
@@ -56,7 +56,7 @@ export function ExportDialog({ target, list, onClose, onError }: ExportDialogPro
             : [],
       )
     : [];
-  const io = useExportTransport();
+  const io = useFileTransport();
   const [compat, setCompat] = useState(false);
   const [formats, setFormats] = useState<ExportFormat[]>([]);
   const [format, setFormat] = useState("xlsx");

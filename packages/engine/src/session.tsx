@@ -434,8 +434,8 @@ export function useMyActivities() {
   return { ...query, open };
 }
 
-/** Odoo's export routes (P3.5.1) and calls, for the export dialog. */
-export function useExportTransport(): ExportTransport & { rpc: Rpc } {
+/** Odoo's file routes and calls, for the export and import dialogs (P3.5). */
+export function useFileTransport(): ExportTransport & { rpc: Rpc } {
   const { transport } = useEngine();
   return useMemo(
     () => ({

@@ -3,6 +3,7 @@ export { ActivityView, type ActivityViewProps } from "./ActivityView.js";
 export { ExportDialog, type ExportDialogProps } from "./ExportDialog.js";
 export { FormView, type FormViewProps } from "./FormView.js";
 export { GraphView, type GraphViewProps } from "./GraphView.js";
+export { ImportDialog, type ImportDialogProps } from "./ImportDialog.js";
 export { KanbanView, type KanbanViewProps } from "./KanbanView.js";
 export { ListView, type ListViewProps } from "./ListView.js";
 export * from "./overrides.js";

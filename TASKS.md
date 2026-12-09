@@ -594,10 +594,10 @@ This is the complete, tickable list of everything that needs to be built. Each p
 
 **Done when:** a user can plan and complete activities on any record.
 
-### P3.5 Export & import `[~]`
+### P3.5 Export & import `[x]`
 - [x] P3.5.1 Export dialog: field tree (`/web/export/get_fields`), templates, csv/xlsx (D-54)
-- [ ] P3.5.2 Import wizard via `base_import` RPC (upload, map columns, test, import)
-- [ ] P3.5.3 Error report display for failed import rows
+- [x] P3.5.2 Import wizard via `base_import` RPC (upload, map columns, test, import); the file goes in with `web_save`, no upload route (D-55)
+- [x] P3.5.3 Error report display for failed import rows (on the column, by record)
 
 **Done when:** contacts can be exported and re-imported without data loss.
 
