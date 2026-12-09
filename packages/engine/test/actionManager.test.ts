@@ -132,16 +132,20 @@ describe("ActionManager.resolve (P2.8.1–P2.8.6)", () => {
       reload: { type: "ir.actions.client", tag: "soft_reload" },
     });
     const am = new ActionManager(t, base);
-    expect(await am.resolve("r", { activeModel: "sale.order", activeIds: [1, 2] })).toEqual({
+    expect(await am.resolve("r", { activeModel: "sale.order", activeIds: [1, 2] })).toMatchObject({
       kind: "report",
       url: "/report/pdf/sale.report_saleorder/1,2",
       reportType: "qweb-pdf",
       name: "Quotation",
+      context: expect.objectContaining({ lang: "en_US", active_ids: [1, 2] }),
     });
-    expect(await am.resolve("d")).toMatchObject({
-      kind: "report",
-      url: `/report/html/x.summary/3?options=${encodeURIComponent('{"period":"2026"}')}`,
-    });
+    // with a wizard's options, as Odoo's client: no ids in the path, the context carries them
+    const d = await am.resolve("d");
+    if (d.kind !== "report") throw new Error(d.kind);
+    const u = new URL(d.url, "http://x");
+    expect(u.pathname).toBe("/report/html/x.summary");
+    expect(JSON.parse(u.searchParams.get("options")!)).toEqual({ period: "2026" });
+    expect(JSON.parse(u.searchParams.get("context")!)).toMatchObject({ active_ids: [3] });
     expect(await am.resolve("c")).toEqual({
       kind: "client",
       tag: "mail.action_discuss",

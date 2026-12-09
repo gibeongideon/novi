@@ -1,10 +1,18 @@
-import { type ActionDescriptor, encodeStack, useActionManager, type WindowAction } from "@novi/engine";
+import {
+  type ActionDescriptor,
+  downloadReport,
+  encodeStack,
+  useActionManager,
+  useFileTransport,
+  type WindowAction,
+} from "@novi/engine";
 import { toast } from "@novi/ui";
 import { type ReactNode, useCallback, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
 import { ErrorDialog } from "./ErrorDialog";
 import { FormDialog } from "./FormDialog";
+import { ReportPreview, saveFile } from "./ReportPreview";
 
 /**
  * Carries out what an action resolved to (P2.8): open a screen or a record on top of the current
@@ -21,6 +29,8 @@ export function useActionRunner(refresh: () => unknown): {
   const am = useActionManager();
   const [error, setError] = useState<unknown>(null);
   const [dialog, setDialog] = useState<WindowAction | null>(null);
+  const [report, setReport] = useState<Extract<ActionDescriptor, { kind: "report" }> | null>(null);
+  const files = useFileTransport();
   // a new screen goes on top of the current action stack (breadcrumbs), else starts one
   const stack = pathname.startsWith("/action/") ? pathname : "";
 
@@ -40,7 +50,13 @@ export function useActionRunner(refresh: () => unknown): {
           window.open(d.url, d.target === "self" ? "_self" : "_blank", "noopener");
           return;
         case "report":
-          window.open(d.url, "_blank", "noopener");
+          // HTML opens as Odoo shows it; a PDF previews in NOVI; text downloads
+          if (d.reportType === "qweb-html") window.open(d.url, "_blank", "noopener");
+          else if (d.reportType === "qweb-pdf") setReport(d);
+          else {
+            const { blob, filename } = await downloadReport(files, d);
+            saveFile(blob, filename);
+          }
           return;
         case "client": {
           const id = d.fallbackUrl?.match(/action-(\d+)/)?.[1];
@@ -72,7 +88,7 @@ export function useActionRunner(refresh: () => unknown): {
           await refresh();
       }
     },
-    [navigate, refresh, stack, search],
+    [navigate, refresh, stack, search, files],
   );
 
   /** Runs an async step that yields an action; any error opens the error dialog. */
@@ -88,6 +104,7 @@ export function useActionRunner(refresh: () => unknown): {
     [run],
   );
 
+  const closeReport = useCallback(() => setReport(null), []);
   const ui = (
     <>
       {dialog ? (
@@ -98,6 +115,7 @@ export function useActionRunner(refresh: () => unknown): {
           onButton={(record, button) => void guard(() => am.executeButton(record, button))}
         />
       ) : null}
+      {report ? <ReportPreview report={report} onClose={closeReport} onError={setError} /> : null}
       <ErrorDialog
         error={error}
         onClose={() => setError(null)}

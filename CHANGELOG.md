@@ -7,6 +7,7 @@ Format: `- [TaskID] Short description (author)` under a dated heading. Group ent
 ## Unreleased
 
 ### 2026-12-09
+- [P3.6.1] Printing: Print on an invoice, quotation or any record opens the document Odoo prints right inside NOVI, with a Download button that saves it under Odoo's file name (e.g. INV/2026/00035.pdf), in your language and company.
 - [P3.5.2] Import: the Import button on any list opens a CSV or Excel file; Odoo reads it and picks a field for each column, which you can change. Test checks every row without saving anything; problems show next to their column with the record they are on. Import saves them, in batches for big files. A file exported with "import-compatible" updates the same records when imported back.
 - [P3.5.1] Export: select records in any list, then Actions › Export… to download them as Excel or CSV. The list's columns are picked for you; add any other field, including fields of linked records (a contact's country code…), search the fields, and save the field list for next time (the same saved lists as Odoo). Tick "import-compatible" to get a file you can change and import back to update the same records.
 - [P3.4.3] A clock in the top bar shows how many activities you have to do (the same count as Odoo), and lists them by kind of record (leads, quotations, tasks, employees…) with how many are late, due today or later. Pick one to see exactly those records. Fixed: screens a button opens without a saved menu entry no longer do nothing; they open, and survive a page reload.

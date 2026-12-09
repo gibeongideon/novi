@@ -1,5 +1,5 @@
 /**
- * Export (P3.5.1), headless: Odoo's own export routes, as its client calls them. The field tree from
+ * Files from Odoo, headless: export (P3.5.1) and report files (P3.6.1). Export: Odoo's own export routes, as its client calls them. The field tree from
  * `/web/export/get_fields` (relational fields expand one level at a time), the formats from
  * `/web/export/formats`, saved field lists from `ir.exports` (`/web/export/namelist`), and the file
  * from `/web/export/<format>` (a CSRF-protected form post). Odoo builds the file; NOVI only asks.
@@ -168,10 +168,35 @@ export async function downloadExport(
       model: target.model,
     }),
   });
+  return fileFrom(res, `${target.model}.${format}`);
+}
+
+/** A downloaded file, named as Odoo names it (its `Content-Disposition`). */
+async function fileFrom(res: Response, fallback: string): Promise<{ blob: Blob; filename: string }> {
   const disposition = res.headers.get("Content-Disposition") ?? "";
   const filename =
     decodeURIComponent(/filename\*=UTF-8''([^;]+)/i.exec(disposition)?.[1] ?? "") ||
     /filename="?([^";]+)"?/i.exec(disposition)?.[1] ||
-    `${target.model}.${format}`;
+    fallback;
   return { blob: await res.blob(), filename };
+}
+
+/**
+ * A report's file (P3.6.1), as Odoo's client gets it: `/report/download` with the report's URL and
+ * the user's context, so it is the same file, with the same name, as Odoo prints.
+ */
+export async function downloadReport(
+  t: Pick<ExportTransport, "postForm">,
+  report: { url: string; reportType: string; name: string; context: OdooContext },
+): Promise<{ blob: Blob; filename: string }> {
+  const res = await t.postForm("/report/download", {
+    data: JSON.stringify([report.url, report.reportType]),
+    context: JSON.stringify(report.context),
+  });
+  // Odoo answers a failed render with its error as JSON, not a file
+  if (res.headers.get("Content-Type")?.includes("json")) {
+    const body = (await res.json()) as { message?: string; data?: { message?: string } };
+    throw new Error(body.data?.message || body.message || "The report could not be printed");
+  }
+  return fileFrom(res, `${report.name}.${report.reportType === "qweb-text" ? "txt" : "pdf"}`);
 }

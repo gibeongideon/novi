@@ -55,7 +55,15 @@ export interface WindowAction {
 export type ActionDescriptor =
   | { kind: "window"; action: WindowAction }
   | { kind: "url"; url: string; target: "new" | "self" | "download" }
-  | { kind: "report"; url: string; reportType: string; name: string }
+  | {
+      kind: "report";
+      /** Odoo's report URL (`/report/pdf/<name>/<ids>`, or with `options` and `context`). */
+      url: string;
+      reportType: string;
+      name: string;
+      /** The user's context (language, companies) the report is rendered with. */
+      context: OdooContext;
+    }
   | { kind: "client"; tag: string; params: Record<string, unknown>; fallbackUrl?: string }
   | {
       kind: "notification";
@@ -278,20 +286,23 @@ export class ActionManager {
     };
   }
 
+  /** The report's URL, built as Odoo's client builds it (`getReportUrl`). */
   private report(raw: RawAction, context: OdooContext): ActionDescriptor {
     const reportType = String(raw.report_type ?? "qweb-pdf");
     const name = String(raw.report_name);
-    const ids = ((raw.context as OdooContext | undefined)?.active_ids ??
-      context.active_ids ??
-      []) as number[];
     const kind = reportType === "qweb-html" ? "html" : reportType === "qweb-text" ? "text" : "pdf";
-    const data = raw.data ? `?options=${encodeURIComponent(JSON.stringify(raw.data))}` : "";
-    return {
-      kind: "report",
-      url: `/report/${kind}/${name}${ids.length ? `/${ids.join(",")}` : ""}${data}`,
-      reportType,
-      name: String(raw.name ?? name),
-    };
+    const actionContext = { ...context, ...((raw.context as OdooContext | undefined) ?? {}) };
+    const q = (v: unknown) => encodeURIComponent(JSON.stringify(v));
+    let url = `/report/${kind}/${name}`;
+    if (raw.data && JSON.stringify(raw.data) !== "{}")
+      // a wizard's options: the records come with the context
+      url += `?options=${q(raw.data)}&context=${q(actionContext)}`;
+    else {
+      const ids = (actionContext.active_ids ?? []) as number[];
+      if (ids.length) url += `/${ids.join(",")}`;
+      if (kind === "html") url += `?context=${q(context)}`;
+    }
+    return { kind: "report", url, reportType, name: String(raw.name ?? name), context };
   }
 
   private async client(raw: RawAction, opts: ResolveOptions): Promise<ActionDescriptor> {

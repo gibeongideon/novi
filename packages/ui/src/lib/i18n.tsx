@@ -330,6 +330,7 @@ export const en = {
   "export.deleteTemplate": "Delete this saved list",
   "export.download": "Export",
   "import.button": "Import",
+  "report.preview": "The printed document, as Odoo prints it.",
   "import.title": "Import records",
   "import.description":
     "Odoo reads the file and proposes a field for each column. Test first: nothing is written until you import.",

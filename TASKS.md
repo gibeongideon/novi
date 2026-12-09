@@ -601,8 +601,8 @@ This is the complete, tickable list of everything that needs to be built. Each p
 
 **Done when:** contacts can be exported and re-imported without data loss.
 
-### P3.6 Reports & attachments
-- [ ] P3.6.1 Print menu from the toolbar → `/report/download` (PDF), in-app PDF preview
+### P3.6 Reports & attachments `[~]`
+- [x] P3.6.1 Print menu from the toolbar → `/report/download` (PDF), in-app PDF preview (D-56)
 - [ ] P3.6.2 Attachments panel: upload (drag-drop), list, preview, delete
 - [ ] P3.6.3 Image/document preview (PDF, images)
 
