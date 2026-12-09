@@ -6,6 +6,9 @@ Format: `- [TaskID] Short description (author)` under a dated heading. Group ent
 
 ## Unreleased
 
+### 2026-12-09
+- [P3.4] Activities are drawn by NOVI (Pipeline, and every other screen with an activity view): records against activity types, each showing whether it is overdue, due today or planned, with its date. Click one to see its activities and mark them done (noting what came of it), edit or cancel them; plan a new activity on any record, or of a given type, with Odoo's own planning form.
+
 ### 2026-12-05
 - [P1.11.7] The sign-in, sign-up and password-reset screens now wear the apps' colours: a soft coloured glow and the app icons with their names floating gently behind the card, in light and dark mode (still for anyone who prefers less motion).
 - [P3.3] Charts are drawn by NOVI (Sales, Invoices, Pipeline, Expenses analysis and every other graph): bars side by side or stacked, lines (optionally as a running total) and pies, grouped as Odoo opens them and by anything the search bar groups by. Pick the figure shown, sort bars, see the figures as a table, hover for exact values, and click a bar or slice to see exactly its records. Same groups and figures as Odoo's own screens; colours chosen to stay distinguishable for colour-blind users, in light and dark mode. Fixed: the side filter panel (e.g. expense status) no longer narrows pivots and charts where Odoo doesn't show it.

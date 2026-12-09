@@ -17,6 +17,7 @@ const safeNames = (expr: string): string[] => {
 };
 
 import type {
+  ActivitySchema,
   ButtonNode,
   CardRole,
   ColumnNode,
@@ -752,6 +753,8 @@ function parseRoot(root: XmlElement, c: Ctx): ViewSchema {
       return parsePivot(root, c);
     case "graph":
       return parseGraph(root, c);
+    case "activity":
+      return { viewType: "activity", ...base(root, c) } as ActivitySchema;
     default:
       throw new Error(`Unsupported view type <${root.tag}> (iframe fallback)`);
   }

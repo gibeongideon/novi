@@ -15,6 +15,7 @@ import {
 import type { ButtonNode, ListSchema } from "@novi/odoo-meta";
 import { Badge, Button, cn, Pager, Skeleton, useT } from "@novi/ui";
 import {
+  ActivityView,
   findViewOverride,
   GraphView,
   KanbanView,
@@ -40,8 +41,8 @@ import {
   Table2,
 } from "lucide-react";
 
-/** View types NOVI renders itself (P2.9 list, P2.11 kanban, P3.2 pivot, P3.3 graph); others stay in Odoo. */
-const NATIVE_VIEWS = ["list", "kanban", "pivot", "graph"] as const;
+/** View types NOVI renders itself (P2.9 list, P2.11 kanban, P3.2 pivot, P3.3 graph, P3.4 activity); others stay in Odoo. */
+const NATIVE_VIEWS = ["list", "kanban", "pivot", "graph", "activity"] as const;
 type NativeView = (typeof NATIVE_VIEWS)[number];
 const isNative = (type: string): type is NativeView => (NATIVE_VIEWS as readonly string[]).includes(type);
 /** Every view an action can switch to; those NOVI doesn't render yet open as Odoo's own (P2.14). */
@@ -138,7 +139,8 @@ export function ActionPage({ actionId, trail }: { actionId: number | undefined; 
   const list = records?.list;
   const pivot = data && "pivot" in data ? data.pivot : undefined;
   const graph = data && "graph" in data ? data.graph : undefined;
-  const runner = useActionRunner(() => (list ?? pivot ?? graph)?.load());
+  const activity = data && "activity" in data ? data.activity : undefined;
+  const runner = useActionRunner(() => (list ?? pivot ?? graph ?? activity)?.load());
   /** A pivot cell's or a chart point's records: the same search, narrowed by it (a removable facet). */
   const openRecords = (domain: CustomFilter["domain"], label: string) =>
     setParams((p) => {
@@ -347,6 +349,13 @@ export function ActionPage({ actionId, trail }: { actionId: number | undefined; 
                   pivot={pivot}
                   search={data?.search}
                   onOpen={openRecords}
+                  onError={(e) => void runner.guard(() => Promise.reject(e))}
+                />
+              ) : activity ? (
+                <ActivityView
+                  activity={activity}
+                  onOpenRecord={(id) => navigate(`${pathname}/${id}${search}`)}
+                  onAction={(raw) => void runner.guard(() => am.resolve(raw))}
                   onError={(e) => void runner.guard(() => Promise.reject(e))}
                 />
               ) : graph && data && "schema" in data && data.schema.viewType === "graph" ? (

@@ -586,9 +586,9 @@ This is the complete, tickable list of everything that needs to be built. Each p
 
 **Done when:** every graph view in the demo DB renders.
 
-### P3.4 Activity view & activities
-- [ ] P3.4.1 Activity matrix view (records × activity types)
-- [ ] P3.4.2 Schedule, mark done, edit, cancel activities
+### P3.4 Activity view & activities `[~]`
+- [x] P3.4.1 Activity matrix view (records × activity types) from `get_activity_data` (D-52)
+- [x] P3.4.2 Schedule (Odoo's wizard), mark done with feedback, edit (Odoo's form), cancel activities
 - [ ] P3.4.3 "My activities" systray widget
 
 **Done when:** a user can plan and complete activities on any record.

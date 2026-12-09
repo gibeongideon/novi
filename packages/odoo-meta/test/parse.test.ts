@@ -279,6 +279,16 @@ describe("graph", () => {
   });
 });
 
+describe("activity", () => {
+  it("reads an activity view's title (its template is not drawn: rows are record names)", () => {
+    expect(
+      parse(
+        `<activity string="Leads"><templates><div t-name="activity-box"><field name="name"/></div></templates></activity>`,
+      ),
+    ).toMatchObject({ viewType: "activity", string: "Leads" });
+  });
+});
+
 describe("search", () => {
   it("groups filters by separators, splits out group-bys, date filters and the search panel", () => {
     const s = parse(`<search>

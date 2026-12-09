@@ -1,6 +1,6 @@
 /**
  * Phase 2 gate, live: every window action of the demo database opens through NOVI without
- * crashing — its first view NOVI renders (list, kanban, pivot or graph, with its search), or its form; views NOVI
+ * crashing — its first view NOVI renders (list, kanban, pivot, graph or activity, with its search), or its form; views NOVI
  * shows as Odoo's classic screen only need the action to resolve. Odoo refusing (a missing
  * context, an access rule, a user error) is Odoo's answer, shown by NOVI's error dialog; only an
  * exception from NOVI's own code (a TypeError, a parse error…) counts as a crash.
@@ -8,6 +8,7 @@
 import {
   ActionManager,
   baseEvalContext,
+  loadActivityView,
   loadFormView,
   loadGraphView,
   loadKanbanView,
@@ -46,6 +47,7 @@ describe.runIf(odooUp)("Phase 2 gate: every act_window opens without crashing, l
         else if (first === "kanban") await loadKanbanView(rpc, a, base);
         else if (first === "pivot") await loadPivotView(rpc, a, base);
         else if (first === "graph") await loadGraphView(rpc, a, base);
+        else if (first === "activity") await loadActivityView(rpc, a, base);
         else if (first === "form")
           await loadFormView(
             rpc,
@@ -59,7 +61,7 @@ describe.runIf(odooUp)("Phase 2 gate: every act_window opens without crashing, l
             base,
           );
         else {
-          classic++; // calendar, activity… : Odoo's own screen in NOVI's frame
+          classic++; // calendar… : Odoo's own screen in NOVI's frame
           continue;
         }
         native++;

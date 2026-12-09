@@ -30,6 +30,7 @@ import {
 
 import type { ModelRights } from "./access.js";
 import { ActionManager, type StackEntry } from "./actions.js";
+import { type ActivityViewData, loadActivityView } from "./activity.js";
 import { type AuthClient, directAuth, LoginError, type LoginResult } from "./auth.js";
 import { activeCompanyIds, allowedCompanies, readCidsCookie, writeCidsCookie } from "./companies.js";
 import { createFormatter, type CurrencyInfo, type Formatter, type LangParameters } from "./format.js";
@@ -430,9 +431,10 @@ const VIEW_LOADERS = {
   kanban: loadKanbanView,
   pivot: loadPivotView,
   graph: loadGraphView,
+  activity: loadActivityView,
 } as const;
 export type ActionViewType = keyof typeof VIEW_LOADERS;
-export type ActionViewData = ListViewData | KanbanViewData | PivotViewData | GraphViewData;
+export type ActionViewData = ListViewData | KanbanViewData | PivotViewData | GraphViewData | ActivityViewData;
 
 /**
  * An action's list (P2.9), kanban (P2.11), pivot (P3.2) or graph (P3.3): resolved through the ActionManager,
@@ -467,7 +469,17 @@ export function useActionView(
     placeholderData: keepPreviousData, // a new search keeps the screen while it loads
   });
   const data = query.data;
-  useModel(data ? ("pivot" in data ? data.pivot : "graph" in data ? data.graph : data.list) : undefined);
+  useModel(
+    data
+      ? "pivot" in data
+        ? data.pivot
+        : "graph" in data
+          ? data.graph
+          : "activity" in data
+            ? data.activity
+            : data.list
+      : undefined,
+  );
   return query;
 }
 

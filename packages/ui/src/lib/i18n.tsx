@@ -295,6 +295,19 @@ export const en = {
   "graph.descending": "Largest first",
   "graph.table": "Show as table",
   "graph.open": "Open the records of {name}",
+  "activity.overdue": "Overdue",
+  "activity.today": "Today",
+  "activity.planned": "Planned",
+  "activity.done": "Done",
+  "activity.empty": "No records with activities match this search.",
+  "activity.schedule": "Schedule an activity on {name}",
+  "activity.scheduleType": "Schedule {type} on {name}",
+  "activity.open": "{type} activities of {name}",
+  "activity.cell": "The activities of this record of this type.",
+  "activity.feedback": "What came of it? (optional)",
+  "activity.markDone": "Mark done",
+  "activity.edit": "Edit",
+  "activity.cancel": "Cancel activity",
 } as const;
 
 export type MessageKey = keyof typeof en;

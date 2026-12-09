@@ -365,4 +365,13 @@ export interface GraphSchema extends ViewBase {
   widgets?: Record<string, string>;
 }
 
-export type ViewSchema = FormSchema | ListSchema | KanbanSchema | SearchSchema | PivotSchema | GraphSchema;
+/**
+ * An activity view (P3.4): the model's records with at least one activity, against the activity
+ * types. Odoo's `activity-box` template is not read: a row is its record's name (D-52).
+ */
+export interface ActivitySchema extends ViewBase {
+  viewType: "activity";
+}
+
+export type ViewSchema =
+  FormSchema | ListSchema | KanbanSchema | SearchSchema | PivotSchema | GraphSchema | ActivitySchema;

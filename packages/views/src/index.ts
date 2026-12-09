@@ -1,4 +1,5 @@
 /** @novi/views: view renderers (P2) and the L5 override registry. */
+export { ActivityView, type ActivityViewProps } from "./ActivityView.js";
 export { FormView, type FormViewProps } from "./FormView.js";
 export { GraphView, type GraphViewProps } from "./GraphView.js";
 export { KanbanView, type KanbanViewProps } from "./KanbanView.js";
