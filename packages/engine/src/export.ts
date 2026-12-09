@@ -1,0 +1,177 @@
+/**
+ * Export (P3.5.1), headless: Odoo's own export routes, as its client calls them. The field tree from
+ * `/web/export/get_fields` (relational fields expand one level at a time), the formats from
+ * `/web/export/formats`, saved field lists from `ir.exports` (`/web/export/namelist`), and the file
+ * from `/web/export/<format>` (a CSRF-protected form post). Odoo builds the file; NOVI only asks.
+ */
+import type { OdooContext } from "@novi/odoo-client";
+import type { PyValue } from "@novi/odoo-expr";
+
+import type { Rpc } from "./model/observable.js";
+
+/** One field of the tree, as `get_fields` answers it. */
+export interface ExportField {
+  /** The path, `partner_id/name`. */
+  id: string;
+  /** The label path, `Customer/Name`. */
+  string: string;
+  type?: string;
+  required?: boolean;
+  /** Proposed by Odoo in an import-compatible export. */
+  defaultExport?: boolean;
+  /** A relation: its fields load on demand (`params`, passed back as Odoo gave them). */
+  params?: Record<string, unknown>;
+}
+
+export interface ExportFormat {
+  tag: string;
+  label: string;
+  /** Why it can't be used on this server (xlsx without its library). */
+  error?: string;
+}
+
+export interface ExportTemplate {
+  id: number;
+  name: string;
+}
+
+/** What NOVI needs from the transport: JSON routes and the form post Odoo's download routes take. */
+export interface ExportTransport {
+  route<T = unknown>(path: string, params?: Record<string, unknown>): Promise<T>;
+  postForm(path: string, form: Record<string, string>): Promise<Response>;
+}
+
+/** The records exported: the selection (ids), else everything the search finds (domain). */
+export interface ExportTarget {
+  model: string;
+  ids: number[] | false;
+  domain: PyValue[];
+  context: OdooContext;
+  groupBy?: string[];
+}
+
+type RawField = {
+  id: string;
+  string: string;
+  field_type?: string;
+  required?: boolean;
+  default_export?: boolean;
+  children?: boolean;
+  relation_field?: string;
+  params?: Record<string, unknown>;
+};
+
+const toField = (f: RawField): ExportField => ({
+  id: f.id,
+  string: f.string,
+  type: f.field_type,
+  required: !!f.required,
+  defaultExport: !!f.default_export,
+  // a relation's fields are asked with the field itself, as Odoo's client asks them
+  params: f.children
+    ? {
+        ...f.params,
+        parent_field_type: f.field_type,
+        parent_field: f,
+        parent_name: f.string,
+        exclude: [f.relation_field],
+      }
+    : undefined,
+});
+
+/** The fields of the model (or of a relation, `parent` its `params`), as Odoo offers them. */
+export async function exportFields(
+  t: Pick<ExportTransport, "route">,
+  target: ExportTarget,
+  importCompat: boolean,
+  parent?: Record<string, unknown>,
+): Promise<ExportField[]> {
+  const domain = parent ? [] : target.ids ? [["id", "in", target.ids]] : target.domain;
+  const raw = await t.route<RawField[]>("/web/export/get_fields", {
+    model: target.model,
+    domain,
+    import_compat: importCompat,
+    ...(parent ?? {}),
+  });
+  return raw.map(toField);
+}
+
+export function exportFormats(t: Pick<ExportTransport, "route">): Promise<ExportFormat[]> {
+  return t.route<ExportFormat[]>("/web/export/formats");
+}
+
+/** The user's saved field lists for a model (Odoo's `ir.exports`, shared with Odoo's client). */
+export function exportTemplates(rpc: Rpc, model: string): Promise<ExportTemplate[]> {
+  return rpc<ExportTemplate[]>("ir.exports", "search_read", {
+    kwargs: { domain: [["resource", "=", model]], fields: ["name"], order: "name" },
+  });
+}
+
+/** A saved list's fields, labelled as Odoo labels them. */
+export async function templateFields(
+  t: Pick<ExportTransport, "route">,
+  model: string,
+  id: number,
+): Promise<ExportField[]> {
+  const r = await t.route<{ fields: { id: string; string: string; field_type?: string }[] }>(
+    "/web/export/namelist",
+    { model, export_id: id },
+  );
+  return r.fields.map((f) => ({ id: f.id, string: f.string, type: f.field_type }));
+}
+
+/** Saves the chosen fields under a name; returns the new list's id. */
+export async function saveTemplate(
+  rpc: Rpc,
+  model: string,
+  name: string,
+  fields: ExportField[],
+): Promise<number> {
+  const [saved] = await rpc<{ id: number }[]>("ir.exports", "web_save", {
+    ids: [],
+    kwargs: {
+      vals: {
+        name,
+        resource: model,
+        export_fields: fields.map((f, i) => [0, 0, { name: f.id, sequence: (i + 1) * 10 }]),
+      },
+      specification: {},
+    },
+  });
+  return saved!.id;
+}
+
+export function deleteTemplate(rpc: Rpc, id: number): Promise<unknown> {
+  return rpc("ir.exports", "unlink", { ids: [id] });
+}
+
+/** Odoo builds the file; returns it with the name Odoo gives it. */
+export async function downloadExport(
+  t: Pick<ExportTransport, "postForm">,
+  target: ExportTarget,
+  fields: ExportField[],
+  importCompat: boolean,
+  format: string,
+): Promise<{ blob: Blob; filename: string }> {
+  const exported = fields.map((f) => ({ name: f.id, label: f.string, type: f.type }));
+  // an import-compatible file starts with the records' External ID, so a re-import updates them
+  if (importCompat && !exported.some((f) => f.name === "id"))
+    exported.unshift({ name: "id", label: "External ID", type: undefined });
+  const res = await t.postForm(`/web/export/${format}`, {
+    data: JSON.stringify({
+      import_compat: importCompat,
+      context: target.context,
+      domain: target.domain,
+      fields: exported,
+      groupby: target.groupBy ?? [],
+      ids: target.ids,
+      model: target.model,
+    }),
+  });
+  const disposition = res.headers.get("Content-Disposition") ?? "";
+  const filename =
+    decodeURIComponent(/filename\*=UTF-8''([^;]+)/i.exec(disposition)?.[1] ?? "") ||
+    /filename="?([^";]+)"?/i.exec(disposition)?.[1] ||
+    `${target.model}.${format}`;
+  return { blob: await res.blob(), filename };
+}

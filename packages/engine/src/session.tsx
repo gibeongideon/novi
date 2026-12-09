@@ -39,6 +39,7 @@ import {
 } from "./activity.js";
 import { type AuthClient, directAuth, LoginError, type LoginResult } from "./auth.js";
 import { activeCompanyIds, allowedCompanies, readCidsCookie, writeCidsCookie } from "./companies.js";
+import type { ExportTransport } from "./export.js";
 import { createFormatter, type CurrencyInfo, type Formatter, type LangParameters } from "./format.js";
 import { type FormTarget, loadFormView } from "./formView.js";
 import { type GraphViewData, loadGraphView } from "./graph.js";
@@ -72,6 +73,8 @@ export interface SessionTransport {
   setContext(patch: Record<string, unknown>): void;
   /** Any JSON-RPC route of PLAN §1 (`/mail/store` …); optional for test fakes. */
   route?<T = unknown>(path: string, params?: Record<string, unknown>): Promise<T>;
+  /** A CSRF-protected form post (`/web/export/<format>` …); optional for test fakes. */
+  postForm?(path: string, form: Record<string, string>): Promise<Response>;
   /** `/web/webclient/translations` (lang_parameters for formatting); optional for test fakes. */
   translations?<T = unknown>(lang?: string): Promise<T>;
   call<T = unknown>(
@@ -429,6 +432,25 @@ export function useMyActivities() {
     [am, transport],
   );
   return { ...query, open };
+}
+
+/** Odoo's export routes (P3.5.1) and calls, for the export dialog. */
+export function useExportTransport(): ExportTransport & { rpc: Rpc } {
+  const { transport } = useEngine();
+  return useMemo(
+    () => ({
+      rpc: ((model, method, call) => transport.call(model, method, call)) as Rpc,
+      route: <T,>(path: string, params?: Record<string, unknown>) => {
+        if (!transport.route) throw new Error("This connection can't export");
+        return transport.route<T>(path, params);
+      },
+      postForm: (path: string, form: Record<string, string>) => {
+        if (!transport.postForm) throw new Error("This connection can't export");
+        return transport.postForm(path, form);
+      },
+    }),
+    [transport],
+  );
 }
 
 export function useActionManager(): ActionManager {

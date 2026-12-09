@@ -7,6 +7,7 @@ Format: `- [TaskID] Short description (author)` under a dated heading. Group ent
 ## Unreleased
 
 ### 2026-12-09
+- [P3.5.1] Export: select records in any list, then Actions › Export… to download them as Excel or CSV. The list's columns are picked for you; add any other field, including fields of linked records (a contact's country code…), search the fields, and save the field list for next time (the same saved lists as Odoo). Tick "import-compatible" to get a file you can change and import back to update the same records.
 - [P3.4.3] A clock in the top bar shows how many activities you have to do (the same count as Odoo), and lists them by kind of record (leads, quotations, tasks, employees…) with how many are late, due today or later. Pick one to see exactly those records. Fixed: screens a button opens without a saved menu entry no longer do nothing; they open, and survive a page reload.
 - [P3.4] Activities are drawn by NOVI (Pipeline, and every other screen with an activity view): records against activity types, each showing whether it is overdue, due today or planned, with its date. Click one to see its activities and mark them done (noting what came of it), edit or cancel them; plan a new activity on any record, or of a given type, with Odoo's own planning form.
 

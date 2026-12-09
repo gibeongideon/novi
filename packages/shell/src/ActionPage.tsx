@@ -16,6 +16,7 @@ import type { ButtonNode, ListSchema } from "@novi/odoo-meta";
 import { Badge, Button, cn, Pager, Skeleton, useT } from "@novi/ui";
 import {
   ActivityView,
+  ExportDialog,
   findViewOverride,
   GraphView,
   KanbanView,
@@ -128,6 +129,7 @@ export function ActionPage({ actionId, trail }: { actionId: number | string | un
   const favorites = useFavorites();
   const rights = useAccess(action.data?.res_model || undefined);
   const [saving, setSaving] = useState(false);
+  const [exporting, setExporting] = useState(false);
   const setSearch = (next: SearchState) =>
     setParams((p) => {
       p.set("q", JSON.stringify(next));
@@ -233,6 +235,7 @@ export function ActionPage({ actionId, trail }: { actionId: number | string | un
               }
               onDelete={() => void runner.guard(async () => void (await list.deleteSelected()))}
               onToolbar={(item) => void runner.guard(() => am.resolve(item.id, bulkContext))}
+              onExport={viewType === "list" ? () => setExporting(true) : undefined}
             />
           </>
         ) : list instanceof RecordList && viewType === "list" ? (
@@ -419,6 +422,24 @@ export function ActionPage({ actionId, trail }: { actionId: number | string | un
           </div>
         </>
       )}
+      {exporting && data && list ? (
+        <ExportDialog
+          target={{
+            model: data.action.model,
+            ids: selected,
+            domain: data.action.domain,
+            context: data.action.context,
+            groupBy: list instanceof RecordList ? [] : list.config.groupBy,
+          }}
+          list={{
+            schema: data.schema as ListSchema,
+            evalContext: data.evalContext,
+            storageKey: `${data.action.model}.${data.action.id ?? ""}`,
+          }}
+          onClose={() => setExporting(false)}
+          onError={(e) => void runner.guard(() => Promise.reject(e))}
+        />
+      ) : null}
       {runner.ui}
     </div>
   );

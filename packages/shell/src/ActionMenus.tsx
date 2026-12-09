@@ -28,6 +28,7 @@ export function ActionMenus({
   onArchive,
   onDelete,
   onToolbar,
+  onExport,
 }: {
   /** How many records the actions apply to (delete confirmation). */
   count: number;
@@ -38,10 +39,12 @@ export function ActionMenus({
   onArchive(archived: boolean): void;
   onDelete(): void;
   onToolbar(item: ToolbarItem): void;
+  /** Lists only: export the records (Odoo's export, P3.5). */
+  onExport?(): void;
 }) {
   const t = useT();
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const ours = can.duplicate || can.archive || can.delete;
+  const ours = !!onExport || can.duplicate || can.archive || can.delete;
   return (
     <>
       {ours || toolbar.action.length ? (
@@ -53,6 +56,7 @@ export function ActionMenus({
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start">
+            {onExport ? <DropdownMenuItem onSelect={onExport}>{t("export.menu")}</DropdownMenuItem> : null}
             {can.duplicate ? (
               <DropdownMenuItem onSelect={onDuplicate}>{t("duplicate")}</DropdownMenuItem>
             ) : null}

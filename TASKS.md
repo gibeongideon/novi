@@ -594,8 +594,8 @@ This is the complete, tickable list of everything that needs to be built. Each p
 
 **Done when:** a user can plan and complete activities on any record.
 
-### P3.5 Export & import
-- [ ] P3.5.1 Export dialog: field tree (`/web/export/get_fields`), templates, csv/xlsx
+### P3.5 Export & import `[~]`
+- [x] P3.5.1 Export dialog: field tree (`/web/export/get_fields`), templates, csv/xlsx (D-54)
 - [ ] P3.5.2 Import wizard via `base_import` RPC (upload, map columns, test, import)
 - [ ] P3.5.3 Error report display for failed import rows
 
