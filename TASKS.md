@@ -655,7 +655,7 @@ This is the complete, tickable list of everything that needs to be built. Each p
 ### Phase 3 Gate
 - [x] Scanner ≥ 90% of views natively rendered *(95.6%, 2059/2153 views, 0 errors, 2026-12-10)*
 - [x] Chatter, reports, attachments, export/import working *(live contract tests P3.5–P3.7)*
-- [ ] Realtime updates verified across two browsers *(verified live with two Odoo sessions (contract test) and a browser socket (101); a manual two-browser check is left)*
+- [x] Realtime updates verified across two browsers *(2026-12-10: admin posted in one Chrome, the sales user's Chrome showed it on the open contact without a reload; plus live contract tests)*
 
 ---
 
