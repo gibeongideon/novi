@@ -13,8 +13,8 @@
  *  - fields named by widget options (`currency_field`, `end_date_field`, …) are loaded;
  *  - every field an expression reads is loaded too (`get_views` adds most as invisible fields, not
  *    those of kanban card buttons or `parent.<field>` of sub-lists), proven on every view live.
- * Extra fields that particular widgets need (avatars, activities…) come from the widget
- * registry (P2.13), not from here.
+ *  - the record fields an Odoo widget reads besides its own (`WIDGET_FIELDS`, as Odoo's widgets
+ *    declare in `fieldDependencies`): the activity widgets read the record's activity state.
  */
 import type { FieldInfo, OdooContext, Specification } from "@novi/odoo-client";
 import {
@@ -35,6 +35,12 @@ export interface SpecOptions {
   /** Base evaluation context (user context, uid…) for field contexts. */
   evalContext?: EvalContext;
 }
+
+/** Record fields Odoo's widgets read besides their own field (their `fieldDependencies`). */
+export const WIDGET_FIELDS: Readonly<Record<string, readonly string[]>> = {
+  kanban_activity: ["activity_state", "activity_summary", "activity_exception_decoration"],
+  list_activity: ["activity_state", "activity_summary", "activity_exception_decoration"],
+};
 
 const SAME_RECORD_OPTIONS = ["currency_field", "start_date_field", "end_date_field"];
 const NAME_WIDGETS = /tags|checkboxes|avatar|x2many_buttons/;
@@ -229,6 +235,7 @@ function build(schema: ViewSchema, opts: SpecOptions): Built {
   for (const node of viewFields(schema)) {
     const s = fieldSpec(node);
     spec[node.name] = spec[node.name] ? merge(spec[node.name]!, s) : s;
+    for (const dep of (node.widget && WIDGET_FIELDS[node.widget]) || []) spec[dep] ??= {};
   }
 
   // fields that expressions read but the view doesn't show

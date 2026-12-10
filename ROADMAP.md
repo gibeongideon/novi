@@ -10,9 +10,9 @@ Phases run **strictly in order**. A phase unlocks only when every **Gate** check
 
 | | |
 |---|---|
-| **Current phase** | Phase 3 — Breadth (D-48: Phase 2 design sign-off still open) |
-| **In progress** | P3.2.4 pivot xlsx download (needs `/web/pivot/export_xlsx` in PLAN §1) |
-| **Next task** | P3.2.4 pivot xlsx (awaits a PLAN §1 decision), then Phase 4 once the gate is complete |
+| **Current phase** | Phase 4 — Sales + CRM (Phase 3 gate ticked; D-48: Phase 2 design sign-off still open) |
+| **In progress** | P4.1 CRM pipeline (built, awaiting UAT); P3.2.4 pivot xlsx waits for a PLAN §1 decision |
+| **Next task** | P4.2 Lead / opportunity form |
 | **Blockers** | P1.14.2 needs the platform's Google Cloud / Microsoft Entra OAuth client IDs |
 | **Open business items** | Deferred by D-20: Figma kit + design sign-off (Phase 2 gate), Odoo licence + cost (Phase 4 gate) |
 | **Last updated** | 2026-12-10 |

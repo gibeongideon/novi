@@ -663,11 +663,11 @@ This is the complete, tickable list of everything that needs to be built. Each p
 
 **Goal:** bespoke, best-in-class screens for the sales cycle.
 
-### P4.1 CRM pipeline
-- [ ] P4.1.1 Pipeline board: stage columns, expected revenue totals, win probability
-- [ ] P4.1.2 Rich lead cards (customer, value, activity status, tags, owner)
-- [ ] P4.1.3 Drag to stage, mark won/lost (lost reason wizard)
-- [ ] P4.1.4 Filters: my pipeline, team, salesperson
+### P4.1 CRM pipeline `[~]` *(built; "Done when" waits for UAT, P4.8.2)*
+- [x] P4.1.1 Pipeline board: stage columns, expected revenue totals, win probability *(the generic kanban on Odoo's CRM view: stage columns, revenue sums, activity progress bars; probability is not on Odoo's cards either: deleted, D-61)*
+- [x] P4.1.2 Rich lead cards (customer, value, activity status, tags, owner) *(activity status = new `kanban_activity`/`list_activity` widget, for every model)*
+- [x] P4.1.3 Drag to stage, mark won/lost (lost reason wizard) *(drag: P2.11.3; Won/Lost: the form's own buttons, the lost wizard opens as a dialog)*
+- [x] P4.1.4 Filters: my pipeline, team, salesperson *(Odoo's CRM search view: My Pipeline, team and salesperson filters and group-bys)*
 
 **Done when:** sales users prefer it over the generic kanban (UAT feedback).
 

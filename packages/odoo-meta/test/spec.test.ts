@@ -28,6 +28,11 @@ const models = {
 const spec = (arch: string) => buildSpec(parseView({ arch, model: "x.order", models }));
 
 describe("specification builder (P2.4)", () => {
+  it("reads the record fields an Odoo widget depends on (activity state)", () => {
+    const s = spec(`<list><field name="name"/><field name="line_ids" widget="list_activity"/></list>`);
+    expect(s).toMatchObject({ activity_state: {}, activity_summary: {}, activity_exception_decoration: {} });
+  });
+
   it("reads names of visible many2one/reference, ids of hidden ones, and display_name for forms", () => {
     expect(
       spec(

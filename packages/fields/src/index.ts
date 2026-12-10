@@ -1,4 +1,5 @@
 /** @novi/fields: field widget contract, registry and widgets (L3). */
+import { ActivityField } from "./ActivityField.js";
 import { BinaryField } from "./BinaryField.js";
 import { BooleanField, ToggleField } from "./BooleanField.js";
 import { ColorField } from "./ColorField.js";
@@ -69,7 +70,9 @@ fieldRegistry
   .register({ widget: "many2many_avatar_user", types: ["many2many"], component: TagsField })
   .register({ widget: "account-tax-totals-field", types: ["json"], component: TaxTotalsField })
   .register({ widget: "progressbar", types: ["integer", "float"], component: ProgressBarField })
-  .register({ widget: "color", types: ["char"], component: ColorField });
+  .register({ widget: "color", types: ["char"], component: ColorField })
+  .register({ widget: "kanban_activity", types: ["one2many"], component: ActivityField })
+  .register({ widget: "list_activity", types: ["one2many"], component: ActivityField });
 
 // any field renders, even before its own widget exists (P2.13.11)
 fieldRegistry.setFallback(FallbackField);
