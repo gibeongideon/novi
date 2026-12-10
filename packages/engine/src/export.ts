@@ -38,7 +38,7 @@ export interface ExportTemplate {
 /** What NOVI needs from the transport: JSON routes and the form post Odoo's download routes take. */
 export interface ExportTransport {
   route<T = unknown>(path: string, params?: Record<string, unknown>): Promise<T>;
-  postForm(path: string, form: Record<string, string>): Promise<Response>;
+  postForm(path: string, form: Record<string, string | Blob>): Promise<Response>;
 }
 
 /** The records exported: the selection (ids), else everything the search finds (domain). */

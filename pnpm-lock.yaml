@@ -178,12 +178,22 @@ importers:
 
   packages/chatter:
     dependencies:
-      '@novi/odoo-client':
+      '@novi/engine':
         specifier: workspace:*
-        version: link:../odoo-client
+        version: link:../engine
       '@novi/ui':
         specifier: workspace:*
         version: link:../ui
+      lucide-react:
+        specifier: ^0.468.0
+        version: 0.468.0(react@18.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: ^18.3.18
+        version: 18.3.31
+      react:
+        specifier: ^18.3.1
+        version: 18.3.1
 
   packages/engine:
     dependencies:
@@ -271,6 +281,9 @@ importers:
 
   packages/shell:
     dependencies:
+      '@novi/chatter':
+        specifier: workspace:*
+        version: link:../chatter
       '@novi/engine':
         specifier: workspace:*
         version: link:../engine

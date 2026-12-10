@@ -59,8 +59,10 @@ export interface HttpRequest {
   method: "GET" | "POST";
   headers?: Record<string, string>;
   body?: unknown;
-  /** Form fields, sent as application/x-www-form-urlencoded (Odoo `type="http"` POST routes). */
-  form?: Record<string, string>;
+  /**
+   * Form fields (Odoo `type="http"` POST routes): url-encoded, or multipart when one is a file.
+   */
+  form?: Record<string, string | Blob>;
   signal?: AbortSignal | undefined;
   /** Retry on network errors / 502-504. Only for idempotent calls. */
   retry: boolean;
@@ -124,10 +126,18 @@ export class Http {
       ...this.opts.headers,
       ...req.headers,
     };
-    let payload: string | undefined;
-    if (req.form) {
+    let payload: string | FormData | undefined;
+    const form = req.form;
+    if (form && Object.values(form).some((v) => typeof v !== "string")) {
+      // a file: multipart, its boundary set by fetch
+      const data = new FormData();
+      for (const [k, v] of Object.entries(form))
+        if (typeof v === "string") data.append(k, v);
+        else data.append(k, v, v instanceof File ? v.name : k);
+      payload = data;
+    } else if (form) {
       headers["Content-Type"] = "application/x-www-form-urlencoded";
-      payload = new URLSearchParams(req.form).toString();
+      payload = new URLSearchParams(form as Record<string, string>).toString();
     } else if (req.body !== undefined) {
       headers["Content-Type"] = "application/json";
       payload = JSON.stringify(req.body);

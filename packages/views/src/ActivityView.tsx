@@ -26,6 +26,7 @@ import {
   Pager,
   Skeleton,
   Textarea,
+  useLatest,
   useT,
 } from "@novi/ui";
 import { Check, Pencil, Plus, X } from "lucide-react";
@@ -197,16 +198,17 @@ function CellDialog({
   const [feedback, setFeedback] = useState("");
   const Note = fieldRegistry.resolve("html").component;
 
+  const failed = useLatest(onError);
   useEffect(() => {
     let live = true;
     activity.activities(cell).then(
       (a) => live && setItems(a),
-      (e: unknown) => onError?.(e),
+      (e: unknown) => failed.current?.(e),
     );
     return () => {
       live = false;
     };
-  }, [activity, cell, onError]);
+  }, [activity, cell, failed]);
 
   const act = (step: () => Promise<unknown>) => void step().then(onClose, (e: unknown) => onError?.(e));
 

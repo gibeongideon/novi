@@ -601,10 +601,10 @@ This is the complete, tickable list of everything that needs to be built. Each p
 
 **Done when:** contacts can be exported and re-imported without data loss.
 
-### P3.6 Reports & attachments `[~]`
+### P3.6 Reports & attachments `[x]`
 - [x] P3.6.1 Print menu from the toolbar → `/report/download` (PDF), in-app PDF preview (D-56)
-- [ ] P3.6.2 Attachments panel: upload (drag-drop), list, preview, delete
-- [ ] P3.6.3 Image/document preview (PDF, images)
+- [x] P3.6.2 Attachments panel: upload (drag-drop), list, preview, delete (D-57)
+- [x] P3.6.3 Image/document preview (PDF, images, video, text: the browser's own viewers)
 
 **Done when:** printing an invoice and a quotation gives the same PDF as Odoo.
 

@@ -2,6 +2,7 @@
 export * from "./access.js";
 export * from "./actions.js";
 export * from "./activity.js";
+export * from "./attachments.js";
 export * from "./auth.js";
 export * from "./companies.js";
 export * from "./export.js";

@@ -22,13 +22,14 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@novi/chatter": "workspace:*",
     "@novi/engine": "workspace:*",
+    "@novi/fields": "workspace:*",
     "@novi/odoo-meta": "workspace:*",
     "@novi/ui": "workspace:*",
     "@novi/views": "workspace:*",
     "lucide-react": "^0.468.0",
-    "react-router-dom": "^6.28.0",
-    "@novi/fields": "workspace:*"
+    "react-router-dom": "^6.28.0"
   },
   "devDependencies": {
     "@tanstack/react-query": "^5.62.0",

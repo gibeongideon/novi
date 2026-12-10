@@ -1,3 +1,4 @@
+import { Attachments } from "@novi/chatter";
 import {
   allowed,
   type FormTarget,
@@ -257,7 +258,15 @@ export function FormPage({
             onSave={() => void save()}
             showErrors={showErrors}
             onError={(e) => void runner.guard(() => Promise.reject(e))}
-            chatter={record.id ? <ChatterSlot model={record.config.model} id={record.id} /> : undefined}
+            chatter={
+              record.id ? (
+                <ChatterSlot
+                  model={record.config.model}
+                  id={record.id}
+                  onError={(e) => void runner.guard(() => Promise.reject(e))}
+                />
+              ) : undefined
+            }
           />
         )}
 
@@ -282,21 +291,24 @@ export function FormPage({
   );
 }
 
-/** Where the chatter will live (P3.7); until then, the record's discussion in Odoo. */
-function ChatterSlot({ model, id }: { model: string; id: number }) {
+/** Beside the form: the record's files (P3.6.2), then its discussion, in Odoo until P3.7. */
+function ChatterSlot({ model, id, onError }: { model: string; id: number; onError(error: unknown): void }) {
   const t = useT();
   return (
-    <section className="grid gap-2 rounded-lg border border-border bg-surface p-4">
-      <h2 className="font-semibold">{t("discussion")}</h2>
-      <p className="text-sm text-text-muted">{t("discussionSoon")}</p>
-      <div>
-        <Button asChild variant="secondary" size="sm">
-          <a href={`/odoo/${model}/${id}`} target="_blank" rel="noreferrer">
-            <ExternalLink aria-hidden />
-            {t("openInOdoo")}
-          </a>
-        </Button>
-      </div>
-    </section>
+    <div className="grid gap-4">
+      <Attachments model={model} id={id} onError={onError} />
+      <section className="grid gap-2 rounded-lg border border-border bg-surface p-4">
+        <h2 className="font-semibold">{t("discussion")}</h2>
+        <p className="text-sm text-text-muted">{t("discussionSoon")}</p>
+        <div>
+          <Button asChild variant="secondary" size="sm">
+            <a href={`/odoo/${model}/${id}`} target="_blank" rel="noreferrer">
+              <ExternalLink aria-hidden />
+              {t("openInOdoo")}
+            </a>
+          </Button>
+        </div>
+      </section>
+    </div>
   );
 }

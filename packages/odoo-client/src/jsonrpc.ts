@@ -384,8 +384,12 @@ export class JsonRpcTransport implements OrmTransport {
     return token;
   }
 
-  /** POST to a CSRF-protected `type="http"` route with form fields; returns the raw Response. */
-  async postForm(path: string, form: Record<string, string>, opts: CallOptions = {}): Promise<Response> {
+  /** POST to a CSRF-protected `type="http"` route with form fields (a file too); returns the raw Response. */
+  async postForm(
+    path: string,
+    form: Record<string, string | Blob>,
+    opts: CallOptions = {},
+  ): Promise<Response> {
     const csrf_token = await this.getCsrfToken(opts);
     const res = await this.http.send({
       url: path,

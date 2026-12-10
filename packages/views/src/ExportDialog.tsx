@@ -29,6 +29,7 @@ import {
   Input,
   Select,
   Skeleton,
+  useLatest,
   useT,
 } from "@novi/ui";
 import { ChevronDown, ChevronRight, Download, Plus, Trash2, X } from "lucide-react";
@@ -69,7 +70,9 @@ export function ExportDialog({ target, list, onClose, onError }: ExportDialogPro
   const [naming, setNaming] = useState<string>();
   const [busy, setBusy] = useState(false);
 
+  const failed = useLatest(onError);
   useEffect(() => {
+    const onError = (e: unknown) => failed.current(e);
     exportFormats(io).then((f) => {
       setFormats(f);
       setFormat((cur) =>
@@ -77,7 +80,7 @@ export function ExportDialog({ target, list, onClose, onError }: ExportDialogPro
       );
     }, onError);
     exportTemplates(io.rpc, target.model).then(setTemplates, onError);
-  }, [io, target.model, onError]);
+  }, [io, target.model, failed]);
 
   // the tree, again when the mode changes (Odoo offers other fields); the choice starts over
   useEffect(() => {

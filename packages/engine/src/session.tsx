@@ -74,7 +74,7 @@ export interface SessionTransport {
   /** Any JSON-RPC route of PLAN §1 (`/mail/store` …); optional for test fakes. */
   route?<T = unknown>(path: string, params?: Record<string, unknown>): Promise<T>;
   /** A CSRF-protected form post (`/web/export/<format>` …); optional for test fakes. */
-  postForm?(path: string, form: Record<string, string>): Promise<Response>;
+  postForm?(path: string, form: Record<string, string | Blob>): Promise<Response>;
   /** `/web/webclient/translations` (lang_parameters for formatting); optional for test fakes. */
   translations?<T = unknown>(lang?: string): Promise<T>;
   call<T = unknown>(
@@ -444,7 +444,7 @@ export function useFileTransport(): ExportTransport & { rpc: Rpc } {
         if (!transport.route) throw new Error("This connection can't export");
         return transport.route<T>(path, params);
       },
-      postForm: (path: string, form: Record<string, string>) => {
+      postForm: (path: string, form: Record<string, string | Blob>) => {
         if (!transport.postForm) throw new Error("This connection can't export");
         return transport.postForm(path, form);
       },
