@@ -1,34 +1,22 @@
 {
   "db": "novi_demo",
   "odooVersion": "20.0+e-20261111",
-  "generatedAt": "2026-12-04 09:43 UTC",
+  "generatedAt": "2026-12-10 11:31 UTC",
   "counts": {
-    "windowActions": 604,
-    "clientActions": 48,
-    "serverActions": 215,
+    "windowActions": 610,
+    "clientActions": 51,
+    "serverActions": 216,
     "reports": 46,
-    "views": 2133,
+    "views": 2153,
     "errors": 0
   },
   "coverage": [
     {
       "label": "View types",
-      "supported": 1761,
-      "total": 2133,
-      "pct": 82.6,
+      "supported": 2059,
+      "total": 2153,
+      "pct": 95.6,
       "missing": [
-        [
-          "graph",
-          114
-        ],
-        [
-          "pivot",
-          102
-        ],
-        [
-          "activity",
-          62
-        ],
         [
           "calendar",
           50
@@ -57,8 +45,8 @@
     },
     {
       "label": "Widgets",
-      "supported": 5585,
-      "total": 8397,
+      "supported": 5607,
+      "total": 8436,
       "pct": 66.5,
       "missing": [
         [
@@ -190,6 +178,10 @@
           23
         ],
         [
+          "CopyClipboardURL",
+          23
+        ],
+        [
           "extract_state_header",
           23
         ],
@@ -222,12 +214,12 @@
           22
         ],
         [
-          "CopyClipboardURL",
-          21
-        ],
-        [
           "actionable_errors",
           20
+        ],
+        [
+          "one2many",
+          19
         ],
         [
           "rotting",
@@ -243,6 +235,10 @@
         ],
         [
           "radio_followed_by_element",
+          18
+        ],
+        [
+          "domain",
           18
         ],
         [
@@ -264,10 +260,6 @@
         [
           "<widget>qty_at_date_widget",
           18
-        ],
-        [
-          "one2many",
-          17
         ],
         [
           "open_move_widget",
@@ -426,10 +418,6 @@
           10
         ],
         [
-          "domain",
-          10
-        ],
-        [
           "confirm_boolean",
           10
         ],
@@ -490,6 +478,10 @@
           8
         ],
         [
+          "many2many",
+          8
+        ],
+        [
           "hr_presence_status",
           8
         ],
@@ -515,10 +507,6 @@
         ],
         [
           "analytic_distribution",
-          7
-        ],
-        [
-          "many2many",
           7
         ],
         [
@@ -691,6 +679,14 @@
         ],
         [
           "correct_employee_button",
+          2
+        ],
+        [
+          "base_automation_actions_one2many",
+          2
+        ],
+        [
+          "base_automation_trigger_selection",
           2
         ],
         [
@@ -1049,13 +1045,13 @@
     },
     {
       "label": "Field types (default widget)",
-      "supported": 29900,
-      "total": 31251,
+      "supported": 30028,
+      "total": 31392,
       "pct": 95.7,
       "missing": [
         [
           "many2many",
-          656
+          663
         ],
         [
           "one2many",
@@ -1071,7 +1067,7 @@
         ],
         [
           "many2one_reference",
-          53
+          59
         ],
         [
           "properties_definition",
@@ -1082,7 +1078,7 @@
     {
       "label": "Client actions",
       "supported": 0,
-      "total": 48,
+      "total": 51,
       "pct": 0,
       "missing": [
         [
@@ -1134,6 +1130,10 @@
           1
         ],
         [
+          "action_web_studio_leave_with",
+          1
+        ],
+        [
           "hr_attendance_greeting_message",
           1
         ],
@@ -1147,6 +1147,14 @@
         ],
         [
           "reload",
+          1
+        ],
+        [
+          "action_web_studio_app_creator",
+          1
+        ],
+        [
+          "studio_export_action",
           1
         ],
         [
@@ -1265,8 +1273,8 @@
     ],
     "one2many": [
       "hr.employee:form",
-      "res.currency:form",
-      "account.fiscal.position:form"
+      "base.automation:form",
+      "res.currency:form"
     ],
     "formatted_date": [
       "hr.employee:form",
@@ -1574,8 +1582,19 @@
     ],
     "domain": [
       "hr.time.rule:form",
-      "account.return.check.template:form",
-      "base.language.export:form"
+      "base.automation:form",
+      "account.return.check.template:form"
+    ],
+    "base_automation_actions_one2many": [
+      "base.automation:kanban"
+    ],
+    "base_automation_trigger_selection": [
+      "base.automation:form"
+    ],
+    "CopyClipboardURL": [
+      "base.automation:form",
+      "calendar.event:calendar",
+      "res.config.settings:form"
     ],
     "accountAuditClickableCharField": [
       "account.account:list"
@@ -1881,11 +1900,6 @@
     ],
     "many2manyattendeeexpandable": [
       "calendar.event:calendar"
-    ],
-    "CopyClipboardURL": [
-      "calendar.event:calendar",
-      "res.config.settings:form",
-      "spreadsheet.dashboard.share:list"
     ],
     "calendar_open_event": [
       "calendar.event:calendar"

@@ -7,6 +7,7 @@ Format: `- [TaskID] Short description (author)` under a dated heading. Group ent
 ## Unreleased
 
 ### 2026-12-10
+- [P3.2.3] Pivot comparison periods dropped: Odoo 20 itself no longer offers them (D-60).
 - [P3.8] Live updates: NOVI listens to Odoo's own notifications. The activity counter changes as soon as someone gives you an activity, and an open discussion shows a new message on a record you follow (when you read notifications in Odoo) without reloading. If a proxy blocks websockets, NOVI checks for updates regularly instead.
 - [P3.7.3–6] Discussion you can take part in: Send message (to the followers) or Log note (internal), with @mentions, attached files and Odoo's full composer (templates); react to a message, star it, edit or delete your own; follow or unfollow a record, add or remove followers and choose what each is told of. The panel stays in view beside a long form on wide screens.
 - [P3.7.1–2] Discussion: beside every record, its messages and history are now shown in NOVI (newest first, who wrote them and when, field changes such as "Quotation → Sales Order"), read from Odoo in one request; older messages on request. Replaces the "open in Odoo" placeholder.

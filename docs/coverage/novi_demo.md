@@ -1,23 +1,20 @@
 # Coverage report: novi_demo
 
-Odoo 20.0+e-20261111 · generated 2026-12-04 09:43 UTC · `pnpm scan`
+Odoo 20.0+e-20261111 · generated 2026-12-10 11:31 UTC · `pnpm scan`
 
-Scanned **604** window actions (**2133** views), 48 client actions, 215 server actions, 46 reports.
+Scanned **610** window actions (**2153** views), 51 client actions, 216 server actions, 46 reports.
 
 | Area | Native | Occurrences | Coverage |
 |---|---|---|---|
-| View types | 1761 | 2133 | **82.6%** |
-| Widgets | 5585 | 8397 | **66.5%** |
-| Field types (default widget) | 29900 | 31251 | **95.7%** |
-| Client actions | 0 | 48 | **0%** |
+| View types | 2059 | 2153 | **95.6%** |
+| Widgets | 5607 | 8436 | **66.5%** |
+| Field types (default widget) | 30028 | 31392 | **95.7%** |
+| Client actions | 0 | 51 | **0%** |
 
 ## Missing view types (by usage)
 
 | Name | Uses | Examples |
 |---|---|---|
-| `graph` | 114 |  |
-| `pivot` | 102 |  |
-| `activity` | 62 |  |
 | `calendar` | 50 |  |
 | `map` | 16 |  |
 | `gantt` | 15 |  |
@@ -61,6 +58,7 @@ Scanned **604** window actions (**2133** views), 48 client actions, 215 server a
 | `html` | 24 | project.task:form, account.payment:form |
 | `CopyClipboardChar` | 24 | account.move:form, hr.expense:form, calendar.event:form |
 | `badges_many2one` | 23 | mail.activity:form, project.task:list, hr.employee.skill:form |
+| `CopyClipboardURL` | 23 | base.automation:form, calendar.event:calendar, res.config.settings:form |
 | `extract_state_header` | 23 | account.bank.statement:form, account.move:form, hr.expense:form |
 | `<widget>section_state` | 23 |  |
 | `selection` | 23 | calendar.calendar:list, base.document.layout:form, quotation.document:kanban |
@@ -68,18 +66,17 @@ Scanned **604** window actions (**2133** views), 48 client actions, 215 server a
 | `sms_widget` | 23 | sms.sms:form, sms.composer:form, sms.template:form |
 | `priority_switch` | 22 | project.task:form |
 | `partner_field` | 22 | account.asset.variant:form, account.move:list |
-| `documents_html_composer_message` | 22 | mail.compose.message:form |
-| … 206 more | | |
+| … 208 more | | |
 
 ## Missing field types (default widget) (by usage)
 
 | Name | Uses | Examples |
 |---|---|---|
-| `many2many` | 656 | stock.picking.batch:form, account.batch.payment:form, ir.cron:form |
-| `one2many` | 386 | hr.employee:form, res.currency:form, account.fiscal.position:form |
+| `many2many` | 663 | stock.picking.batch:form, account.batch.payment:form, ir.cron:form |
+| `one2many` | 386 | hr.employee:form, base.automation:form, res.currency:form |
 | `properties` | 178 | hr.employee:kanban, stock.picking:kanban, res.partner:kanban |
 | `json` | 77 |  |
-| `many2one_reference` | 53 |  |
+| `many2one_reference` | 59 |  |
 | `properties_definition` | 1 |  |
 
 ## Missing client actions (by usage)
@@ -98,10 +95,13 @@ Scanned **604** window actions (**2133** views), 48 client actions, 215 server a
 | `mail.action_discuss` | 1 |  |
 | `document_action_preference` | 1 |  |
 | `stock_valuation_report` | 1 |  |
+| `action_web_studio_leave_with` | 1 |  |
 | `hr_attendance_greeting_message` | 1 |  |
 | `mysubscription.dashboard` | 1 |  |
 | `mail.discuss_notification_settings_action` | 1 |  |
 | `reload` | 1 |  |
+| `action_web_studio_app_creator` | 1 |  |
+| `studio_export_action` | 1 |  |
 | `stock_report_generic` | 1 |  |
 | `mail.discuss_call_settings_action` | 1 |  |
 | `journal_create_wizard` | 1 |  |
