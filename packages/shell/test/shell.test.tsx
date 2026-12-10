@@ -350,9 +350,8 @@ describe("record search (P1.13.2)", () => {
     // the record opens in the generic form view (P2.10), editable
     expect(await screen.findByRole("heading", { name: "Azure Interior" })).toBeTruthy();
     expect((screen.getByLabelText(/Name/) as HTMLInputElement).value).toBe("Azure Interior");
-    expect(screen.getByRole("link", { name: "Open in Odoo" }).getAttribute("href")).toBe(
-      "/odoo/res.partner/14",
-    );
+    // its discussion beside it, in NOVI (P3.7)
+    expect(screen.getByRole("region", { name: "Discussion" })).toBeTruthy();
   });
 });
 

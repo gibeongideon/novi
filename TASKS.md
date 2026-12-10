@@ -609,8 +609,8 @@ This is the complete, tickable list of everything that needs to be built. Each p
 **Done when:** printing an invoice and a quotation gives the same PDF as Odoo.
 
 ### P3.7 Chatter
-- [ ] P3.7.1 `/mail/store` client: thread messages, followers, attachments, activities
-- [ ] P3.7.2 Message list with author, date, tracking values (field changes)
+- [x] P3.7.1 `/mail/store` client: thread messages, followers, attachments, activities
+- [x] P3.7.2 Message list with author, date, tracking values (field changes)
 - [ ] P3.7.3 Composer: log note vs send message, @mentions, attachments, full composer (templates)
 - [ ] P3.7.4 Followers: add/remove, subscription types
 - [ ] P3.7.5 Reactions, edit/delete own message, star

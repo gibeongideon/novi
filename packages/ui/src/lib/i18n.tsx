@@ -273,8 +273,6 @@ export const en = {
   saved: "Saved",
   invalidFields: "Fill in or correct: {names}",
   discussion: "Discussion",
-  discussionSoon:
-    "Messages, activities and followers arrive with NOVI's chatter. Open the record in Odoo to use them now.",
   "pivot.measures": "Measures",
   "analysis.count": "Count",
   "pivot.swap": "Swap rows and columns",
@@ -342,6 +340,10 @@ export const en = {
   "attachments.removeConfirm": "Remove",
   "attachments.empty": "No files.",
   "attachments.unavailable": "The files can't be shown right now.",
+  "chatter.empty": "No messages yet.",
+  "chatter.unavailable": "The discussion can't be shown right now.",
+  "chatter.system": "System",
+  "chatter.older": "Show older messages",
   "attachments.emptyDrop": "No files yet. Drop files here or choose Add.",
   "import.title": "Import records",
   "import.description":

@@ -6,6 +6,9 @@ Format: `- [TaskID] Short description (author)` under a dated heading. Group ent
 
 ## Unreleased
 
+### 2026-12-10
+- [P3.7.1–2] Discussion: beside every record, its messages and history are now shown in NOVI (newest first, who wrote them and when, field changes such as "Quotation → Sales Order"), read from Odoo in one request; older messages on request. Replaces the "open in Odoo" placeholder.
+
 ### 2026-12-09
 - [P3.6.2] Files: beside every record, its files (the same ones as in Odoo). Add them with the button or by dropping them on the panel, download them, remove them (after confirming; a file sent with a message stays on that message), and open images, PDFs, videos and text files right in NOVI.
 - [P3.6.1] Printing: Print on an invoice, quotation or any record opens the document Odoo prints right inside NOVI, with a Download button that saves it under Odoo's file name (e.g. INV/2026/00035.pdf), in your language and company.

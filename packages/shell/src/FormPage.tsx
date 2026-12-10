@@ -1,4 +1,4 @@
-import { Attachments } from "@novi/chatter";
+import { Attachments, Messages } from "@novi/chatter";
 import {
   allowed,
   type FormTarget,
@@ -24,7 +24,6 @@ import {
   useT,
 } from "@novi/ui";
 import { findViewOverride, type FormOverrideProps, FormView } from "@novi/views";
-import { ExternalLink } from "lucide-react";
 import { type ComponentType, useCallback, useEffect, useState } from "react";
 import { useBlocker, useLocation, useNavigate } from "react-router-dom";
 
@@ -291,24 +290,12 @@ export function FormPage({
   );
 }
 
-/** Beside the form: the record's files (P3.6.2), then its discussion, in Odoo until P3.7. */
+/** Beside the form: the record's files (P3.6.2), then its discussion (P3.7). */
 function ChatterSlot({ model, id, onError }: { model: string; id: number; onError(error: unknown): void }) {
-  const t = useT();
   return (
     <div className="grid gap-4">
       <Attachments model={model} id={id} onError={onError} />
-      <section className="grid gap-2 rounded-lg border border-border bg-surface p-4">
-        <h2 className="font-semibold">{t("discussion")}</h2>
-        <p className="text-sm text-text-muted">{t("discussionSoon")}</p>
-        <div>
-          <Button asChild variant="secondary" size="sm">
-            <a href={`/odoo/${model}/${id}`} target="_blank" rel="noreferrer">
-              <ExternalLink aria-hidden />
-              {t("openInOdoo")}
-            </a>
-          </Button>
-        </div>
-      </section>
+      <Messages model={model} id={id} />
     </div>
   );
 }
