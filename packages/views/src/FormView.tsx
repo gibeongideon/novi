@@ -105,7 +105,11 @@ export function FormView({
         <div className="grid min-w-0 content-start gap-4">
           <Nodes nodes={schema.children} />
         </div>
-        {hasChatter ? <aside className="min-w-0">{chatter}</aside> : null}
+        {hasChatter ? (
+          <aside className="min-w-0 xl:sticky xl:top-4 xl:max-h-[calc(100vh-2rem)] xl:self-start xl:overflow-y-auto">
+            {chatter}
+          </aside>
+        ) : null}
       </div>
     </FormCtx.Provider>
   );

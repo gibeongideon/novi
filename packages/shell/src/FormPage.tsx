@@ -1,7 +1,8 @@
-import { Attachments, Messages } from "@novi/chatter";
+import { Attachments, Chatter } from "@novi/chatter";
 import {
   allowed,
   type FormTarget,
+  type RawAction,
   useAccess,
   useActionManager,
   useFormView,
@@ -262,6 +263,7 @@ export function FormPage({
                 <ChatterSlot
                   model={record.config.model}
                   id={record.id}
+                  onAction={(a) => void runner.guard(() => am.resolve(a))}
                   onError={(e) => void runner.guard(() => Promise.reject(e))}
                 />
               ) : undefined
@@ -291,11 +293,21 @@ export function FormPage({
 }
 
 /** Beside the form: the record's files (P3.6.2), then its discussion (P3.7). */
-function ChatterSlot({ model, id, onError }: { model: string; id: number; onError(error: unknown): void }) {
+function ChatterSlot({
+  model,
+  id,
+  onAction,
+  onError,
+}: {
+  model: string;
+  id: number;
+  onAction(action: RawAction): void;
+  onError(error: unknown): void;
+}) {
   return (
     <div className="grid gap-4">
       <Attachments model={model} id={id} onError={onError} />
-      <Messages model={model} id={id} />
+      <Chatter model={model} id={id} onAction={onAction} onError={onError} />
     </div>
   );
 }

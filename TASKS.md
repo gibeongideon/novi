@@ -611,10 +611,10 @@ This is the complete, tickable list of everything that needs to be built. Each p
 ### P3.7 Chatter
 - [x] P3.7.1 `/mail/store` client: thread messages, followers, attachments, activities
 - [x] P3.7.2 Message list with author, date, tracking values (field changes)
-- [ ] P3.7.3 Composer: log note vs send message, @mentions, attachments, full composer (templates)
-- [ ] P3.7.4 Followers: add/remove, subscription types
-- [ ] P3.7.5 Reactions, edit/delete own message, star
-- [ ] P3.7.6 Layout: side drawer on desktop, tab on mobile
+- [x] P3.7.3 Composer: log note vs send message, @mentions, attachments, full composer (templates)
+- [x] P3.7.4 Followers: add/remove, subscription types
+- [x] P3.7.5 Reactions, edit/delete own message, star
+- [x] P3.7.6 Layout: side drawer on desktop, tab on mobile *(sticky column on desktop; under the form on mobile, tab deleted: D-58)*
 
 **Done when:** chatter on sale.order behaves like Odoo (post, log, follow, attach).
 
