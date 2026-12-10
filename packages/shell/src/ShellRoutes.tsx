@@ -1,4 +1,5 @@
 import { useMenus, useSession } from "@novi/engine";
+import { RealtimeProvider } from "@novi/realtime";
 import { Skeleton } from "@novi/ui";
 import { lazy, Suspense } from "react";
 import { Navigate, Route, Routes, useLocation, useParams } from "react-router-dom";
@@ -47,29 +48,31 @@ export function ShellRoutes({ productName }: { productName?: string }) {
   if (status === "loading") return <Skeleton className="m-6 h-8 w-48" />;
   if (status === "anonymous") return <LoginPage productName={productName} />;
   return (
-    <AppShell productName={productName}>
-      <Routes>
-        <Route path="/" element={<AppLauncher />} />
-        <Route path="/apps/:appId" element={<OpenApp />} />
-        <Route
-          path="/action/*"
-          element={
-            <Suspense fallback={<Skeleton className="m-6 h-8 w-48" />}>
-              <StackPage />
-            </Suspense>
-          }
-        />
-        <Route
-          path="/record/:model/:id"
-          element={
-            <Suspense fallback={<Skeleton className="m-6 h-8 w-48" />}>
-              <RecordRoute />
-            </Suspense>
-          }
-        />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
-    </AppShell>
+    <RealtimeProvider>
+      <AppShell productName={productName}>
+        <Routes>
+          <Route path="/" element={<AppLauncher />} />
+          <Route path="/apps/:appId" element={<OpenApp />} />
+          <Route
+            path="/action/*"
+            element={
+              <Suspense fallback={<Skeleton className="m-6 h-8 w-48" />}>
+                <StackPage />
+              </Suspense>
+            }
+          />
+          <Route
+            path="/record/:model/:id"
+            element={
+              <Suspense fallback={<Skeleton className="m-6 h-8 w-48" />}>
+                <RecordRoute />
+              </Suspense>
+            }
+          />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </AppShell>
+    </RealtimeProvider>
   );
 }
 

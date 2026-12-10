@@ -24,6 +24,7 @@
   "dependencies": {
     "@novi/engine": "workspace:*",
     "@novi/fields": "workspace:*",
+    "@novi/realtime": "workspace:*",
     "@novi/ui": "workspace:*",
     "lucide-react": "^0.468.0"
   },

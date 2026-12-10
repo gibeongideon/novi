@@ -26,6 +26,7 @@
     "@novi/engine": "workspace:*",
     "@novi/fields": "workspace:*",
     "@novi/odoo-meta": "workspace:*",
+    "@novi/realtime": "workspace:*",
     "@novi/ui": "workspace:*",
     "@novi/views": "workspace:*",
     "lucide-react": "^0.468.0",

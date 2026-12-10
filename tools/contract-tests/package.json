@@ -17,7 +17,8 @@
     "@novi/odoo-client": "workspace:*",
     "@novi/odoo-expr": "workspace:*",
     "@novi/odoo-meta": "workspace:*",
-    "@novi/provisioner": "workspace:*"
+    "@novi/provisioner": "workspace:*",
+    "@novi/realtime": "workspace:*"
   },
   "devDependencies": {
     "@types/ws": "^8.5.13",

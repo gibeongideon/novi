@@ -619,11 +619,11 @@ This is the complete, tickable list of everything that needs to be built. Each p
 **Done when:** chatter on sale.order behaves like Odoo (post, log, follow, attach).
 
 ### P3.8 Realtime
-- [ ] P3.8.1 Bus client: connect, subscribe, `last` id, reconnect with backoff, version check
-- [ ] P3.8.2 Gateway websocket relay (vault mode)
-- [ ] P3.8.3 Map bus notifications → query invalidation (record updates, new messages)
-- [ ] P3.8.4 Presence and live chatter updates
-- [ ] P3.8.5 Polling fallback via `/websocket/peek_notifications`
+- [x] P3.8.1 Bus client: connect, subscribe, `last` id, reconnect with backoff, version check *(version from the session's `bus_info.worker_version`, read again on `OUTDATED_VERSION`)*
+- [-] P3.8.2 Gateway websocket relay (vault mode) *(already built and verified in P1.8.6; no vault since D-27)*
+- [x] P3.8.3 Map bus notifications → query invalidation (record updates, new messages) *(Odoo 20 pushes no record writes: activity counter + discussions, D-59)*
+- [x] P3.8.4 Presence and live chatter updates *(live chatter done; presence deleted, D-59)*
+- [x] P3.8.5 Polling fallback via `/websocket/peek_notifications`
 
 **Done when:** a change by user A appears for user B without a reload.
 

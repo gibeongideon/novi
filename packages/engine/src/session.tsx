@@ -434,6 +434,25 @@ export function useMyActivities() {
   return { ...query, open };
 }
 
+/** What Odoo's bus client needs (P3.8): the session's `bus_info`, read fresh, and the polling route. */
+export function useBusTransport() {
+  const { transport } = useEngine();
+  return useMemo(
+    () => ({
+      busInfo: async () =>
+        ((await transport.getSessionInfo({ retry: false })).bus_info ?? {}) as {
+          worker_version?: string;
+          last_id?: number;
+        },
+      peek: <T,>(params: Record<string, unknown>) => {
+        if (!transport.route) throw new Error("This connection has no bus");
+        return transport.route<T>("/websocket/peek_notifications", params);
+      },
+    }),
+    [transport],
+  );
+}
+
 /** Odoo's file routes and calls, for the export and import dialogs (P3.5). */
 export function useFileTransport(): ExportTransport & { rpc: Rpc } {
   const { transport } = useEngine();

@@ -1,2 +1,4 @@
 /** @novi/realtime: Odoo bus (websocket) client and query invalidation. */
-export const PACKAGE_NAME = "@novi/realtime";
+export { Bus, type BusNotification, type BusOptions, type BusState } from "./bus.js";
+export { type BusEffects, effectsOf, touches } from "./effects.js";
+export { RealtimeProvider, useBusEffects } from "./RealtimeProvider.js";

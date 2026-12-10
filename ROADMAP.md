@@ -12,7 +12,7 @@ Phases run **strictly in order**. A phase unlocks only when every **Gate** check
 |---|---|
 | **Current phase** | Phase 3 — Breadth (D-48: Phase 2 design sign-off still open) |
 | **In progress** | P3.2 Pivot view: comparison periods and xlsx download left (P3.3 Graph done) |
-| **Next task** | P3.8 Realtime (P3.7 Chatter done) |
+| **Next task** | Phase 3 Gate (P3.8 Realtime done); open: P3.2 pivot comparison + xlsx |
 | **Blockers** | P1.14.2 needs the platform's Google Cloud / Microsoft Entra OAuth client IDs |
 | **Open business items** | Deferred by D-20: Figma kit + design sign-off (Phase 2 gate), Odoo licence + cost (Phase 4 gate) |
 | **Last updated** | 2026-12-10 |

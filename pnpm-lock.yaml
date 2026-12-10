@@ -184,6 +184,9 @@ importers:
       '@novi/fields':
         specifier: workspace:*
         version: link:../fields
+      '@novi/realtime':
+        specifier: workspace:*
+        version: link:../realtime
       '@novi/ui':
         specifier: workspace:*
         version: link:../ui
@@ -278,9 +281,19 @@ importers:
 
   packages/realtime:
     dependencies:
-      '@novi/odoo-client':
+      '@novi/engine':
         specifier: workspace:*
-        version: link:../odoo-client
+        version: link:../engine
+    devDependencies:
+      '@tanstack/react-query':
+        specifier: ^5.62.0
+        version: 5.107.1(@types/react@18.3.31)(react@18.3.1)
+      '@types/react':
+        specifier: ^18.3.18
+        version: 18.3.31
+      react:
+        specifier: ^18.3.1
+        version: 18.3.1
 
   packages/shell:
     dependencies:
@@ -296,6 +309,9 @@ importers:
       '@novi/odoo-meta':
         specifier: workspace:*
         version: link:../odoo-meta
+      '@novi/realtime':
+        specifier: workspace:*
+        version: link:../realtime
       '@novi/ui':
         specifier: workspace:*
         version: link:../ui
@@ -513,6 +529,9 @@ importers:
       '@novi/provisioner':
         specifier: workspace:*
         version: link:../../services/provisioner
+      '@novi/realtime':
+        specifier: workspace:*
+        version: link:../../packages/realtime
     devDependencies:
       '@types/ws':
         specifier: ^8.5.13

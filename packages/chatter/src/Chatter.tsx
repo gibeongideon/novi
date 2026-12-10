@@ -19,6 +19,7 @@ import {
   useSession,
 } from "@novi/engine";
 import { sanitizeHtml } from "@novi/fields";
+import { touches, useBusEffects } from "@novi/realtime";
 import {
   Avatar,
   Button,
@@ -82,6 +83,10 @@ export function Chatter({ model, id, onAction, onError }: ChatterProps) {
   useEffect(() => {
     if (status !== "loading") void reload();
   }, [reload, status]);
+  // live: a message on this record reached the user, or one was edited or deleted (P3.8.4)
+  useBusEffects((e) => {
+    if (touches(e, model, id)) void reload();
+  });
 
   const act = (step: () => Promise<unknown>) => step().then(reload, (e) => fail.current(e));
 
