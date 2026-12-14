@@ -35,8 +35,17 @@ import {
   Tabs,
   useT,
 } from "@novi/ui";
-import { Plus, Trash2 } from "lucide-react";
-import { type ComponentType, createContext, Fragment, type ReactNode, useContext, useState } from "react";
+import { GripVertical, Plus, Trash2 } from "lucide-react";
+import {
+  type ComponentType,
+  createContext,
+  Fragment,
+  type ReactNode,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 
 import {
   type Column,
@@ -398,8 +407,9 @@ function FieldSlot({
 
 /**
  * One2many / many2many lines (P2.13.8) with the inline list view's columns. An `editable` list is
- * edited in place, row by row, through the same field widgets; otherwise a row opens the line's
- * own form in a dialog, as Odoo does. Lines are saved with the record.
+ * edited in place one row at a time, as in Odoo (click a row to edit it, Escape to leave it; a new
+ * line opens for editing), through the same field widgets; otherwise a row opens the line's own
+ * form in a dialog. Lines are saved with the record.
  */
 function Lines({ node }: { node: FieldNode }) {
   const { record, onError, readonly: formReadonly } = useForm();
@@ -407,6 +417,13 @@ function Lines({ node }: { node: FieldNode }) {
   const [opened, setOpened] = useState<OdooRecord | null>(null);
   const [checkLine, setCheckLine] = useState(false);
   const [picking, setPicking] = useState(false);
+  const [active, setActive] = useState<OdooRecord | null>(null);
+  const [dragged, setDragged] = useState<OdooRecord | null>(null);
+  // keyboard-first: the row opened for editing takes the focus (its first input)
+  const activeRow = useRef<HTMLTableRowElement>(null);
+  useEffect(() => {
+    activeRow.current?.querySelector<HTMLElement>("input:not([type=hidden]),textarea,select")?.focus();
+  }, [active]);
   const list = record.list(node.name);
   const sub = node.views?.list as ListSchema | undefined;
   const lineForm = node.views?.form as FormSchema | undefined;
@@ -418,6 +435,9 @@ function Lines({ node }: { node: FieldNode }) {
   const inline = !!sub?.editable || !lineForm;
   const canCreate = !readonly && sub?.access.create !== false && node.canCreate !== false;
   const canDelete = !readonly && sub?.access.delete !== false;
+  // lines reorder by Odoo's handle column (`sequence`), saved with the record (P4.4.2)
+  const handle = sub?.columns.find((c): c is FieldNode => c.type === "field" && c.widget === "handle");
+  const canDrag = !!handle && !readonly;
   if (!columns.length) {
     const names = list.records.map((r) => String(r.values.display_name ?? "")).filter(Boolean);
     return names.length ? (
@@ -435,6 +455,7 @@ function Lines({ node }: { node: FieldNode }) {
       const values = control?.context ? defaultsFrom(control.context, parentCtx) : {};
       const line = await list.addWithDefaults(values);
       if (!inline) setOpened(line);
+      else setActive(line);
     } catch (e) {
       onError?.(e);
     }
@@ -452,6 +473,7 @@ function Lines({ node }: { node: FieldNode }) {
         <table className="w-full text-sm">
           <thead className="bg-surface-sunken text-left text-text-muted">
             <tr>
+              {canDrag ? <th scope="col" className="w-6" /> : null}
               {columns.map((c, i) => {
                 const f = leadField(c);
                 const m = f ? sub!.fields[f.name] : undefined;
@@ -476,16 +498,42 @@ function Lines({ node }: { node: FieldNode }) {
           <tbody>
             {list.records.map((line) => {
               const ctx = line.evalContext();
-              const editing = inline && !readonly;
+              const editing = inline && !readonly && line === active;
               return (
                 <tr
                   key={line.id ?? line.virtualId}
+                  ref={editing ? activeRow : undefined}
                   className={cn(
                     "border-t border-border",
-                    !inline && "cursor-pointer hover:bg-surface-sunken",
+                    !editing && !readonly && "cursor-pointer hover:bg-surface-sunken",
+                    editing && "bg-surface-sunken",
                   )}
-                  onClick={!inline ? () => setOpened(line) : undefined}
+                  onClick={
+                    !readonly && !editing ? () => (inline ? setActive(line) : setOpened(line)) : undefined
+                  }
+                  onKeyDown={editing ? (e) => e.key === "Escape" && setActive(null) : undefined}
+                  onDragOver={dragged ? (e) => e.preventDefault() : undefined}
+                  onDrop={
+                    dragged
+                      ? () => {
+                          list.move(dragged, list.records.indexOf(line), handle!.name);
+                          setDragged(null);
+                        }
+                      : undefined
+                  }
                 >
+                  {canDrag ? (
+                    <td
+                      className="w-6 cursor-grab px-1 py-2 align-top text-text-muted"
+                      draggable
+                      aria-label={t("dragLine")}
+                      onDragStart={() => setDragged(line)}
+                      onDragEnd={() => setDragged(null)}
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <GripVertical className="size-4" aria-hidden />
+                    </td>
+                  ) : null}
                   {columns.map((c, i) => {
                     const f = leadField(c);
                     const numeric = !!f && NUMERIC.has(sub!.fields[f.name]?.type ?? "");
@@ -526,7 +574,10 @@ function Lines({ node }: { node: FieldNode }) {
             })}
             {!list.records.length ? (
               <tr>
-                <td colSpan={columns.length + 1} className="px-3 py-4 text-center text-text-muted">
+                <td
+                  colSpan={columns.length + (canDrag ? 2 : 1)}
+                  className="px-3 py-4 text-center text-text-muted"
+                >
                   {t("noRecords")}
                 </td>
               </tr>

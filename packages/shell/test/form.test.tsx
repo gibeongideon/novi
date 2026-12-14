@@ -7,7 +7,7 @@ import { EngineProvider, OdooRecord, type Rpc, type SessionTransport } from "@no
 import { buildSpec, type FormSchema, type ModelsInfo, parseView } from "@novi/odoo-meta";
 import { I18nProvider } from "@novi/ui";
 import { FormView, registerOverride, type SlotOverrideProps } from "@novi/views";
-import { act, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
@@ -157,6 +157,7 @@ describe("x2many lines (P2.13.8)", () => {
       fields: {
         name: { type: "char", string: "Label", required: true },
         qty: { type: "float", string: "Qty" },
+        sequence: { type: "integer", string: "Sequence" },
         display_type: {
           type: "selection",
           string: "Type",
@@ -187,15 +188,57 @@ describe("x2many lines (P2.13.8)", () => {
     return record;
   }
 
-  it("edits lines in place, adds and removes them, hides optional columns", async () => {
+  it("edits lines in place one row at a time, adds and removes them, hides optional columns", async () => {
     const record = lines();
+    // rows read until clicked, as in Odoo
+    expect(screen.queryByRole("textbox", { name: "Label" })).toBeNull();
+    await userEvent.click(screen.getByText("First"));
     expect((screen.getByRole("textbox", { name: "Label" }) as HTMLInputElement).value).toBe("First");
     expect(screen.queryByRole("textbox", { name: "Qty" })).toBeNull(); // optional="hide"
+    await userEvent.keyboard("{Escape}");
+    expect(screen.queryByRole("textbox", { name: "Label" })).toBeNull();
+    // a new line opens for editing
     await userEvent.click(screen.getByRole("button", { name: "Add a line" }));
-    expect(await screen.findAllByRole("textbox", { name: "Label" })).toHaveLength(2);
+    expect(await screen.findAllByRole("textbox", { name: "Label" })).toHaveLength(1);
+    expect(record.list("line_ids").records).toHaveLength(2);
     await userEvent.click(screen.getAllByRole("button", { name: "Remove line" })[0]!);
-    expect(screen.getAllByRole("textbox", { name: "Label" })).toHaveLength(1);
     expect(record.list("line_ids").commands()).toEqual(expect.arrayContaining([[2, 5]]));
+  });
+
+  it("reorders lines by dragging the handle, renumbering their sequence (P4.4.2)", async () => {
+    const schema = parseView({
+      arch: `<form><sheet><field name="line_ids"><list editable="bottom">
+        <field name="sequence" widget="handle"/><field name="name"/></list></field></sheet></form>`,
+      model: "x.order",
+      models: lineModels,
+    }) as FormSchema;
+    const record = new OdooRecord(
+      vi.fn(async () => ({ value: {} })) as unknown as Rpc,
+      { model: "x.order", models: lineModels, schema, spec: buildSpec(schema) },
+      {
+        id: 1,
+        line_ids: [
+          { id: 5, name: "First", sequence: 10 },
+          { id: 6, name: "Second", sequence: 11 },
+        ],
+      },
+    );
+    render(
+      <EngineProvider transport={transport} db="t">
+        <I18nProvider>
+          <FormView record={record} onButton={() => undefined} />
+        </I18nProvider>
+      </EngineProvider>,
+    );
+    const [, second] = screen.getAllByLabelText("Drag to reorder");
+    fireEvent.dragStart(second!);
+    fireEvent.dragOver(screen.getByText("First"));
+    fireEvent.drop(screen.getByText("First"));
+    expect(record.list("line_ids").records.map((r) => r.values.name)).toEqual(["Second", "First"]);
+    expect(record.list("line_ids").commands()).toEqual([
+      [1, 6, { sequence: 10 }],
+      [1, 5, { sequence: 11 }],
+    ]);
   });
 
   it("the list's controls add lines with their context's defaults (Add a section)", async () => {

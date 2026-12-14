@@ -9,6 +9,7 @@ import { HtmlField } from "./HtmlField.js";
 import { ImageField } from "./ImageField.js";
 import { Many2OneAvatarField, Many2OneField } from "./Many2OneField.js";
 import { FloatTimeField, NumberField, PercentageField } from "./NumberField.js";
+import { ProductLabelField } from "./ProductLabelField.js";
 import { ProgressBarField } from "./ProgressBarField.js";
 import { ReferenceField } from "./ReferenceField.js";
 import { fieldRegistry } from "./registry.js";
@@ -72,7 +73,8 @@ fieldRegistry
   .register({ widget: "progressbar", types: ["integer", "float"], component: ProgressBarField })
   .register({ widget: "color", types: ["char"], component: ColorField })
   .register({ widget: "kanban_activity", types: ["one2many"], component: ActivityField })
-  .register({ widget: "list_activity", types: ["one2many"], component: ActivityField });
+  .register({ widget: "list_activity", types: ["one2many"], component: ActivityField })
+  .register({ widget: "sol_label_text", types: ["text"], component: ProductLabelField });
 
 // any field renders, even before its own widget exists (P2.13.11)
 fieldRegistry.setFallback(FallbackField);

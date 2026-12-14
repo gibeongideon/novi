@@ -273,6 +273,8 @@ export const en = {
   saved: "Saved",
   invalidFields: "Fill in or correct: {names}",
   discussion: "Discussion",
+  product: "Product",
+  dragLine: "Drag to reorder",
   "pivot.measures": "Measures",
   "analysis.count": "Count",
   "pivot.swap": "Swap rows and columns",

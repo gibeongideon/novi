@@ -105,6 +105,22 @@ export class X2ManyList extends Observable {
     this.changed();
   }
 
+  /**
+   * Moves a line to another place (drag by the handle, P4.4.2). Lines are renumbered by their
+   * sequence field from the lowest current value, as Odoo's client does; only changed lines get
+   * an UPDATE (or new values) on save.
+   */
+  move(line: OdooRecord, toIndex: number, field = "sequence"): void {
+    const rest = this.records.filter((r) => r !== line);
+    rest.splice(Math.max(0, Math.min(toIndex, rest.length)), 0, line);
+    const start = Math.min(...this.records.map((r) => Number(r.values[field] ?? 0)));
+    rest.forEach((r, i) => {
+      if (r.values[field] !== start + i) r.update({ [field]: start + i });
+    });
+    this.records = rest;
+    this.changed();
+  }
+
   /** Replaces the whole many2many selection (SET), e.g. a tag picker's final choice. */
   replaceWith(rows: (Values & { id: number })[]): void {
     this.setSilently(rows);

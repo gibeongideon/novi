@@ -684,10 +684,11 @@ This is the complete, tickable list of everything that needs to be built. Each p
 **Done when:** forecast totals match Odoo's forecast view.
 
 ### P4.4 Quotation editor
-- [ ] P4.4.1 Lines editor: product search, quantity, UoM, price, discount, taxes, subtotal (keyboard-first)
-- [ ] P4.4.2 Sections and notes, reordering
-- [ ] P4.4.3 Optional products, pricelist and currency
-- [ ] P4.4.4 Live totals panel (untaxed, taxes, total) driven by onchange
+- [x] P4.4.1 Lines editor: product search, quantity, UoM, price, discount, taxes, subtotal (keyboard-first) *(generic line editor: one row edited at a time, focus in it, Escape leaves; Odoo 20's `sol_label_text` = product search; D-63)*
+- [x] P4.4.2 Sections and notes, reordering *(Add Section/Note from the list controls; drag by the handle renumbers `sequence`, for every line list)*
+- [x] P4.4.3 Optional products, pricelist and currency *(pricelist/currency as the arch shows them (with the Pricelists setting); optional sections shown, marking a section optional not yet: P4.4.5)*
+- [ ] P4.4.5 Mark a section optional (Odoo 20 sets the read-only `is_optional` from its section menu) *(found in P4.4.3)*
+- [x] P4.4.4 Live totals panel (untaxed, taxes, total) driven by onchange *(Odoo's `tax_totals`; 20 quotations equal Odoo to the cent before and after saving, quotation.contract.test.ts)*
 
 **Done when:** totals equal Odoo exactly on 20 test quotations.
 

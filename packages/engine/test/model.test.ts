@@ -191,6 +191,22 @@ describe("x2many commands (P2.5.4): every combination", () => {
     expect(o2m.commands()).toEqual([[4, 77]]);
   });
 
+  it("one2many: moving a line renumbers by the sequence field, updating only lines that changed", () => {
+    const { o2m } = lines();
+    const [a, b] = o2m.records;
+    a!.update({ qty: 10 });
+    b!.update({ qty: 11 });
+    const c = o2m.add({ product: "C", qty: 12 });
+    o2m.move(c, 0, "qty");
+    expect(o2m.records.map((r) => r.values.product)).toEqual(["C", a!.values.product, b!.values.product]);
+    expect(o2m.records.map((r) => r.values.qty)).toEqual([10, 11, 12]);
+    expect(o2m.commands()).toEqual([
+      [1, 1, { qty: 11 }],
+      [1, 2, { qty: 12 }],
+      [0, V, { product: "C", qty: 10 }],
+    ]);
+  });
+
   it("one2many: edits collapse, and a removed line keeps only its delete", () => {
     let { o2m } = lines();
     const c = o2m.add({ product: "C" });
