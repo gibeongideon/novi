@@ -693,9 +693,9 @@ This is the complete, tickable list of everything that needs to be built. Each p
 **Done when:** totals equal Odoo exactly on 20 test quotations.
 
 ### P4.5 Sales flows
-- [ ] P4.5.1 Send by email (composer with template), preview the portal link
-- [ ] P4.5.2 Confirm, cancel, set to quotation, create invoice wizard
-- [ ] P4.5.3 Customer and product quick-create inline
+- [x] P4.5.1 Send by email (composer with template), preview the portal link *(Odoo's buttons and composer, generic; the first send per company passes Odoo's document layout wizard, whose Continue opens the composer; the portal link is `access_url`; D-64)*
+- [x] P4.5.2 Confirm, cancel, set to quotation, create invoice wizard *(Odoo's buttons and `sale.advance.payment.inv` wizard; the draft invoice equals the order total)*
+- [x] P4.5.3 Customer and product quick-create inline *(the generic many2one Create (`name_create`); the line's product field no longer blocks it, as Odoo's arch doesn't)*
 
 **Done when:** the quote → send → confirm → invoice flow is complete.
 

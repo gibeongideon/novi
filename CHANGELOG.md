@@ -7,6 +7,7 @@ Format: `- [TaskID] Short description (author)` under a dated heading. Group ent
 ## Unreleased
 
 ### 2026-12-14
+- [P4.5] Selling end to end: email a quotation with Odoo's template, confirm it, cancel it or set it back to a quotation, and create its invoice, all with Odoo's own buttons and wizards. You can also create a customer or product by typing its name, including on quotation lines.
 - [P4.4] Quotations and every line table: lines read cleanly and you edit one at a time (click a line, type straight away, Escape to leave), pick the product by searching, and drag lines by their handle to reorder. Totals match Odoo to the cent (checked on 20 quotations).
 - [P4.3] Forecast checked: opportunities by expected closing month with Odoo's prorated revenue per month; sales reps plan their work in the activity view and My Activities.
 - [P4.2] Leads and opportunities: the stage shows as steps you can click (as on every form that uses Odoo's newer stage widgets), and "Expected revenue at probability %" sits on one line. Convert to opportunity, merge, and New Quotation work as in Odoo.
