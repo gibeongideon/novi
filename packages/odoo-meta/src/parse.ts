@@ -301,7 +301,13 @@ function parseForm(nodes: XmlElement["children"], c: Ctx): FormNode[] {
         break;
       default: {
         const cls = classes(n);
-        const hint = n.attrs.role === "alert" ? "alert" : HINTS.find(([k]) => cls.includes(k))?.[1];
+        // Bootstrap rows lay their children side by side too (a `d-flex` that isn't a column)
+        const bsRow =
+          cls.includes("row") || (cls.some((k) => /^d-(\w+-)?flex$/.test(k)) && !cls.includes("flex-column"));
+        const hint =
+          n.attrs.role === "alert"
+            ? "alert"
+            : (HINTS.find(([k]) => cls.includes(k))?.[1] ?? (bsRow ? "row" : undefined));
         out.push(
           clean({
             type: "markup",

@@ -5,85 +5,29 @@
  *   quotation → Confirm → Create Invoice (wizard) → invoice → Confirm (post) → Pay (wizard) → paid
  * The records stay in the demo database as a realistic paid order (named "NOVI flow test").
  */
-import {
-  type ActionDescriptor,
-  ActionManager,
-  baseEvalContext,
-  OdooRecord,
-  type RecordConfig,
-  type Rpc,
-} from "@novi/engine";
+import { type ActionManager, OdooRecord, type Rpc } from "@novi/engine";
 import { type JsonRpcTransport, Orm } from "@novi/odoo-client";
-import { buildSpec, type ButtonNode, type FormSchema, type ModelsInfo, parseView } from "@novi/odoo-meta";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { odooUp, session } from "./helpers.js";
+import { viewFlow } from "./viewFlow.js";
+
+type Flow = Awaited<ReturnType<typeof viewFlow>>;
 
 describe.runIf(odooUp)("P2.8 buttons of the sales → accounting flow, live", () => {
   let t: JsonRpcTransport;
   let rpc: Rpc;
   let orm: Orm;
   let am: ActionManager;
-  let userContext: Record<string, unknown>;
+  let form: Flow["form"];
+  let button: Flow["button"];
+  let open: Flow["open"];
 
   beforeAll(async () => {
     t = await session("admin");
-    rpc = ((model, method, call) => t.call(model, method, call)) as Rpc;
     orm = new Orm(t);
-    const info = await t.getSessionInfo();
-    userContext = info.user_context ?? {};
-    am = new ActionManager(t, () => ({ ...baseEvalContext(info), uid: info.uid ?? 0 }));
+    ({ rpc, am, form, button, open } = await viewFlow(t));
   });
-
-  /** A model's form view as a screen loads it, and a record config for it. */
-  const form = async (
-    model: string,
-    viewId: number | false = false,
-    context: Record<string, unknown> = {},
-  ): Promise<RecordConfig> => {
-    const views = await t.call<{ views: { form: { arch: string } }; models: ModelsInfo }>(
-      model,
-      "get_views",
-      {
-        kwargs: { views: [[viewId, "form"]], options: {}, context: { ...userContext, ...context } },
-      },
-    );
-    const schema = parseView({ arch: views.views.form.arch, model, models: views.models }) as FormSchema;
-    return {
-      model,
-      models: views.models,
-      spec: buildSpec(schema),
-      schema,
-      context: { ...userContext, ...context },
-      evalContext: { uid: 2 },
-    };
-  };
-
-  /** The visible button of a record's view, by method/action name or by its label. */
-  const button = (record: OdooRecord, match: (b: ButtonNode) => boolean): ButtonNode => {
-    const found: ButtonNode[] = [];
-    const walk = (n: unknown): void => {
-      if (!n || typeof n !== "object") return;
-      if (Array.isArray(n)) return n.forEach(walk);
-      const node = n as Record<string, unknown>;
-      if (node.type === "button" && match(node as unknown as ButtonNode))
-        found.push(node as unknown as ButtonNode);
-      for (const [k, v] of Object.entries(node)) if (k !== "fields" && k !== "views") walk(v);
-    };
-    walk((record.config.schema as FormSchema).children);
-    const visible = found.find((b) => !record.isInvisible(b as never));
-    if (!visible) throw new Error(`no visible button among ${found.map((b) => b.name).join(", ") || "none"}`);
-    return visible;
-  };
-
-  /** Opens a wizard (or record) the way the screen would from a window action. */
-  const open = async (d: ActionDescriptor) => {
-    expect(d.kind).toBe("window");
-    const a = (d as Extract<ActionDescriptor, { kind: "window" }>).action;
-    const view = a.views.find(([, type]) => type === "form")?.[0] ?? false;
-    const config = await form(a.model, view, a.context);
-    return a.resId ? OdooRecord.load(rpc, config, a.resId) : OdooRecord.createWithDefaults(rpc, config);
-  };
 
   it("confirms, invoices, posts and pays a quotation through the views' own buttons", async () => {
     const [partner] = await orm.call<{ id: number; display_name: string }[]>(

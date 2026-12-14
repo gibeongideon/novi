@@ -672,8 +672,8 @@ This is the complete, tickable list of everything that needs to be built. Each p
 **Done when:** sales users prefer it over the generic kanban (UAT feedback).
 
 ### P4.2 Lead / opportunity form
-- [ ] P4.2.1 Redesigned layout (contact info, deal details, timeline)
-- [ ] P4.2.2 Convert lead to opportunity, merge, create quotation
+- [x] P4.2.1 Redesigned layout (contact info, deal details, timeline) *(generic form fixed instead of an override: Odoo 20's statusbar variants (`rotting_statusbar_duration`…) as the stepper, Bootstrap/`d-*-flex` rows side by side; timeline = the chatter, P3.7; D-62)*
+- [x] P4.2.2 Convert lead to opportunity, merge, create quotation *(Odoo's own buttons and wizards, proven live in crm.contract.test.ts)*
 
 **Done when:** lead → opportunity → quotation works end to end.
 

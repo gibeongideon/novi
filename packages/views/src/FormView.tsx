@@ -85,6 +85,9 @@ interface Ctx {
 const FormCtx = createContext<Ctx | null>(null);
 const useForm = () => useContext(FormCtx)!;
 
+/** Odoo's statusbar and its variants (`statusbar_duration`, `rotting_statusbar_duration`…). */
+const isStatusbar = (widget?: string) => !!widget && /(^|_)statusbar(_|$)/.test(widget);
+
 export function FormView({
   record,
   onButton,
@@ -211,7 +214,7 @@ function NodeContent({ node }: { node: FormNode }): ReactNode {
 function Header({ nodes }: { nodes: readonly FormNode[] }) {
   const { record } = useForm();
   const visible = nodes.filter((n) => n.type !== "text" && !record.isInvisible(n));
-  const bars = visible.filter((n): n is FieldNode => n.type === "field" && n.widget === "statusbar");
+  const bars = visible.filter((n): n is FieldNode => n.type === "field" && isStatusbar(n.widget));
   const rest = visible.filter((n) => !bars.includes(n as FieldNode));
   return (
     <div className="flex flex-wrap items-center gap-2">

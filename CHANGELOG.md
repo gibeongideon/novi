@@ -6,6 +6,9 @@ Format: `- [TaskID] Short description (author)` under a dated heading. Group ent
 
 ## Unreleased
 
+### 2026-12-14
+- [P4.2] Leads and opportunities: the stage shows as steps you can click (as on every form that uses Odoo's newer stage widgets), and "Expected revenue at probability %" sits on one line. Convert to opportunity, merge, and New Quotation work as in Odoo.
+
 ### 2026-12-10
 - [P4.1] Pipeline cards (and every card or list with activities) now show a clock coloured by the record's next activity: red overdue, amber today, green planned, with its summary on hover.
 - [P3.2.3] Pivot comparison periods dropped: Odoo 20 itself no longer offers them (D-60).
