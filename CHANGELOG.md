@@ -7,6 +7,7 @@ Format: `- [TaskID] Short description (author)` under a dated heading. Group ent
 ## Unreleased
 
 ### 2026-12-14
+- [P4.3] Forecast checked: opportunities by expected closing month with Odoo's prorated revenue per month; sales reps plan their work in the activity view and My Activities.
 - [P4.2] Leads and opportunities: the stage shows as steps you can click (as on every form that uses Odoo's newer stage widgets), and "Expected revenue at probability %" sits on one line. Convert to opportunity, merge, and New Quotation work as in Odoo.
 
 ### 2026-12-10

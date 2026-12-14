@@ -83,7 +83,12 @@ describe.runIf(odooUp)("P4.2 CRM flows, live", () => {
     );
     expect(result).toMatchObject({ kind: "notification", type: "success", next: { kind: "close" } });
     const left = await t.call<number[]>("crm.lead", "search", {
-      kwargs: { domain: [["id", "in", ids]], context: { active_test: false } },
+      kwargs: {
+        domain: [
+          ["id", "in", ids],
+          ["active", "in", [true, false]],
+        ],
+      },
     });
     const alive = await t.call<{ id: number; active: boolean }[]>("crm.lead", "read", {
       ids: left,

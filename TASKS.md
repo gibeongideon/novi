@@ -678,8 +678,8 @@ This is the complete, tickable list of everything that needs to be built. Each p
 **Done when:** lead → opportunity → quotation works end to end.
 
 ### P4.3 Forecast & planning
-- [ ] P4.3.1 Forecast by expected closing month
-- [ ] P4.3.2 Activity planning view for sales reps
+- [x] P4.3.1 Forecast by expected closing month *(Odoo's Forecast action in the generic kanban: month columns, prorated revenue sums from Odoo; D-62)*
+- [x] P4.3.2 Activity planning view for sales reps *(the CRM activity view (P3.4) and My Activities (P3.4.3))*
 
 **Done when:** forecast totals match Odoo's forecast view.
 
