@@ -1,2 +1,18 @@
-/** @novi/app-accounting: Bespoke Accounting screens (overrides). */
+/** @novi/app-accounting: Bespoke Accounting screens (L5), registered on import. */
+import { registerPage } from "@novi/views";
+
+import { BankReconciliation } from "./BankReconciliation.js";
+
 export const PACKAGE_NAME = "@novi/app-accounting";
+
+registerPage({
+  name: "bank-reconciliation",
+  label: "bank.title",
+  apps: ["accountant.menu_accounting", "account.menu_finance"],
+  component: BankReconciliation,
+  reason:
+    "Odoo's bank reconciliation is a bespoke JS screen, not a view NOVI can render from metadata; this page drives Odoo's own statement-line methods (D-73)",
+  owner: "Product (P5.3)",
+});
+
+export { BankReconciliation };

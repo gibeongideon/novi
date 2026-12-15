@@ -87,6 +87,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@novi/app-accounting':
+        specifier: workspace:*
+        version: link:../../packages/apps/accounting
       '@novi/app-sales':
         specifier: workspace:*
         version: link:../../packages/apps/sales
@@ -139,9 +142,25 @@ importers:
       '@novi/engine':
         specifier: workspace:*
         version: link:../../engine
+      '@novi/odoo-expr':
+        specifier: workspace:*
+        version: link:../../odoo-expr
+      '@novi/ui':
+        specifier: workspace:*
+        version: link:../../ui
       '@novi/views':
         specifier: workspace:*
         version: link:../../views
+      lucide-react:
+        specifier: ^0.468.0
+        version: 0.468.0(react@18.3.1)
+      react:
+        specifier: ^18.3.1
+        version: 18.3.1
+    devDependencies:
+      '@types/react':
+        specifier: ^18.3.18
+        version: 18.3.31
 
   packages/apps/crm:
     dependencies:

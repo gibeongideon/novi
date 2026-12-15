@@ -742,10 +742,10 @@ This is the complete, tickable list of everything that needs to be built. Each p
 
 **Done when:** partial and full payments reconcile correctly.
 
-### P5.3 Bank reconciliation
-- [ ] P5.3.1 Bank statement lines list (per journal)
-- [ ] P5.3.2 Matching UI: suggested matches, manual match, write-off, partner set
-- [ ] P5.3.3 Reconciliation models applied
+### P5.3 Bank reconciliation [~]
+- [x] P5.3.1 Bank statement lines list (per journal)
+- [x] P5.3.2 Matching UI: suggested matches, manual match, write-off, partner set
+- [x] P5.3.3 Reconciliation models applied
 - [ ] P5.3.4 Bank statement import (via Odoo import RPC)
 
 **Done when:** a month of demo statements can be reconciled entirely in NOVI.
