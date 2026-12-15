@@ -6,13 +6,13 @@ import {
   useFileTransport,
   type WindowAction,
 } from "@novi/engine";
-import { toast } from "@novi/ui";
+import { saveFile, toast } from "@novi/ui";
 import { type ReactNode, useCallback, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
 import { ErrorDialog } from "./ErrorDialog";
 import { FormDialog } from "./FormDialog";
-import { ReportPreview, saveFile } from "./ReportPreview";
+import { ReportPreview } from "./ReportPreview";
 
 /**
  * Carries out what an action resolved to (P2.8): open a screen or a record on top of the current

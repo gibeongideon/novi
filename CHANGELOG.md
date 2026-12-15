@@ -6,6 +6,9 @@ Format: `- [TaskID] Short description (author)` under a dated heading. Group ent
 
 ## Unreleased
 
+### 2026-12-15
+- [P3.2.4] Pivot tables download as Excel, the same file Odoo makes.
+
 ### 2026-12-14
 - [P4.5] Selling end to end: email a quotation with Odoo's template, confirm it, cancel it or set it back to a quotation, and create its invoice, all with Odoo's own buttons and wizards. You can also create a customer or product by typing its name, including on quotation lines.
 - [P4.4] Quotations and every line table: lines read cleanly and you edit one at a time (click a line, type straight away, Escape to leave), pick the product by searching, and drag lines by their handle to reorder. Totals match Odoo to the cent (checked on 20 quotations).

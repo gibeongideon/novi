@@ -5,6 +5,7 @@
 import {
   deleteTemplate,
   downloadExport,
+  downloadPivot,
   exportFields,
   exportFormats,
   type ExportTarget,
@@ -53,5 +54,23 @@ describe.runIf(odooUp)("P3.5 export, live", () => {
     } finally {
       await deleteTemplate(rpc, id);
     }
+  });
+
+  it("downloads a pivot as Odoo's xlsx (P3.2.4)", { timeout: 30_000 }, async () => {
+    const t = await session("admin");
+    const { blob, filename } = await downloadPivot(t, {
+      title: "Sales Analysis",
+      model: "sale.report",
+      measure_count: 1,
+      col_group_headers: [[{ title: "Total", width: 1, height: 1 }]],
+      measure_headers: [{ title: "Count", is_bold: true }],
+      rows: [
+        { title: "Total", indent: 0, values: [{ value: 3, is_bold: true }] },
+        { title: "Azure", indent: 1, values: [{ value: 3, is_bold: false }] },
+      ],
+    });
+    expect(blob.size).toBeGreaterThan(1000);
+    expect(new TextDecoder().decode((await blob.arrayBuffer()).slice(0, 2))).toBe("PK"); // a zip: xlsx
+    expect(filename).toMatch(/Sales Analysis.*\.xlsx$/);
   });
 });

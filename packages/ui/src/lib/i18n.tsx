@@ -278,6 +278,7 @@ export const en = {
   "pivot.measures": "Measures",
   "analysis.count": "Count",
   "pivot.swap": "Swap rows and columns",
+  "pivot.download": "Download xlsx",
   "pivot.breakDown": "Break down by",
   "pivot.collapse": "Collapse {name}",
   "pivot.expand": "Expand {name}",

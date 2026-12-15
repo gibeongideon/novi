@@ -6,10 +6,12 @@
  * everywhere else. NOVI's own layout (D-23).
  */
 import {
+  downloadPivot,
   groupByOptions,
   type PivotHeader,
   type PivotTable,
   useCompanyCurrency,
+  useFileTransport,
   useModel,
 } from "@novi/engine";
 import { fieldRegistry } from "@novi/fields";
@@ -25,13 +27,16 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
+  saveFile,
   useT,
 } from "@novi/ui";
-import { ArrowLeftRight, ChevronDown, ChevronRight, Sigma } from "lucide-react";
-import { Fragment } from "react";
+import { ArrowLeftRight, ChevronDown, ChevronRight, Download, Sigma } from "lucide-react";
+import { Fragment, useState } from "react";
 
 export interface PivotViewProps {
   pivot: PivotTable;
+  /** The view's title: the downloaded workbook's sheet and file name, as in Odoo. */
+  title?: string;
   /** The search view: its group-bys come first when breaking a header down. */
   search?: SearchSchema;
   /** A cell was chosen: its records' domain (within the search) and what it is, in words. */
@@ -47,8 +52,10 @@ const INDENT = ["ps-2", "ps-5", "ps-8", "ps-11", "ps-14"];
 
 const COUNT_META = { type: "integer", string: "" } as FieldMeta;
 
-export function PivotView({ pivot, search, onOpen, onError }: PivotViewProps) {
+export function PivotView({ pivot, title, search, onOpen, onError }: PivotViewProps) {
   const t = useT();
+  const io = useFileTransport();
+  const [downloading, setDownloading] = useState(false);
   const companyCurrency = useCompanyCurrency();
   useModel(pivot); // collapse, regroup, swap: redraw
   const fields = pivot.config.fields;
@@ -147,6 +154,43 @@ export function PivotView({ pivot, search, onOpen, onError }: PivotViewProps) {
     );
   };
 
+  /** The table as shown, in the shape Odoo's xlsx route writes (Odoo builds and names the file). */
+  const download = () => {
+    const bold = (r: PivotHeader, c: PivotHeader) => r.depth === 0 || c === pivot.colRoot;
+    const sheet = {
+      title: title || pivot.config.model,
+      model: pivot.config.model,
+      measure_count: measures.length,
+      col_group_headers: Array.from({ length: colDepth + 1 }, (_, d) => [
+        ...cols
+          .filter((h) => h.depth === d)
+          .map((h) => ({
+            title: headerName(h),
+            width: span("col", h) * measures.length,
+            height: isLeaf("col", h) ? colDepth - d + 1 : 1,
+          })),
+        ...(d === 0 && figureCols.length > colLeaves.length
+          ? [{ title: t("total"), width: measures.length, height: colDepth + 1 }]
+          : []),
+      ]),
+      measure_headers: figureCols.flatMap((c) =>
+        measures.map((m) => ({ title: measureLabel(m), is_bold: c === pivot.colRoot })),
+      ),
+      rows: rows.map((r) => ({
+        title: headerName(r),
+        indent: r.depth,
+        values: figureCols.flatMap((c) =>
+          measures.map((m) => ({ value: pivot.value(r, c, m) ?? "", is_bold: bold(r, c) })),
+        ),
+      })),
+    };
+    setDownloading(true);
+    downloadPivot(io, sheet)
+      .then(({ blob, filename }) => saveFile(blob, filename))
+      .catch((e: unknown) => onError?.(e))
+      .finally(() => setDownloading(false));
+  };
+
   const empty = !pivot.value(pivot.rowRoot, pivot.colRoot, "__count");
 
   return (
@@ -175,6 +219,15 @@ export function PivotView({ pivot, search, onOpen, onError }: PivotViewProps) {
         <Button variant="ghost" size="sm" onClick={() => run(pivot.swap())}>
           <ArrowLeftRight aria-hidden />
           {t("pivot.swap")}
+        </Button>
+        <Button
+          variant="ghost"
+          size="sm"
+          disabled={downloading || !pivot.value(pivot.rowRoot, pivot.colRoot, "__count")}
+          onClick={download}
+        >
+          <Download aria-hidden />
+          {t("pivot.download")}
         </Button>
       </div>
 

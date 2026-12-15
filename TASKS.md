@@ -570,11 +570,11 @@ This is the complete, tickable list of everything that needs to be built. Each p
 
 **Done when:** time off and CRM activities calendars work.
 
-### P3.2 Pivot view `[~]`
+### P3.2 Pivot view `[x]`
 - [x] P3.2.1 Row/column headers via `formatted_read_grouping_sets`
 - [x] P3.2.2 Expand/collapse, swap axes, multiple measures
 - [x] P3.2.3 Totals and comparison periods (totals on both axes ✓; comparison periods deleted: Odoo 20's client no longer has them, D-60)
-- [ ] P3.2.4 Download xlsx; drill-down to list (drill-down ✓; xlsx open, see D-49)
+- [x] P3.2.4 Download xlsx; drill-down to list *(drill-down ✓; xlsx from Odoo's `/web/pivot/export_xlsx`, approved into PLAN §1, D-65)*
 
 **Done when:** sales and invoice analysis pivots match Odoo totals.
 

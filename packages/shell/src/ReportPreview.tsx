@@ -1,19 +1,18 @@
 import { type ActionDescriptor, downloadReport, useFileTransport } from "@novi/engine";
-import { Button, Dialog, DialogContent, DialogDescription, DialogTitle, Skeleton, useT } from "@novi/ui";
+import {
+  Button,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+  saveFile,
+  Skeleton,
+  useT,
+} from "@novi/ui";
 import { Download } from "lucide-react";
 import { useEffect, useState } from "react";
 
 type Report = Extract<ActionDescriptor, { kind: "report" }>;
-
-/** Saves a file the browser holds (a report, an export). */
-export function saveFile(blob: Blob, filename: string) {
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = filename;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
 
 /**
  * A printed report (P3.6.1): the PDF Odoo prints (`/report/download`, as Odoo's client), shown in

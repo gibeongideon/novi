@@ -171,6 +171,27 @@ export async function downloadExport(
   return fileFrom(res, `${target.model}.${format}`);
 }
 
+/**
+ * The pivot's table as Odoo's `/web/pivot/export_xlsx` takes it (P3.2.4): the header rows, the
+ * measure row and the body as the screen shows them. Odoo writes the workbook and names it.
+ */
+export interface PivotSheet {
+  title: string;
+  model: string;
+  measure_count: number;
+  col_group_headers: { title: string; width: number; height: number }[][];
+  measure_headers: { title: string; is_bold: boolean }[];
+  rows: { title: string; indent: number; values: { value: number | string; is_bold: boolean }[] }[];
+}
+
+export async function downloadPivot(
+  t: Pick<ExportTransport, "postForm">,
+  sheet: PivotSheet,
+): Promise<{ blob: Blob; filename: string }> {
+  const res = await t.postForm("/web/pivot/export_xlsx", { data: JSON.stringify(sheet) });
+  return fileFrom(res, `${sheet.title}.xlsx`);
+}
+
 /** A downloaded file, named as Odoo names it (its `Content-Disposition`). */
 async function fileFrom(res: Response, fallback: string): Promise<{ blob: Blob; filename: string }> {
   const disposition = res.headers.get("Content-Disposition") ?? "";

@@ -359,6 +359,7 @@ export function ActionPage({ actionId, trail }: { actionId: number | string | un
               ) : pivot ? (
                 <PivotView
                   pivot={pivot}
+                  title={data && "schema" in data ? data.schema.string : undefined}
                   search={data?.search}
                   onOpen={openRecords}
                   onError={(e) => void runner.guard(() => Promise.reject(e))}

@@ -2,6 +2,7 @@
 export * from "./contrast.js";
 export * from "./lib/cn.js";
 export * from "./lib/i18n.js";
+export * from "./lib/saveFile.js";
 export * from "./lib/theme.js";
 export * from "./lib/useLatest.js";
 export * from "./patterns/Chart/index.js";

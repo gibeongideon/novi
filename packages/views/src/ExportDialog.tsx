@@ -27,6 +27,7 @@ import {
   DialogFooter,
   DialogTitle,
   Input,
+  saveFile,
   Select,
   Skeleton,
   useLatest,
@@ -143,12 +144,7 @@ export function ExportDialog({ target, list, onClose, onError }: ExportDialogPro
     setBusy(true);
     try {
       const { blob, filename } = await downloadExport(io, target, chosen, compat, format);
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = filename;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      saveFile(blob, filename);
       onClose();
     } catch (e) {
       onError(e);
