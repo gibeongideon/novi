@@ -17,6 +17,7 @@ const SignupStatusPage = lazy(() =>
   import("./SignupStatusPage").then((m) => ({ default: m.SignupStatusPage })),
 );
 const StackPage = lazy(() => import("./StackPage").then((m) => ({ default: m.StackPage })));
+const NoviPage = lazy(() => import("./NoviPage").then((m) => ({ default: m.NoviPage })));
 const FormPage = lazy(() => import("./FormPage").then((m) => ({ default: m.FormPage })));
 
 /**
@@ -27,6 +28,7 @@ const FormPage = lazy(() => import("./FormPage").then((m) => ({ default: m.FormP
  *   /action/12/42[/action/30…] an action stack: action 12's record 42, then what it opened (P2.10.12)
  *   /action/12/new             a new record in action 12's form
  *   /record/:model/:id         one record without an action (search), in the model's default form
+ *   /page/:name?menu=ID        a registered NOVI page (a dashboard, D-66), in its app
  *   /signup, /signup/status/:id   self-service sign-up and provisioning progress (public)
  *   /reset-password[?token=…]     password reset by email (public)
  */
@@ -66,6 +68,14 @@ export function ShellRoutes({ productName }: { productName?: string }) {
             element={
               <Suspense fallback={<Skeleton className="m-6 h-8 w-48" />}>
                 <RecordRoute />
+              </Suspense>
+            }
+          />
+          <Route
+            path="/page/:name"
+            element={
+              <Suspense fallback={<Skeleton className="m-6 h-8 w-48" />}>
+                <NoviPage />
               </Suspense>
             }
           />

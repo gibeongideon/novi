@@ -11,6 +11,7 @@ export const APP_PATHS = [
   "/apps",
   "/action",
   "/record",
+  "/page",
   "/signup",
   "/reset-password",
   "/assets",

@@ -7,6 +7,7 @@ Format: `- [TaskID] Short description (author)` under a dated heading. Group ent
 ## Unreleased
 
 ### 2026-12-15
+- [P4.6] Sales overview in the Sales and CRM apps: revenue, orders, average order, quotations to follow up, pipeline value and win rate for this month, quarter or year, with revenue by month and top customers and products. Click any figure or bar to see its records. Choose what shows with Customise.
 - [P3.2.4] Pivot tables download as Excel, the same file Odoo makes.
 
 ### 2026-12-14

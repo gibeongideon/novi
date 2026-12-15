@@ -38,6 +38,8 @@ export interface GraphConfig {
   stacked: boolean;
   cumulated: boolean;
   order: GraphOrder;
+  /** Only the first groups by the measure, largest first (a dashboard's "top five"). */
+  limit?: number;
 }
 
 /** A bar, a point or a slice: its figure, its records (domain within the search), its currency. */
@@ -143,8 +145,11 @@ export class GraphChart extends Observable {
         domain: this.config.domain,
         groupby: this.groupBy,
         aggregates: this.aggregates(),
-        // empty months and weeks are drawn too
-        context: { fill_temporal: true, ...this.config.context },
+        ...(this.config.limit
+          ? { limit: this.config.limit, order: `${measureSpec(fields, this.measure)} desc` }
+          : {}),
+        // empty months and weeks are drawn too (Odoo refuses it with a limit)
+        context: { ...(this.config.limit ? {} : { fill_temporal: true }), ...this.config.context },
       },
     });
     // many2one values with the same name stay apart: "Azure (2)"

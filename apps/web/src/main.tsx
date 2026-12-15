@@ -1,4 +1,6 @@
 import "@novi/ui/styles.css";
+// NOVI's own pages register on import (D-66)
+import "@novi/app-sales";
 
 import { EngineProvider, gatewayAuth } from "@novi/engine";
 import { JsonRpcTransport } from "@novi/odoo-client";

@@ -8,7 +8,9 @@
  * Matching is most-specific-first: an override bound to an action beats a model-wide one.
  */
 import type { KanbanViewData, ListViewData, OdooRecord } from "@novi/engine";
+import type { PyValue } from "@novi/odoo-expr";
 import type { ButtonNode, FieldNode, ViewType } from "@novi/odoo-meta";
+import type { MessageKey } from "@novi/ui";
 import type { ComponentType } from "react";
 
 /** What a whole list/kanban override receives: the loaded view (same data as the generic one). */
@@ -108,3 +110,39 @@ export function findViewOverride(
 export function registerOverride<P>(def: OverrideDefinition<P>): void {
   overrideRegistry.register(def);
 }
+
+/**
+ * What a NOVI page receives (a screen Odoo has no view for, P4.6): its figures' records open in
+ * Odoo's own action (xml id), as a list filtered by the domain, under a removable facet.
+ */
+export interface PageProps {
+  openRecords(action: string, domain: PyValue[], label: string): void;
+  onError(error: unknown): void;
+}
+
+export interface PageDefinition {
+  /** Its URL: `/page/<name>`. */
+  name: string;
+  /** Its title and sidebar entry (one of NOVI's own strings). */
+  label: MessageKey;
+  /** The apps (root menu xml ids) whose sidebar lists it, before Odoo's menus. */
+  apps: string[];
+  component: ComponentType<PageProps>;
+  reason: string;
+  owner: string;
+}
+
+const pages = new Map<string, PageDefinition>();
+
+export function registerPage(def: PageDefinition): void {
+  if (!def.reason?.trim() || !def.owner?.trim())
+    throw new Error(`Page ${def.name} needs a reason and an owner`);
+  if (pages.has(def.name)) throw new Error(`Page already registered: ${def.name}`);
+  pages.set(def.name, def);
+}
+
+export const findPage = (name: string): PageDefinition | undefined => pages.get(name);
+
+/** The pages an app's sidebar lists (by its root menu's xml id). */
+export const pagesFor = (appXmlid: string): PageDefinition[] =>
+  [...pages.values()].filter((p) => p.apps.includes(appXmlid));

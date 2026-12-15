@@ -54,6 +54,8 @@ export interface GraphViewProps {
   onOpen?(domain: PyValue[], label: string): void;
   /** Odoo refused the new measure (its error): the screen shows its error dialog. */
   onError?(error: unknown): void;
+  /** The chart alone, without its measure/type/order controls (a dashboard's fixed chart). */
+  bare?: boolean;
 }
 
 const COUNT_META = { type: "integer", string: "" } as FieldMeta;
@@ -63,7 +65,7 @@ const MODES: [GraphMode, LucideIcon][] = [
   ["pie", PieChart],
 ];
 
-export function GraphView({ graph, title, widgets, disableLinking, onOpen, onError }: GraphViewProps) {
+export function GraphView({ graph, title, widgets, disableLinking, onOpen, onError, bare }: GraphViewProps) {
   const t = useT();
   const fmt = useFormat();
   const companyCurrency = useCompanyCurrency();
@@ -121,7 +123,7 @@ export function GraphView({ graph, title, widgets, disableLinking, onOpen, onErr
 
   return (
     <div className="grid gap-3">
-      <div className="flex flex-wrap items-center gap-2">
+      <div className={cn("flex flex-wrap items-center gap-2", bare && "hidden")}>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="secondary" size="sm">

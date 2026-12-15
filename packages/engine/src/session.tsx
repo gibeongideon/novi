@@ -251,6 +251,12 @@ export function useAction(actionId: number | string | undefined) {
   });
 }
 
+/** Loads an action on demand (by id or xml id), e.g. to open a page's records in Odoo's action. */
+export function useLoadAction() {
+  const { transport } = useEngine();
+  return useCallback((ref: number | string) => loadRawAction<ActionInfo>(transport, ref), [transport]);
+}
+
 /** The user's companies and the active ones (P1.12.2). Applies them to every Odoo call. */
 export function useCompanies() {
   const { transport } = useEngine();

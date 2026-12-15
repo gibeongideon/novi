@@ -12,6 +12,7 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
+    "@novi/app-sales": "workspace:*",
     "@novi/engine": "workspace:^",
     "@novi/odoo-client": "workspace:^",
     "@novi/shell": "workspace:^",

@@ -6,6 +6,7 @@ export * from "./attachments.js";
 export * from "./auth.js";
 export * from "./chatter.js";
 export * from "./companies.js";
+export * from "./dashboard.js";
 export * from "./export.js";
 export * from "./format.js";
 export * from "./formView.js";

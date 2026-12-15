@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { findViewOverride, OverrideRegistry, registerOverride } from "../src/index.js";
+import {
+  findPage,
+  findViewOverride,
+  OverrideRegistry,
+  pagesFor,
+  registerOverride,
+  registerPage,
+} from "../src/index.js";
 
 const Pipeline = () => null;
 const SalesPipeline = () => null;
@@ -64,5 +71,22 @@ describe("OverrideRegistry", () => {
     expect(findViewOverride("x.find", "kanban", { id: 7 })?.reason).toBe("by id");
     expect(findViewOverride("x.find", "kanban", { id: 8 })?.reason).toBe("model");
     expect(findViewOverride("x.find", "list", { id: 7 })).toBeUndefined();
+  });
+});
+
+describe("page registry (D-66)", () => {
+  it("lists a page in its apps' sidebars and needs a reason and an owner", () => {
+    const page = {
+      name: "t-page",
+      label: "dashboard.title" as const,
+      apps: ["sale.sale_menu_root"],
+      component: () => null,
+    };
+    expect(() => registerPage({ ...page, reason: "", owner: "x" })).toThrow();
+    registerPage({ ...page, reason: "test", owner: "test" });
+    expect(findPage("t-page")?.apps).toEqual(["sale.sale_menu_root"]);
+    expect(pagesFor("sale.sale_menu_root").map((p) => p.name)).toContain("t-page");
+    expect(pagesFor("crm.crm_menu_root").map((p) => p.name)).not.toContain("t-page");
+    expect(() => registerPage({ ...page, reason: "again", owner: "test" })).toThrow();
   });
 });

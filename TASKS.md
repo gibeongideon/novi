@@ -700,9 +700,9 @@ This is the complete, tickable list of everything that needs to be built. Each p
 **Done when:** the quote → send → confirm → invoice flow is complete.
 
 ### P4.6 Sales & CRM dashboards
-- [ ] P4.6.1 KPIs: revenue, pipeline value, win rate, avg deal size, quotations to follow up
-- [ ] P4.6.2 Charts: revenue by month, top customers, top products
-- [ ] P4.6.3 Customisable widgets (prefs stored in the gateway)
+- [x] P4.6.1 KPIs: revenue, pipeline value, win rate, avg deal size, quotations to follow up *(Sales overview page in the Sales and CRM sidebars; Odoo's `formatted_read_group` on `sale.report`, `sale.order`, `crm.lead`; each tile opens its records; D-66)*
+- [x] P4.6.2 Charts: revenue by month, top customers, top products *(the generic graph view on Sales Analysis, bare; top five via a server-side limit)*
+- [x] P4.6.3 Customisable widgets *(show/hide each tile and chart; kept in the browser like list columns, not the gateway: no user store there yet, D-66)*
 
 **Done when:** KPI values match Odoo reporting for the same period.
 
