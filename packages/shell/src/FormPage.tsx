@@ -260,6 +260,12 @@ export function FormPage({
             readonly={readonly}
             actionId={a?.xmlId ?? a?.id}
             onButton={press}
+            onCall={(method, kwargs) =>
+              void runner.guard(async () => {
+                const d = await am.callMethod(record, method, kwargs);
+                return d.kind === "none" ? { kind: "reload" } : d;
+              })
+            }
             onSave={() => void save()}
             showErrors={showErrors}
             onError={(e) => void runner.guard(() => Promise.reject(e))}

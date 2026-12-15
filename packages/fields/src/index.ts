@@ -9,6 +9,7 @@ import { HtmlField } from "./HtmlField.js";
 import { ImageField } from "./ImageField.js";
 import { Many2OneAvatarField, Many2OneField } from "./Many2OneField.js";
 import { FloatTimeField, NumberField, PercentageField } from "./NumberField.js";
+import { PaymentField } from "./PaymentField.js";
 import { ProductLabelField } from "./ProductLabelField.js";
 import { ProgressBarField } from "./ProgressBarField.js";
 import { ReferenceField } from "./ReferenceField.js";
@@ -75,6 +76,7 @@ fieldRegistry
   .register({ widget: "color", types: ["char"], component: ColorField })
   .register({ widget: "kanban_activity", types: ["one2many"], component: ActivityField })
   .register({ widget: "list_activity", types: ["one2many"], component: ActivityField })
+  .register({ widget: "payment", types: ["json", "binary", "char"], component: PaymentField })
   .register({ widget: "sol_label_text", types: ["text"], component: ProductLabelField });
 
 // any field renders, even before its own widget exists (P2.13.11)

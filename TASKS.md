@@ -736,9 +736,9 @@ This is the complete, tickable list of everything that needs to be built. Each p
 
 **Done when:** invoice totals and journal entries are identical to Odoo.
 
-### P5.2 Payments
-- [ ] P5.2.1 Register payment wizard (full/partial, batch, write-off)
-- [ ] P5.2.2 Payments list and form; outstanding credits widget (assign to invoice)
+### P5.2 Payments `[x]`
+- [x] P5.2.1 Register payment wizard (full/partial, batch, write-off) *(Odoo's wizard from the invoice's Pay and the list's Pay on a selection; payment.contract.test.ts; D-72)*
+- [x] P5.2.2 Payments list and form; outstanding credits widget (assign to invoice) *(Odoo's `payment` widget: payments with Unreconcile, outstanding credits with Add, via the new field `onCall`)*
 
 **Done when:** partial and full payments reconcile correctly.
 

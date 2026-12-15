@@ -79,6 +79,8 @@ export interface FormViewProps {
   readonly?: boolean;
   /** The action showing it, for action-specific slot overrides. */
   actionId?: string | number;
+  /** A widget runs a method of the record (the payment widget's credits): the screen runs it. */
+  onCall?(method: string, kwargs?: Record<string, unknown>): void;
 }
 
 interface Ctx {
@@ -90,6 +92,7 @@ interface Ctx {
   onError?(error: unknown): void;
   readonly: boolean;
   actionId?: string | number;
+  onCall?(method: string, kwargs?: Record<string, unknown>): void;
 }
 const FormCtx = createContext<Ctx | null>(null);
 const useForm = () => useContext(FormCtx)!;
@@ -107,6 +110,7 @@ export function FormView({
   onError,
   readonly = false,
   actionId,
+  onCall,
 }: FormViewProps) {
   useModel(record);
   const invalid = new Set(showErrors ? record.invalidFields() : []);
@@ -114,7 +118,9 @@ export function FormView({
   // a document beside the form (a bill's PDF): the two share the width, as in Odoo
   const wide = hasChatter && showsAttachmentPreview(record, schema);
   return (
-    <FormCtx.Provider value={{ record, invalid, showErrors, onButton, onSave, onError, readonly, actionId }}>
+    <FormCtx.Provider
+      value={{ record, invalid, showErrors, onButton, onSave, onError, readonly, actionId, onCall }}
+    >
       <div
         className={cn(
           "grid gap-4",
@@ -417,6 +423,7 @@ function FieldSlot({
       invalid={invalid}
       labelled={labelled}
       mode={form.readonly ? "read" : "edit"}
+      onCall={line ? undefined : form.onCall}
     />
   );
 }

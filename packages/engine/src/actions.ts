@@ -231,6 +231,24 @@ export class ActionManager {
     return result;
   }
 
+  /**
+   * Runs a method of a record for a widget (Odoo's own widgets call some, with named arguments):
+   * saved first like a button, then the action Odoo returns, if any.
+   */
+  async callMethod(
+    record: OdooRecord,
+    method: string,
+    kwargs: Record<string, unknown> = {},
+  ): Promise<ActionDescriptor> {
+    if (!(await record.save())) throw new InvalidRecordError(record.invalidFields());
+    const raw = await record.rpc<RawAction | false | null>(record.config.model, method, {
+      ids: [record.id!],
+      kwargs: { ...kwargs, context: { ...this.contextFor({}), ...record.config.context } },
+    });
+    const opts = { activeModel: record.config.model, activeIds: [record.id!] };
+    return raw && typeof raw === "object" && "type" in raw ? this.resolve(raw, opts) : { kind: "none" };
+  }
+
   private evalContext(context: OdooContext): EvalContext {
     const active = Object.fromEntries(
       ["active_id", "active_ids", "active_model"].filter((k) => k in context).map((k) => [k, context[k]]),

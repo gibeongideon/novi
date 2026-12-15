@@ -41,6 +41,12 @@ export interface FieldProps<V = unknown> {
   placeholder?: string;
   /** Relational widgets: the evaluated domain to search in (arch `domain` or the field's own). */
   domain?: readonly unknown[];
+  /**
+   * Runs a method of the record (Odoo's widgets call some, e.g. the payment widget's
+   * `js_assign_outstanding_line`), as a button would: the form then follows the action Odoo
+   * returns and reloads. Only on a saved record in a form.
+   */
+  onCall?(method: string, kwargs?: Record<string, unknown>): void;
   /** The engine turns this into dirty state + onchange. */
   onChange(value: V): void;
   /** The user typed something the widget can't turn into a value (refuses saving until corrected). */

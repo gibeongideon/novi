@@ -26,6 +26,7 @@ export function RecordField({
   invalid = false,
   labelled = false,
   mode = "edit",
+  onCall,
 }: {
   record: OdooRecord;
   node: FieldNode;
@@ -35,6 +36,8 @@ export function RecordField({
   labelled?: boolean;
   /** `read` when the user may not edit the record (P2.15). */
   mode?: "read" | "edit";
+  /** Runs a method of the record for the widget (forms only). */
+  onCall?(method: string, kwargs?: Record<string, unknown>): void;
 }) {
   const t = useT();
   if (record.isInvisible(node)) return null;
@@ -69,6 +72,7 @@ export function RecordField({
       owner={{ model: record.config.model, id: record.id }}
       onInvalid={(m) => record.markInvalid(node.name, m)}
       onChangeValues={(values) => record.update(values)}
+      onCall={record.id ? onCall : undefined}
       {...(node.filename
         ? {
             fileName: (record.values[node.filename] as string | false) || undefined,

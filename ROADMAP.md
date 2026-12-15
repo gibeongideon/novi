@@ -12,7 +12,7 @@ Phases run **strictly in order**. A phase unlocks only when every **Gate** check
 |---|---|
 | **Current phase** | Phase 4 — Sales + CRM (Phase 3 gate ticked; D-48: Phase 2 design sign-off still open) |
 | **In progress** | P4.1–P4.7 built, P4.8.1 E2E passing (UAT pending) |
-| **Next task** | P5.2 Payments (Phase 4 gate: UAT and licence open, D-70) |
+| **Next task** | P5.3 Bank reconciliation (Phase 4 gate: UAT and licence open, D-70) |
 | **Blockers** | P1.14.2 needs the platform's Google Cloud / Microsoft Entra OAuth client IDs |
 | **Open business items** | Deferred by D-20: Figma kit + design sign-off (Phase 2 gate), Odoo licence + cost (Phase 4 gate) |
 | **Last updated** | 2026-12-14 |
