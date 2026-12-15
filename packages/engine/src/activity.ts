@@ -170,47 +170,24 @@ export class ActivityMatrix extends Observable {
 
   /** Marks an activity done, with what came of it (Odoo posts it on the record), and reloads. */
   async markDone(id: number, feedback?: string): Promise<this> {
-    await this.rpc("mail.activity", "action_feedback", {
-      ids: [id],
-      kwargs: { feedback: feedback || false, context: this.config.context },
-    });
+    await markActivityDone(this.rpc, id, feedback, this.config.context);
     return this.load();
   }
 
   /** Cancels (deletes) an activity, and reloads. */
   async cancel(id: number): Promise<this> {
-    await this.rpc("mail.activity", "unlink", { ids: [id], kwargs: { context: this.config.context } });
+    await cancelActivity(this.rpc, id, this.config.context);
     return this.load();
   }
 
   /** Odoo's schedule wizard for a record (a type preselected), opened as a dialog. */
   scheduleAction(resId: number, typeId?: number): RawAction {
-    return {
-      type: "ir.actions.act_window",
-      name: "",
-      res_model: "mail.activity.schedule",
-      views: [[false, "form"]],
-      target: "new",
-      context: {
-        active_model: this.config.model,
-        active_ids: [resId],
-        active_id: resId,
-        ...(typeId ? { default_activity_type_id: typeId } : {}),
-      },
-    };
+    return scheduleActivityAction(this.config.model, resId, typeId);
   }
 
   /** Odoo's activity form for one activity, opened as a dialog. */
   editAction(id: number): RawAction {
-    return {
-      type: "ir.actions.act_window",
-      name: "",
-      res_model: "mail.activity",
-      res_id: id,
-      views: [[false, "form"]],
-      target: "new",
-      context: {},
-    };
+    return editActivityAction(id);
   }
 
   async page(offset: number): Promise<this> {
@@ -351,5 +328,48 @@ export async function activityGroupAction(
       ],
     },
     context,
+  };
+}
+
+/** Marks an activity done, with what came of it: Odoo posts it on the record. */
+export async function markActivityDone(rpc: Rpc, id: number, feedback?: string, context: OdooContext = {}) {
+  await rpc("mail.activity", "action_feedback", {
+    ids: [id],
+    kwargs: { feedback: feedback || false, context },
+  });
+}
+
+/** Cancels (deletes) an activity. */
+export async function cancelActivity(rpc: Rpc, id: number, context: OdooContext = {}) {
+  await rpc("mail.activity", "unlink", { ids: [id], kwargs: { context } });
+}
+
+/** Odoo's schedule wizard for a record (a type preselected), opened as a dialog. */
+export function scheduleActivityAction(model: string, resId: number, typeId?: number): RawAction {
+  return {
+    type: "ir.actions.act_window",
+    name: "",
+    res_model: "mail.activity.schedule",
+    views: [[false, "form"]],
+    target: "new",
+    context: {
+      active_model: model,
+      active_ids: [resId],
+      active_id: resId,
+      ...(typeId ? { default_activity_type_id: typeId } : {}),
+    },
+  };
+}
+
+/** Odoo's activity form for one activity, opened as a dialog. */
+export function editActivityAction(id: number): RawAction {
+  return {
+    type: "ir.actions.act_window",
+    name: "",
+    res_model: "mail.activity",
+    res_id: id,
+    views: [[false, "form"]],
+    target: "new",
+    context: {},
   };
 }

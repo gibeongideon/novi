@@ -4,21 +4,25 @@
  * each message reactions, a star, and edit/delete for one's own. NOVI's own look (D-23).
  */
 import {
+  cancelActivity,
   type ChatterMessage,
   chatterReader,
   type ChatterThread,
   deleteMessage,
+  editActivityAction,
   editMessage,
   fullComposerAction,
   loadThread,
+  markActivityDone,
   type RawAction,
   react,
+  scheduleActivityAction,
   setStarred,
   useFileTransport,
   useFormat,
   useSession,
 } from "@novi/engine";
-import { sanitizeHtml } from "@novi/fields";
+import { ActivityList, sanitizeHtml } from "@novi/fields";
 import { touches, useBusEffects } from "@novi/realtime";
 import {
   Avatar,
@@ -38,7 +42,7 @@ import {
   useLatest,
   useT,
 } from "@novi/ui";
-import { MessageSquare, Pencil, SmilePlus, Star, Trash2 } from "lucide-react";
+import { CalendarClock, MessageSquare, Pencil, SmilePlus, Star, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { Composer } from "./Composer.js";
@@ -47,6 +51,8 @@ import { Followers } from "./Followers.js";
 export interface ChatterProps {
   model: string;
   id: number;
+  /** Changes when the host reloaded the record (a button, a dialog): the discussion reloads too. */
+  version?: number;
   /** Runs an action (Odoo's full composer) — the host's action runner. */
   onAction(action: RawAction): void;
   onError(error: unknown): void;
@@ -55,7 +61,7 @@ export interface ChatterProps {
 const PAGE = 30;
 const REACTIONS = ["👍", "❤️", "😂", "🎉", "🙏", "👀"];
 
-export function Chatter({ model, id, onAction, onError }: ChatterProps) {
+export function Chatter({ model, id, version, onAction, onError }: ChatterProps) {
   const t = useT();
   const io = useFileTransport();
   const { info, status } = useSession();
@@ -82,10 +88,10 @@ export function Chatter({ model, id, onAction, onError }: ChatterProps) {
   // wait for the session: it says which messages are the user's and which are notes
   useEffect(() => {
     if (status !== "loading") void reload();
-  }, [reload, status]);
+  }, [reload, status, version]);
   // live: a message on this record reached the user, or one was edited or deleted (P3.8.4)
   useBusEffects((e) => {
-    if (touches(e, model, id)) void reload();
+    if (touches(e, model, id) || e.invalidate.includes("my-activities")) void reload();
   });
 
   const act = (step: () => Promise<unknown>) => step().then(reload, (e) => fail.current(e));
@@ -112,7 +118,7 @@ export function Chatter({ model, id, onAction, onError }: ChatterProps) {
         )}
       </div>
       {data?.canPost && (
-        <div className="flex gap-1" role="group" aria-label={t("chatter.write")}>
+        <div className="flex flex-wrap gap-1" role="group" aria-label={t("chatter.write")}>
           <Button
             size="sm"
             variant={mode === "message" ? "primary" : "secondary"}
@@ -128,6 +134,10 @@ export function Chatter({ model, id, onAction, onError }: ChatterProps) {
             onClick={() => setMode((m) => (m === "note" ? null : "note"))}
           >
             {t("chatter.logNote")}
+          </Button>
+          <Button size="sm" variant="secondary" onClick={() => onAction(scheduleActivityAction(model, id))}>
+            <CalendarClock aria-hidden />
+            {t("chatter.activity")}
           </Button>
         </div>
       )}
@@ -148,6 +158,17 @@ export function Chatter({ model, id, onAction, onError }: ChatterProps) {
           onError={(e) => fail.current(e)}
         />
       )}
+      {data?.activities.length ? (
+        <section aria-label={t("chatter.planned")} className="grid gap-2">
+          <h3 className="text-sm font-medium text-text-muted">{t("chatter.planned")}</h3>
+          <ActivityList
+            items={data.activities}
+            onDone={(a, feedback) => void act(() => markActivityDone(io.rpc, a, feedback))}
+            onEdit={(a) => onAction(editActivityAction(a))}
+            onCancel={(a) => void act(() => cancelActivity(io.rpc, a))}
+          />
+        </section>
+      ) : null}
       {unavailable ? (
         <p className="text-sm text-text-muted">{t("chatter.unavailable")}</p>
       ) : !data ? (

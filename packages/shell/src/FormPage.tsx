@@ -25,7 +25,7 @@ import {
   useT,
 } from "@novi/ui";
 import { findViewOverride, type FormOverrideProps, FormView } from "@novi/views";
-import { type ComponentType, useCallback, useEffect, useState } from "react";
+import { type ComponentType, useCallback, useEffect, useReducer, useState } from "react";
 import { useBlocker, useLocation, useNavigate } from "react-router-dom";
 
 import { ActionMenus } from "./ActionMenus";
@@ -88,7 +88,12 @@ export function FormPage({
   const form = useFormView(target, warnings.show);
   const record = useModel(form.data?.record);
   const rights = useAccess(target?.model);
-  const runner = useActionRunner(() => record?.reload());
+  // a dialog closed or a button ran: the record and its discussion (Odoo may have posted) reload
+  const [chatterVersion, bumpChatter] = useReducer((n: number) => n + 1, 0);
+  const runner = useActionRunner(async () => {
+    await record?.reload();
+    bumpChatter();
+  });
   useLeaveGuard(!!record?.touched);
   // leaving by any way (menu, palette, breadcrumbs, pager, back button) saves first, as Odoo does;
   // when Odoo or the required fields refuse, the user stays on the record
@@ -263,6 +268,7 @@ export function FormPage({
                 <ChatterSlot
                   model={record.config.model}
                   id={record.id}
+                  version={chatterVersion}
                   onAction={(a) => void runner.guard(() => am.resolve(a))}
                   onError={(e) => void runner.guard(() => Promise.reject(e))}
                 />
@@ -296,18 +302,20 @@ export function FormPage({
 function ChatterSlot({
   model,
   id,
+  version,
   onAction,
   onError,
 }: {
   model: string;
   id: number;
+  version: number;
   onAction(action: RawAction): void;
   onError(error: unknown): void;
 }) {
   return (
     <div className="grid gap-4">
       <Attachments model={model} id={id} onError={onError} />
-      <Chatter model={model} id={id} onAction={onAction} onError={onError} />
+      <Chatter model={model} id={id} version={version} onAction={onAction} onError={onError} />
     </div>
   );
 }

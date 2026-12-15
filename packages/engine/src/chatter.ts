@@ -3,6 +3,7 @@
  * request returns the thread (followers, rights) and its latest messages, with their authors.
  * Bodies are Odoo's HTML (field changes are already rendered into it in Odoo 20).
  */
+import type { ActivityItem, ActivityState } from "./activity.js";
 import type { ExportTransport } from "./export.js";
 import type { Rpc } from "./model/observable.js";
 
@@ -54,6 +55,7 @@ export interface ChatterFollower {
 }
 
 export interface ChatterThread {
+  activities: ActivityItem[];
   messages: ChatterMessage[];
   followers: ChatterFollower[];
   followersCount: number;
@@ -83,7 +85,20 @@ type Store = {
     selfFollower?: number | false;
     hasWriteAccess?: boolean;
     canPostOnReadonly?: boolean;
+    activities?: number[];
   }[];
+  "mail.activity"?: {
+    id: number;
+    summary?: string | false;
+    note?: Markup | false;
+    date_deadline?: string;
+    state?: string;
+    can_write?: boolean;
+    user_id?: number | false;
+    activity_type_id?: number | false;
+  }[];
+  "mail.activity.type"?: { id: number; name: string }[];
+  "res.users"?: { id: number; partner_id?: number }[];
   "mail.message"?: RawMessage[];
   "mail.message.subtype"?: { id: number; description: string | false }[];
   "mail.followers"?: {
@@ -122,7 +137,7 @@ export async function loadThread(
 ): Promise<ChatterThread> {
   const s = await t.route<Store>("/mail/store", {
     fetch_params: [
-      ["mail.thread", { thread_model: model, thread_id: id, request_list: ["followers"] }],
+      ["mail.thread", { thread_model: model, thread_id: id, request_list: ["followers", "activities"] }],
       ["/mail/thread/messages", { thread_model: model, thread_id: id, fetch_params: { limit } }],
     ],
   });
@@ -168,6 +183,23 @@ export async function loadThread(
         name: f.name || f.display_name || "",
         email: f.email || "",
       })),
+    // planned activities, soonest first (the record's own, as Odoo's chatter lists them)
+    activities: (s["mail.activity"] ?? [])
+      .filter((a) => thread?.activities?.includes(a.id))
+      .sort((a, b) => String(a.date_deadline).localeCompare(String(b.date_deadline)))
+      .map((a) => {
+        const user = (s["res.users"] ?? []).find((u) => u.id === a.user_id);
+        return {
+          id: a.id,
+          summary: String(a.summary || ""),
+          note: a.note ? html(a.note) : "",
+          deadline: String(a.date_deadline || ""),
+          state: (a.state || "planned") as ActivityState,
+          user: (user?.partner_id && partners.get(user.partner_id)?.name) || undefined,
+          type: (s["mail.activity.type"] ?? []).find((x) => x.id === a.activity_type_id)?.name,
+          canWrite: a.can_write !== false,
+        };
+      }),
     followersCount: thread?.followersCount ?? 0,
     selfFollowerId: thread?.selfFollower || null,
     canPost: !!(thread?.hasWriteAccess || thread?.canPostOnReadonly),

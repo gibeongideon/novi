@@ -13,8 +13,7 @@ import {
   useFormat,
   useModel,
 } from "@novi/engine";
-import { fieldRegistry } from "@novi/fields";
-import type { FieldMeta } from "@novi/odoo-meta";
+import { ACTIVITY_TONE, ActivityList } from "@novi/fields";
 import {
   Badge,
   Button,
@@ -25,11 +24,10 @@ import {
   DialogTitle,
   Pager,
   Skeleton,
-  Textarea,
   useLatest,
   useT,
 } from "@novi/ui";
-import { Check, Pencil, Plus, X } from "lucide-react";
+import { Plus } from "lucide-react";
 import { useEffect, useState } from "react";
 
 export interface ActivityViewProps {
@@ -41,16 +39,6 @@ export interface ActivityViewProps {
   /** Odoo refused (its error): the screen shows its error dialog. */
   onError?(error: unknown): void;
 }
-
-/** State → badge tone and label: colour never alone (UI-RULES §4). */
-const TONE: Record<ActivityState, "danger" | "warning" | "success" | "neutral"> = {
-  overdue: "danger",
-  today: "warning",
-  planned: "success",
-  done: "neutral",
-};
-
-const NOTE_META = { type: "html", string: "" } as FieldMeta;
 
 export function ActivityView({ activity, onOpenRecord, onAction, onError }: ActivityViewProps) {
   const t = useT();
@@ -131,7 +119,7 @@ export function ActivityView({ activity, onOpenRecord, onAction, onError }: Acti
                           aria-label={t("activity.open", { type: type.name, name: row.name })}
                           onClick={() => setOpen({ row, type: type.name, cell })}
                         >
-                          <Badge tone={TONE[cell.state]}>{state(cell.state)}</Badge>
+                          <Badge tone={ACTIVITY_TONE[cell.state]}>{state(cell.state)}</Badge>
                           <span className="tabular-nums text-text-muted">
                             {cell.date ? fmt.date(cell.date) : null}
                             {count > 1 ? ` · ${count}` : null}
@@ -160,7 +148,6 @@ export function ActivityView({ activity, onOpenRecord, onAction, onError }: Acti
           activity={activity}
           title={`${open.type} · ${open.row.name}`}
           cell={open.cell}
-          state={state}
           onClose={() => setOpen(undefined)}
           onEdit={(id) => {
             setOpen(undefined);
@@ -178,7 +165,6 @@ function CellDialog({
   activity,
   title,
   cell,
-  state,
   onClose,
   onEdit,
   onError,
@@ -186,17 +172,12 @@ function CellDialog({
   activity: ActivityMatrix;
   title: string;
   cell: ActivityCell;
-  state(s: ActivityState): string;
   onClose(): void;
   onEdit(id: number): void;
   onError?(error: unknown): void;
 }) {
   const t = useT();
-  const fmt = useFormat();
   const [items, setItems] = useState<ActivityItem[]>();
-  const [finishing, setFinishing] = useState<number>();
-  const [feedback, setFeedback] = useState("");
-  const Note = fieldRegistry.resolve("html").component;
 
   const failed = useLatest(onError);
   useEffect(() => {
@@ -220,80 +201,12 @@ function CellDialog({
         {!items ? (
           <Skeleton className="h-16 w-full" />
         ) : (
-          <ul className="grid gap-3">
-            {items.map((a) => (
-              <li key={a.id} className="grid gap-2 rounded-md border border-border p-3">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-medium">{a.summary || a.type}</span>
-                  <Badge tone={TONE[a.state]}>{state(a.state)}</Badge>
-                  <span className="text-sm text-text-muted">
-                    {[a.deadline && fmt.date(a.deadline), a.user].filter(Boolean).join(" · ")}
-                  </span>
-                </div>
-                {a.note ? (
-                  <div className="text-sm">
-                    <Note
-                      name="note"
-                      value={a.note}
-                      meta={NOTE_META}
-                      options={{}}
-                      mode="read"
-                      readonly
-                      required={false}
-                      context={{} as never}
-                      onChange={() => undefined}
-                    />
-                  </div>
-                ) : null}
-                {finishing === a.id ? (
-                  <div className="grid gap-2">
-                    <Textarea
-                      autoFocus
-                      aria-label={t("activity.feedback")}
-                      placeholder={t("activity.feedback")}
-                      value={feedback}
-                      onChange={(e) => setFeedback(e.target.value)}
-                    />
-                    <div className="flex gap-2">
-                      <Button size="sm" onClick={() => act(() => activity.markDone(a.id, feedback))}>
-                        <Check aria-hidden />
-                        {t("activity.done")}
-                      </Button>
-                      <Button size="sm" variant="ghost" onClick={() => setFinishing(undefined)}>
-                        {t("cancel")}
-                      </Button>
-                    </div>
-                  </div>
-                ) : a.state !== "done" ? (
-                  <div className="flex flex-wrap gap-2">
-                    <Button
-                      size="sm"
-                      variant="secondary"
-                      onClick={() => {
-                        setFeedback("");
-                        setFinishing(a.id);
-                      }}
-                    >
-                      <Check aria-hidden />
-                      {t("activity.markDone")}
-                    </Button>
-                    {a.canWrite ? (
-                      <>
-                        <Button size="sm" variant="ghost" onClick={() => onEdit(a.id)}>
-                          <Pencil aria-hidden />
-                          {t("activity.edit")}
-                        </Button>
-                        <Button size="sm" variant="ghost" onClick={() => act(() => activity.cancel(a.id))}>
-                          <X aria-hidden />
-                          {t("activity.cancel")}
-                        </Button>
-                      </>
-                    ) : null}
-                  </div>
-                ) : null}
-              </li>
-            ))}
-          </ul>
+          <ActivityList
+            items={items}
+            onDone={(id, feedback) => act(() => activity.markDone(id, feedback))}
+            onEdit={onEdit}
+            onCancel={(id) => act(() => activity.cancel(id))}
+          />
         )}
       </DialogContent>
     </Dialog>

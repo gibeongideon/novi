@@ -18,6 +18,7 @@ import { CheckboxesField, TagsField } from "./TagsField.js";
 import { TaxTotalsField } from "./TaxTotalsField.js";
 import { EmailField, MultilineField, PhoneField, TextField, UrlField } from "./TextField.js";
 
+export * from "./ActivityList.js";
 export type * from "./contract.js";
 export { localInputToUtc, utcToLocalInput } from "./DateField.js";
 export { FallbackField } from "./FallbackField.js";

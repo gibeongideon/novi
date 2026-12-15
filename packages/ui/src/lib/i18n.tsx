@@ -365,6 +365,8 @@ export const en = {
   "chatter.older": "Show older messages",
   "chatter.write": "Write",
   "chatter.sendMessage": "Send message",
+  "chatter.activity": "Activity",
+  "chatter.planned": "Planned activities",
   "chatter.logNote": "Log note",
   "chatter.messagePlaceholder": "Write to the followers… (@ to mention someone)",
   "chatter.notePlaceholder": "Log an internal note… (@ to mention someone)",

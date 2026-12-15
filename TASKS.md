@@ -707,7 +707,7 @@ This is the complete, tickable list of everything that needs to be built. Each p
 **Done when:** KPI values match Odoo reporting for the same period.
 
 ### P4.7 Customers (contacts)
-- [ ] P4.7.1 Customer 360 page: info, sales, invoices, open activities, chatter
+- [x] P4.7.1 Customer 360 page: info, sales, invoices, open activities, chatter *(Odoo's contact form, generic: details, smart buttons for sales, invoiced, opportunities, meetings; the chatter now lists planned activities (mark done, edit, cancel) and plans one with Odoo's wizard, for every record; D-67)*
 
 **Done when:** the customer page shows the complete picture from Odoo data.
 
