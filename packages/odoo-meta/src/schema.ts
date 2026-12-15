@@ -129,6 +129,11 @@ export interface ChatterNode extends Modifiers {
   type: "chatter";
 }
 
+/** Odoo's `<div class="o_attachment_preview"/>`: show the record's main attachment beside the form. */
+export interface AttachmentPreviewNode extends Modifiers {
+  type: "attachmentPreview";
+}
+
 /** Settings screens (`res.config.settings`): app → block → setting. */
 export interface SettingsNode extends Modifiers {
   type: "app" | "block" | "setting";
@@ -167,6 +172,7 @@ export type FormNode =
   | SeparatorNode
   | WidgetNode
   | ChatterNode
+  | AttachmentPreviewNode
   | SettingsNode
   | MarkupNode
   | TextNode;

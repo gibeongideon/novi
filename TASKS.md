@@ -728,11 +728,11 @@ This is the complete, tickable list of everything that needs to be built. Each p
 
 **Goal:** accountants can do their daily work, with figures identical to Odoo.
 
-### P5.1 Invoice / bill editor
-- [ ] P5.1.1 Customer invoice, vendor bill, credit note layouts
-- [ ] P5.1.2 Lines with accounts, analytic distribution, taxes; journal items tab
-- [ ] P5.1.3 Post, reset to draft, cancel, add credit note, send & print
-- [ ] P5.1.4 Bill upload with PDF side-by-side (attachment preview)
+### P5.1 Invoice / bill editor `[x]`
+- [x] P5.1.1 Customer invoice, vendor bill, credit note layouts *(Odoo's account.move form, generic, per move type)*
+- [x] P5.1.2 Lines with accounts, analytic distribution, taxes; journal items tab *(totals equal Odoo's stored totals; posted journal items balance and carry them: invoice.contract.test.ts)*
+- [x] P5.1.3 Post, reset to draft, cancel, add credit note, send & print *(the form's own buttons and wizards: reversal, Send & Print)*
+- [x] P5.1.4 Bill upload with PDF side-by-side (attachment preview) *(Odoo's `o_attachment_preview` slot: the main attachment beside the form, half the width, when the arch shows it; D-71)*
 
 **Done when:** invoice totals and journal entries are identical to Odoo.
 

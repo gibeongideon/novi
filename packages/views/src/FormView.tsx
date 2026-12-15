@@ -111,9 +111,16 @@ export function FormView({
   useModel(record);
   const invalid = new Set(showErrors ? record.invalidFields() : []);
   const hasChatter = !!chatter && schema.children.some((n) => n.type === "chatter");
+  // a document beside the form (a bill's PDF): the two share the width, as in Odoo
+  const wide = hasChatter && showsAttachmentPreview(record, schema);
   return (
     <FormCtx.Provider value={{ record, invalid, showErrors, onButton, onSave, onError, readonly, actionId }}>
-      <div className={cn("grid gap-4", hasChatter && "xl:grid-cols-[minmax(0,1fr)_20rem]")}>
+      <div
+        className={cn(
+          "grid gap-4",
+          hasChatter && (wide ? "xl:grid-cols-2" : "xl:grid-cols-[minmax(0,1fr)_20rem]"),
+        )}
+      >
         <div className="grid min-w-0 content-start gap-4">
           <Nodes nodes={schema.children} />
         </div>
@@ -125,6 +132,14 @@ export function FormView({
       </div>
     </FormCtx.Provider>
   );
+}
+
+/** The form asks to show the record's main attachment beside it (Odoo's `o_attachment_preview`, visible). */
+export function showsAttachmentPreview(
+  record: OdooRecord,
+  schema = record.config.schema as FormSchema,
+): boolean {
+  return schema.children.some((n) => n.type === "attachmentPreview" && !record.isInvisible(n));
 }
 
 function Nodes({ nodes }: { nodes: readonly FormNode[] }) {
@@ -209,7 +224,8 @@ function NodeContent({ node }: { node: FormNode }): ReactNode {
         </Badge>
       ) : null;
     case "chatter":
-      return null; // the chatter slot sits beside the sheet (FormView)
+    case "attachmentPreview":
+      return null; // the chatter slot sits beside the sheet, the preview in it (FormView)
     case "app":
     case "block":
     case "setting":

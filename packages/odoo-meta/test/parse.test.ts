@@ -115,6 +115,13 @@ describe("form", () => {
     expect(notebook).toMatchObject({ type: "field", name: "tag_ids", invisible: true }); // helper field kept beside the notebook
   });
 
+  it("reads Odoo's attachment preview slot with its condition (P5.1.4)", () => {
+    const f = parse(
+      `<form><sheet/><div class="o_attachment_preview" invisible="state != 'draft'"/><chatter/></form>`,
+    ) as FormSchema;
+    expect(f.children[1]).toEqual({ type: "attachmentPreview", invisible: "state != 'draft'" });
+  });
+
   it("parses x2many inline views against the related model", () => {
     const nb = (s.children[1] as { children: Record<string, unknown>[] }).children[4] as {
       pages: { children: { views: { list: ListSchema } }[] }[];

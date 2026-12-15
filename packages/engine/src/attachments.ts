@@ -22,6 +22,8 @@ export interface Attachment {
 
 export interface RecordAttachments {
   attachments: Attachment[];
+  /** Odoo's main attachment (the document a bill was made from: a PDF first, else an image). */
+  main?: number;
   /** The user may add and remove files here (Odoo's `hasWriteAccess` / `canPostOnReadonly`). */
   canEdit: boolean;
 }
@@ -74,6 +76,7 @@ export async function loadAttachments(
       attachments?: number[];
       hasWriteAccess?: boolean;
       canPostOnReadonly?: boolean;
+      message_main_attachment_id?: number | false;
     }[];
     "ir.attachment"?: RawAttachment[];
   }>("/mail/store", {
@@ -87,6 +90,7 @@ export async function loadAttachments(
       return a ? [toAttachment(a)] : [];
     }),
     canEdit: !!(thread?.hasWriteAccess || thread?.canPostOnReadonly),
+    main: thread?.message_main_attachment_id || undefined,
   };
 }
 

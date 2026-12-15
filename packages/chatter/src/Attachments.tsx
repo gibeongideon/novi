@@ -29,12 +29,14 @@ import { type DragEvent, useEffect, useRef, useState } from "react";
 export interface AttachmentsProps {
   model: string;
   id: number;
+  /** Show the main document itself (the form asks: Odoo's `o_attachment_preview`, P5.1.4). */
+  showMain?: boolean;
   onError(error: unknown): void;
 }
 
 const ICON = { image: FileImage, pdf: FileText, text: FileText, video: File } as const;
 
-export function Attachments({ model, id, onError }: AttachmentsProps) {
+export function Attachments({ model, id, showMain, onError }: AttachmentsProps) {
   const t = useT();
   const fmt = useFormat();
   const io = useFileTransport();
@@ -131,6 +133,7 @@ export function Attachments({ model, id, onError }: AttachmentsProps) {
           </>
         ) : null}
       </div>
+      {showMain && data ? <MainDocument data={data} /> : null}
       {unavailable ? (
         <p className="text-sm text-text-muted">{t("attachments.unavailable")}</p>
       ) : !data ? (
@@ -250,5 +253,26 @@ function Preview({ attachment: a, onClose }: { attachment: Attachment; onClose()
         )}
       </DialogContent>
     </Dialog>
+  );
+}
+
+/**
+ * The record's main document, shown in place: Odoo's main attachment, or (just uploaded, before
+ * Odoo is asked again) the first PDF, else image, as Odoo chooses it.
+ */
+function MainDocument({ data }: { data: RecordAttachments }) {
+  const shown =
+    data.attachments.find((a) => a.id === data.main && (a.preview === "pdf" || a.preview === "image")) ??
+    data.attachments.find((a) => a.preview === "pdf") ??
+    data.attachments.find((a) => a.preview === "image");
+  if (!shown) return null;
+  return shown.preview === "image" ? (
+    <img src={shown.url} alt={shown.name} className="max-h-[80vh] w-full rounded-md object-contain" />
+  ) : (
+    <iframe
+      title={shown.name}
+      src={shown.url}
+      className="h-[80vh] w-full rounded-md border border-border bg-surface"
+    />
   );
 }

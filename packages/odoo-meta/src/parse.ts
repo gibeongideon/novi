@@ -301,6 +301,10 @@ function parseForm(nodes: XmlElement["children"], c: Ctx): FormNode[] {
         break;
       default: {
         const cls = classes(n);
+        if (cls.includes("o_attachment_preview")) {
+          out.push(clean({ type: "attachmentPreview", ...modifiers(a) } as FormNode));
+          break;
+        }
         // Bootstrap rows lay their children side by side too (a `d-flex` that isn't a column)
         const bsRow =
           cls.includes("row") || (cls.some((k) => /^d-(\w+-)?flex$/.test(k)) && !cls.includes("flex-column"));

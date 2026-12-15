@@ -24,7 +24,7 @@ import {
   toast,
   useT,
 } from "@novi/ui";
-import { findViewOverride, type FormOverrideProps, FormView } from "@novi/views";
+import { findViewOverride, type FormOverrideProps, FormView, showsAttachmentPreview } from "@novi/views";
 import { type ComponentType, useCallback, useEffect, useReducer, useState } from "react";
 import { useBlocker, useLocation, useNavigate } from "react-router-dom";
 
@@ -269,6 +269,7 @@ export function FormPage({
                   model={record.config.model}
                   id={record.id}
                   version={chatterVersion}
+                  showMain={showsAttachmentPreview(record)}
                   onAction={(a) => void runner.guard(() => am.resolve(a))}
                   onError={(e) => void runner.guard(() => Promise.reject(e))}
                 />
@@ -303,18 +304,20 @@ function ChatterSlot({
   model,
   id,
   version,
+  showMain,
   onAction,
   onError,
 }: {
   model: string;
   id: number;
   version: number;
+  showMain: boolean;
   onAction(action: RawAction): void;
   onError(error: unknown): void;
 }) {
   return (
     <div className="grid gap-4">
-      <Attachments model={model} id={id} onError={onError} />
+      <Attachments model={model} id={id} showMain={showMain} onError={onError} />
       <Chatter model={model} id={id} version={version} onAction={onAction} onError={onError} />
     </div>
   );
