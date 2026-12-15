@@ -687,7 +687,7 @@ This is the complete, tickable list of everything that needs to be built. Each p
 - [x] P4.4.1 Lines editor: product search, quantity, UoM, price, discount, taxes, subtotal (keyboard-first) *(generic line editor: one row edited at a time, focus in it, Escape leaves; Odoo 20's `sol_label_text` = product search; D-63)*
 - [x] P4.4.2 Sections and notes, reordering *(Add Section/Note from the list controls; drag by the handle renumbers `sequence`, for every line list)*
 - [x] P4.4.3 Optional products, pricelist and currency *(pricelist/currency as the arch shows them (with the Pricelists setting); optional sections shown, marking a section optional not yet: P4.4.5)*
-- [ ] P4.4.5 Mark a section optional (Odoo 20 sets the read-only `is_optional` from its section menu) *(found in P4.4.3)*
+- [x] P4.4.5 Mark a section optional (Odoo 20 sets the read-only `is_optional` from its section menu) *(found in P4.4.3)* *(an Optional toggle on section rows wherever the line list declares `is_optional`: its product lines go to quantity 0 and back to at least 1, as Odoo's client; D-69)*
 - [x] P4.4.4 Live totals panel (untaxed, taxes, total) driven by onchange *(Odoo's `tax_totals`; 20 quotations equal Odoo to the cent before and after saving, quotation.contract.test.ts)*
 
 **Done when:** totals equal Odoo exactly on 20 test quotations.
@@ -719,7 +719,7 @@ This is the complete, tickable list of everything that needs to be built. Each p
 
 ### Phase 4 Gate
 - [ ] Odoo Enterprise hosting licence and per-tenant cost confirmed (ex-P0.12) before the pilot customer goes live (D-20)
-- [ ] E2E green
+- [x] E2E green *(P4.8.1, e2e.contract.test.ts in `pnpm verify`)*
 - [ ] Pilot tenant UAT signed off
 
 ---

@@ -110,6 +110,28 @@ export class X2ManyList extends Observable {
    * sequence field from the lowest current value, as Odoo's client does; only changed lines get
    * an UPDATE (or new values) on save.
    */
+  /**
+   * Odoo 20's optional section (`is_optional`, sale_management): its product lines are offered,
+   * not sold, so their quantity goes to 0; made required again, they come back to at least 1.
+   * Its subsections can't stay collapsed. The lines are the section's, up to the next section.
+   */
+  toggleOptional(section: OdooRecord): void {
+    const optional = !section.values.is_optional;
+    section.update({ is_optional: optional });
+    const at = this.records.indexOf(section);
+    for (const line of this.records.slice(at + 1)) {
+      const type = line.values.display_type;
+      if (type === "line_section") break;
+      if (!type) line.update({ product_uom_qty: optional ? 0 : Number(line.values.product_uom_qty) || 1 });
+      else if (type === "line_subsection" && optional) {
+        const open = Object.fromEntries(
+          ["collapse_composition", "collapse_prices"].filter((f) => f in line.values).map((f) => [f, false]),
+        );
+        if (Object.keys(open).length) line.update(open);
+      }
+    }
+  }
+
   move(line: OdooRecord, toIndex: number, field = "sequence"): void {
     const rest = this.records.filter((r) => r !== line);
     rest.splice(Math.max(0, Math.min(toIndex, rest.length)), 0, line);

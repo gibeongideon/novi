@@ -275,6 +275,7 @@ export const en = {
   discussion: "Discussion",
   product: "Product",
   dragLine: "Drag to reorder",
+  optionalSection: "Optional",
   "pivot.measures": "Measures",
   "analysis.count": "Count",
   "pivot.swap": "Swap rows and columns",

@@ -554,7 +554,24 @@ function Lines({ node }: { node: FieldNode }) {
                       </td>
                     );
                   })}
-                  <td className="px-1 py-1 align-top">
+                  <td className="whitespace-nowrap px-1 py-1 align-top">
+                    {/* Odoo 20's optional section (D-69): its lines are offered, not sold */}
+                    {line.values.display_type === "line_section" &&
+                    "is_optional" in sub!.fields &&
+                    (!readonly || line.values.is_optional) ? (
+                      <Button
+                        variant={line.values.is_optional ? "secondary" : "ghost"}
+                        size="sm"
+                        disabled={readonly}
+                        aria-pressed={!!line.values.is_optional}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          list.toggleOptional(line);
+                        }}
+                      >
+                        {t("optionalSection")}
+                      </Button>
+                    ) : null}
                     {canDelete ? (
                       <Button
                         variant="ghost"

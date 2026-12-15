@@ -153,4 +153,76 @@ describe.runIf(odooUp)("P4.5 sales flows, live", () => {
       await t.call(model, "unlink", { ids: [id] });
     }
   });
+
+  it(
+    "makes a section optional: its lines offered at 0, then back (P4.4.5)",
+    { timeout: 60_000 },
+    async () => {
+      const t = await session("admin");
+      const { rpc, form } = await viewFlow(t);
+      const company = ((await t.getSessionInfo()).user_companies as { current_company: number })
+        .current_company;
+      const mine = ["company_id", "in", [false, company]];
+      const [partner] = await t.call<{ id: number; display_name: string }[]>("res.partner", "search_read", {
+        kwargs: { domain: [["is_company", "=", true], mine], fields: ["display_name"], limit: 1 },
+      });
+      const [product] = await t.call<{ id: number; display_name: string }[]>(
+        "product.product",
+        "search_read",
+        {
+          kwargs: {
+            domain: [["sale_ok", "=", true], ["list_price", ">", 0], mine],
+            fields: ["display_name"],
+            limit: 1,
+          },
+        },
+      );
+      const order = await OdooRecord.createWithDefaults(rpc, await form("sale.order"));
+      order.update({ partner_id: partner });
+      await order.idle();
+      const lines = order.list("order_line");
+      const section = await lines.addWithDefaults({ display_type: "line_section" });
+      section.update({ name: "Extras" });
+      const line = await lines.addWithDefaults();
+      line.update({ product_id: product });
+      await order.idle();
+      line.update({ product_uom_qty: 2 });
+      await order.idle();
+      expect(await order.save()).toBe(true);
+      try {
+        order.list("order_line").toggleOptional(order.list("order_line").records[0]!);
+        await order.idle();
+        expect(await order.save()).toBe(true);
+        const read = () =>
+          t.call<{ display_type: string | false; is_optional: boolean; product_uom_qty: number }[]>(
+            "sale.order.line",
+            "search_read",
+            {
+              kwargs: {
+                domain: [["order_id", "=", order.id!]],
+                fields: ["display_type", "is_optional", "product_uom_qty"],
+                order: "sequence, id",
+              },
+            },
+          );
+        let stored = await read();
+        expect(stored[0]).toMatchObject({ display_type: "line_section", is_optional: true });
+        expect(stored[1]!.product_uom_qty).toBe(0);
+        const [{ amount_untaxed }] = await t.call<[{ amount_untaxed: number }]>("sale.order", "read", {
+          ids: [order.id!],
+          kwargs: { fields: ["amount_untaxed"] },
+        });
+        expect(amount_untaxed).toBe(0);
+
+        order.list("order_line").toggleOptional(order.list("order_line").records[0]!);
+        await order.idle();
+        expect(await order.save()).toBe(true);
+        stored = await read();
+        expect(stored[0]!.is_optional).toBe(false);
+        expect(stored[1]!.product_uom_qty).toBe(1);
+      } finally {
+        await t.call("sale.order", "unlink", { ids: [order.id!] });
+      }
+    },
+  );
 });

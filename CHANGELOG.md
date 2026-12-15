@@ -7,6 +7,7 @@ Format: `- [TaskID] Short description (author)` under a dated heading. Group ent
 ## Unreleased
 
 ### 2026-12-15
+- [P4.4.5] Quotation sections can be marked Optional: their products are offered to the customer at quantity 0 and left out of the total until chosen.
 - [P4.8.1] An automatic check now runs the whole sales cycle against Odoo on every verify: lead, opportunity, quotation, email, confirmation and a posted invoice.
 - [P4.7] Every record's discussion now shows its planned activities: mark them done with a note, edit or cancel them, or plan a new one with the Activity button. A customer's page shows their details, sales, invoices, opportunities, activities and discussion together.
 - [P4.6] Sales overview in the Sales and CRM apps: revenue, orders, average order, quotations to follow up, pipeline value and win rate for this month, quarter or year, with revenue by month and top customers and products. Click any figure or bar to see its records. Choose what shows with Customise.

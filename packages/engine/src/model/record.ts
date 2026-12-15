@@ -442,13 +442,19 @@ export class OdooRecord extends Observable {
 
   private async runOnchange(fieldNames: string[]): Promise<void> {
     const sentAt = this.edits;
+    const values = this.onchangeValues();
+    // Odoo reads every changed field from the values: a line list whose lines settled back to
+    // what was read (no commands left) is still sent, empty
+    for (const name of fieldNames)
+      if (!(name in values) && this.x2many.has(name))
+        values[name] = this.x2many.get(name)!.commands("onchange");
     const result = await this.rpc<{ value?: Values; warning?: OnchangeWarning }>(
       this.config.model,
       "onchange",
       {
         ids: this.id ? [this.id] : [],
         kwargs: {
-          values: this.onchangeValues(),
+          values,
           field_names: fieldNames,
           fields_spec: this.config.spec,
           context: this.onchangeContext(fieldNames),
