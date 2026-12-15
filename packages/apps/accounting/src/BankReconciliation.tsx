@@ -4,6 +4,7 @@
  * first, as Odoo orders them), put it on the receivable or payable, book it to any account, or apply one of
  * the company's rules. A reconciled line shows what it matched and can be undone or marked
  * reviewed. Every change is Odoo's own statement-line method; the page only reads again.
+ * A statement file (CSV, Excel) comes in by Odoo's own import, into the chosen bank account.
  */
 import {
   applyReconcileModel,
@@ -24,8 +25,19 @@ import {
   useFormat,
 } from "@novi/engine";
 import type { PyValue } from "@novi/odoo-expr";
-import { Badge, Button, cn, Combobox, type ComboboxOption, Input, Select, Skeleton, useT } from "@novi/ui";
-import type { PageProps } from "@novi/views";
+import {
+  Badge,
+  Button,
+  cn,
+  Combobox,
+  type ComboboxOption,
+  Input,
+  Select,
+  Skeleton,
+  toast,
+  useT,
+} from "@novi/ui";
+import { ImportDialog, type PageProps } from "@novi/views";
 import { useEffect, useState } from "react";
 
 type Journal = { id: number; name: string };
@@ -48,6 +60,7 @@ export function BankReconciliation({ onError }: PageProps) {
   const [openOnly, setOpenOnly] = useState(true);
   const [lines, setLines] = useState<StatementLine[]>();
   const [selected, setSelected] = useState<number>();
+  const [importing, setImporting] = useState(false);
 
   useEffect(() => {
     rpc<Journal[]>("account.journal", "search_read", {
@@ -102,7 +115,23 @@ export function BankReconciliation({ onError }: PageProps) {
             {t("bank.all")}
           </Button>
         </div>
+        <Button size="sm" className="ml-auto" disabled={!journal} onClick={() => setImporting(true)}>
+          {t("import.button")}
+        </Button>
       </div>
+      {importing && journal ? (
+        <ImportDialog
+          model="account.bank.statement.line"
+          context={{ default_journal_id: journal }}
+          onClose={() => setImporting(false)}
+          onDone={(ids) => {
+            setImporting(false);
+            toast.success(t("import.done", { n: ids.length }));
+            reload();
+          }}
+          onError={onError}
+        />
+      ) : null}
       {!lines ? (
         <Skeleton className="h-40" />
       ) : !lines.length ? (

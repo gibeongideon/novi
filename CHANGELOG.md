@@ -7,6 +7,7 @@ Format: `- [TaskID] Short description (author)` under a dated heading. Group ent
 ## Unreleased
 
 ### 2026-12-15
+- [P5.3.4] Import a bank statement file (CSV or spreadsheet) straight into the chosen bank account from the reconciliation page.
 - [P5.3] Bank reconciliation page: a bank account's statement lines; match a line with open invoices, bills or payments, set its partner, put it on receivable or payable or any account, apply the company's rules, undo, mark reviewed — all by Odoo's own methods.
 - [P5.2] Payments: pay an invoice in full or in part, pay several invoices at once, settle a small difference as a write-off, and apply a customer's open credit to an invoice (or undo it), all with Odoo's own wizard and rules.
 - [P5.1] Invoices, bills and credit notes: build, post, reset, cancel, credit and send them with Odoo's own figures. A draft bill shows its uploaded PDF beside the form.
