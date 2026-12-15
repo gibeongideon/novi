@@ -712,7 +712,7 @@ This is the complete, tickable list of everything that needs to be built. Each p
 **Done when:** the customer page shows the complete picture from Odoo data.
 
 ### P4.8 Testing & UAT
-- [ ] P4.8.1 E2E: lead → opportunity → quotation → confirmed order → invoice
+- [x] P4.8.1 E2E: lead → opportunity → quotation → confirmed order → invoice *(one live chain through the screens' own view loading, buttons, ActionManager and wizards, to a posted invoice equal to the order (e2e.contract.test.ts); no browser driver added, D-68)*
 - [ ] P4.8.2 UAT with pilot sales users; record feedback as subtasks
 
 **Done when:** UAT is signed off.
