@@ -112,7 +112,7 @@ export function AccountReport({ action, context, onAction, onError }: ClientActi
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-2">
-        <ReportFilters options={options} busy={busy === "filters"} onChange={refilter} />
+        <ReportFilters rpc={rpc} options={options} busy={busy === "filters"} onChange={refilter} />
         <div className="ml-auto flex gap-2">
           {reportExports(options).map((b) => (
             <Button

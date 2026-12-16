@@ -21,6 +21,9 @@ export type ReportOptions = Record<string, unknown> & {
   unfolded_lines?: string[];
   all_entries?: boolean;
   hide_0_lines?: boolean;
+  /** Analytic columns (Odoo 20's analytic group-by): accounts and plans chosen. */
+  analytic_accounts_groupby?: number[];
+  analytic_plans_groupby?: number[];
   buttons?: ReportButton[];
 };
 
@@ -203,4 +206,29 @@ export function auditCell(rpc: Rpc, options: ReportOptions, line: ReportLine, ce
 /** A line's menu entry (the account's general ledger, the journal entry…): Odoo's action. */
 export function caretAction(rpc: Rpc, options: ReportOptions, line: ReportLine, option: CaretOption) {
   return dispatch(rpc, options, option.action, { line_id: line.id, action_param: option.action_param });
+}
+
+export interface AnalyticChoices {
+  plans: { id: number; name: string }[];
+  accounts: { id: number; name: string; plan: string }[];
+}
+
+/** The analytic plans and accounts a report can add columns for (P5.4.6), by name. */
+export async function analyticChoices(rpc: Rpc, limit = 200): Promise<AnalyticChoices> {
+  const [plans, accounts] = await Promise.all([
+    rpc<{ id: number; name: string }[]>("account.analytic.plan", "search_read", {
+      kwargs: { domain: [], fields: ["name"], order: "name" },
+    }),
+    rpc<{ id: number; name: string; plan_id: [number, string] | false }[]>(
+      "account.analytic.account",
+      "search_read",
+      {
+        kwargs: { domain: [], fields: ["name", "plan_id"], order: "name", limit },
+      },
+    ),
+  ]);
+  return {
+    plans,
+    accounts: accounts.map((a) => ({ id: a.id, name: a.name, plan: a.plan_id ? a.plan_id[1] : "" })),
+  };
 }

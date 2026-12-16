@@ -750,13 +750,13 @@ This is the complete, tickable list of everything that needs to be built. Each p
 
 **Done when:** a month of demo statements can be reconciled entirely in NOVI.
 
-### P5.4 Financial reports [~]
+### P5.4 Financial reports [x]
 - [x] P5.4.1 Generic `account.report` renderer using its RPC methods (lines, unfold, options)
 - [x] P5.4.2 Balance sheet, P&L, cash flow, general ledger, trial balance, aged receivable/payable, tax report
 - [x] P5.4.3 Filters: dates, comparison, journals, analytic, multi-company (analytic split out to P5.4.6; companies follow the company switcher)
 - [x] P5.4.4 Export PDF/XLSX via Odoo's report export methods
 - [x] P5.4.5 Drill-down to journal items
-- [ ] P5.4.6 Analytic accounts filter (reports that show it)
+- [x] P5.4.6 Analytic accounts filter (reports that show it): Odoo 20's analytic group-by, a column per plan or account
 
 **Done when:** every report's figures match Odoo to the cent.
 

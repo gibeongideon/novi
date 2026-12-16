@@ -4,6 +4,7 @@
  * report methods, forwarding to its variant; a section unfolds into lines that add up to it.
  */
 import {
+  analyticChoices,
   auditCell,
   caretAction,
   downloadAccountReport,
@@ -193,6 +194,60 @@ describe.runIf(odooUp)("P5.4 accounting reports, live", () => {
       );
       expect(ledger.type).toBe("ir.actions.client");
       expect(ledger.tag).toBe("account_report");
+    },
+  );
+
+  it(
+    "adds analytic columns for chosen plans and accounts (Odoo 20's analytic group-by)",
+    { timeout: 90_000 },
+    async () => {
+      const t = await session("admin");
+      const rpc = ((model, method, call) => t.call(model, method, call)) as Rpc;
+      // the filter is for users with analytic accounting: given for this test, taken back after
+      const [{ res_id: group }] = await t.call<[{ res_id: number }]>("ir.model.data", "search_read", {
+        kwargs: {
+          domain: [
+            ["module", "=", "analytic"],
+            ["name", "=", "group_analytic_accounting"],
+          ],
+          fields: ["res_id"],
+        },
+      });
+      const uid = (await t.getSessionInfo()).uid as number;
+      const [{ group_ids }] = await t.call<[{ group_ids: number[] }]>("res.users", "read", {
+        ids: [uid],
+        kwargs: { fields: ["group_ids"] },
+      });
+      const had = group_ids.includes(group);
+      if (!had)
+        await t.call("res.users", "write", { ids: [uid], kwargs: { vals: { group_ids: [[4, group]] } } });
+      try {
+        const [pl] = await t.call<{ id: number }[]>("account.report", "search_read", {
+          kwargs: {
+            domain: [
+              ["name", "=", "Profit and Loss"],
+              ["root_report_id", "=", false],
+            ],
+            fields: ["id"],
+          },
+        });
+        const report = await openReport(rpc, pl!.id);
+        expect(report.options.filters?.show_analytic_groupby).toBe(true);
+        const { plans, accounts } = await analyticChoices(rpc);
+        expect(plans.length && accounts.length).toBeTruthy();
+        const r = await refilterReport(rpc, pl!.id, report.options, {
+          analytic_accounts_groupby: [accounts[0]!.id],
+          analytic_plans_groupby: [plans[0]!.id],
+        });
+        // a column per plan and account, then the total, which is the report without them
+        const headers = r.options.column_headers!.at(-1)!.map((h) => h.name);
+        expect(headers).toEqual([plans[0]!.name, accounts[0]!.name, expect.any(String)]);
+        expect(r.lines[0]!.columns.length).toBe(3);
+        expect(r.lines[0]!.columns[2]!.no_format).toEqual(report.lines[0]!.columns[0]!.no_format);
+      } finally {
+        if (!had)
+          await t.call("res.users", "write", { ids: [uid], kwargs: { vals: { group_ids: [[3, group]] } } });
+      }
     },
   );
 });

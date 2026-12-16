@@ -3,12 +3,20 @@
  * report shows (`filters.show_*`, its periods, its journals) appears. Each change is a partial
  * options object; the report reopens from it.
  */
-import { type ReportOptions, shiftPeriod } from "@novi/engine";
+import {
+  type AnalyticChoices,
+  analyticChoices,
+  type ReportOptions,
+  type Rpc,
+  shiftPeriod,
+} from "@novi/engine";
 import {
   Button,
   DropdownMenu,
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
   Input,
   Select,
@@ -25,10 +33,12 @@ const COMPARISON_LABEL = {
 } as const;
 
 export function ReportFilters({
+  rpc,
   options,
   busy,
   onChange,
 }: {
+  rpc: Rpc;
   options: ReportOptions;
   busy: boolean;
   onChange(changes: Record<string, unknown>): void;
@@ -158,6 +168,9 @@ export function ReportFilters({
           )}
         </>
       )}
+      {!!show.show_analytic_groupby && (
+        <AnalyticGroupBy rpc={rpc} options={options} busy={busy} onChange={onChange} />
+      )}
       {hasOptions && (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -201,5 +214,67 @@ export function ReportFilters({
         </DropdownMenu>
       )}
     </div>
+  );
+}
+
+/** Analytic columns (Odoo 20's analytic group-by): one column per chosen plan or account. */
+function AnalyticGroupBy({
+  rpc,
+  options,
+  busy,
+  onChange,
+}: {
+  rpc: Rpc;
+  options: ReportOptions;
+  busy: boolean;
+  onChange(changes: Record<string, unknown>): void;
+}) {
+  const t = useT();
+  const [choices, setChoices] = useState<AnalyticChoices>();
+  const plans = new Set(options.analytic_plans_groupby ?? []);
+  const accounts = new Set(options.analytic_accounts_groupby ?? []);
+  const toggle = (set: Set<number>, id: number, on: boolean) => {
+    const next = new Set(set);
+    if (on) next.add(id);
+    else next.delete(id);
+    return [...next];
+  };
+  return (
+    <DropdownMenu onOpenChange={(open) => open && !choices && void analyticChoices(rpc).then(setChoices)}>
+      <DropdownMenuTrigger asChild>
+        <Button size="sm" disabled={busy}>
+          {t("report.analytic")}
+          {plans.size + accounts.size ? ` (${plans.size + accounts.size})` : ""}
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent className="max-h-96 overflow-auto">
+        {choices?.plans.length ? <DropdownMenuLabel>{t("report.analyticPlans")}</DropdownMenuLabel> : null}
+        {choices?.plans.map((p) => (
+          <DropdownMenuCheckboxItem
+            key={`p${p.id}`}
+            checked={plans.has(p.id)}
+            onCheckedChange={(v) => onChange({ analytic_plans_groupby: toggle(plans, p.id, !!v) })}
+          >
+            {p.name}
+          </DropdownMenuCheckboxItem>
+        ))}
+        {choices?.accounts.length ? (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuLabel>{t("report.analyticAccounts")}</DropdownMenuLabel>
+          </>
+        ) : null}
+        {choices?.accounts.map((a) => (
+          <DropdownMenuCheckboxItem
+            key={`a${a.id}`}
+            checked={accounts.has(a.id)}
+            onCheckedChange={(v) => onChange({ analytic_accounts_groupby: toggle(accounts, a.id, !!v) })}
+          >
+            {a.name}
+            {a.plan && <span className="ml-2 text-text-muted">{a.plan}</span>}
+          </DropdownMenuCheckboxItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
