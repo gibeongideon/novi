@@ -743,7 +743,12 @@ function LineCell({
 /** A button of the view; with stat fields inside, a smart-button chip (count + label). */
 function ActionButton({ node }: { node: ButtonNode }) {
   const { onButton } = useForm();
+  const t = useT();
   const stat = node.children?.length;
+  // Odoo labels a dialog's save and cancel buttons itself when the view gives no text
+  const label =
+    node.string ??
+    (node.special === "cancel" ? t("discard") : node.special === "save" ? t("save") : node.name);
   return (
     <Button
       type="button"
@@ -753,7 +758,7 @@ function ActionButton({ node }: { node: ButtonNode }) {
       className={stat ? "h-auto min-h-8 py-1" : undefined}
       onClick={() => onButton(node)}
     >
-      {stat ? <StatContent nodes={node.children!} /> : (node.string ?? node.name)}
+      {stat ? <StatContent nodes={node.children!} /> : label}
     </Button>
   );
 }

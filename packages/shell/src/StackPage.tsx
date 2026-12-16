@@ -5,6 +5,7 @@ import { useLocation } from "react-router-dom";
 import { ActionPage } from "./ActionPage";
 import { FormPage } from "./FormPage";
 import type { Crumb } from "./PageTitle";
+import { WizardPage } from "./WizardPage";
 
 /**
  * An action stack from the URL (P2.10.12): `/action/12/42/action/30` is the list of action 12,
@@ -36,6 +37,8 @@ export function StackPage() {
   const a = action.data;
   const base = encodeStack([...stack.slice(0, -1), { action: last.action }]);
   const formOnly = a && a.views.every(([, type]) => type === "form"); // nothing but a form (settings…)
+  // a wizard from a menu (Lock Dates…) is a dialog, as in Odoo
+  if (last.resId === undefined && a?.target === "new") return <WizardPage key={pathname} action={a} />;
   if (last.resId === undefined && formOnly)
     return (
       <FormPage key={pathname} actionId={last.action} resId={a.resId ?? "new"} trail={trail} base={base} />

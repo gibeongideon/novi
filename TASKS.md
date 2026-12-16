@@ -766,8 +766,8 @@ This is the complete, tickable list of everything that needs to be built. Each p
 
 **Done when:** manual journal entries post correctly.
 
-### P5.6 Period closing & lock dates
-- [ ] P5.6.1 Lock dates settings, tax return / closing flows (via Odoo actions)
+### P5.6 Period closing & lock dates [x]
+- [x] P5.6.1 Lock dates settings, tax return / closing flows (via Odoo actions)
 
 **Done when:** lock dates are enforced and shown.
 
