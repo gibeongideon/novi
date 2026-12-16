@@ -821,7 +821,7 @@ This is the complete, tickable list of everything that needs to be built. Each p
 **Done when:** stock quantities match Odoo after adjustments.
 
 ### P6.3 Replenishment
-- [ ] P6.3.1 Reordering rules list, replenishment report, order once / automate
+- [x] P6.3.1 Reordering rules list, replenishment report, order once / automate (Odoo's Replenishment list; icon buttons, stock widgets; replenishment.contract.test.ts, D-92)
 
 **Done when:** replenishment creates the expected RFQs.
 

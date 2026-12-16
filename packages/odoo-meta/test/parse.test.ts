@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  type ButtonNode,
   type FormSchema,
   type GraphSchema,
   type KanbanSchema,
@@ -135,6 +136,23 @@ describe("form", () => {
       children: [{ type: "field", name: "amount" }],
     });
     expect(f.children[1]!.type).not.toBe("button");
+  });
+
+  it("marks a button with an icon and no text as icon-only, its title kept (P6.3.1)", () => {
+    const l = parse(
+      `<list><field name="name"/><button name="info" type="object" icon="info" icon_class="text-warning" title="Details"/><button name="go" type="object" icon="east" string="Go"/></list>`,
+    ) as ListSchema;
+    expect(l.columns[1]).toMatchObject({
+      string: "Details",
+      icon: "info",
+      iconClass: "text-warning",
+      iconOnly: true,
+    });
+    expect((l.columns[2] as ButtonNode).iconOnly).toBeUndefined();
+    const spacer = parse(
+      `<list><button name="undo" type="object" icon="undo" title="-" class="disabled opacity-0" invisible="manual"/></list>`,
+    ) as ListSchema;
+    expect(spacer.columns[0]).toMatchObject({ invisible: true });
   });
 
   it("reads a field's digits from the view (P5.5.2)", () => {

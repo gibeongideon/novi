@@ -74,6 +74,10 @@ export interface ButtonNode extends Modifiers {
   special?: string;
   string?: string;
   icon?: string;
+  /** The icon's colour class (`text-warning`): a warning variant of the button. */
+  iconClass?: string;
+  /** The arch gives an icon and no text (`string`): shown as the icon, `string` holds the title. */
+  iconOnly?: boolean;
   help?: string;
   context?: string;
   confirm?: string;

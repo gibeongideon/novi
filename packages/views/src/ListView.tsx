@@ -37,6 +37,7 @@ import {
 } from "lucide-react";
 import { type ReactNode, useState } from "react";
 
+import { buttonIcon, isWarningIcon } from "./buttonIcons.js";
 import { columnTotals, TotalCell } from "./columnTotals.js";
 import { decorationClasses, decorationTone, holds } from "./decorations.js";
 import { fieldValue, RecordField } from "./RecordField.js";
@@ -117,6 +118,23 @@ export function ReadCell({
 }): ReactNode {
   if (holds(node.invisible, context)) return null;
   if (node.type === "button") {
+    const Icon = node.iconOnly ? buttonIcon(node.icon) : undefined;
+    if (Icon)
+      return (
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label={node.string ?? node.name}
+          title={node.help ?? node.string}
+          className={cn("size-8", isWarningIcon(node.icon, node.iconClass) && "text-warning")}
+          onClick={(e) => {
+            e.stopPropagation();
+            onButton?.(record, node);
+          }}
+        >
+          <Icon aria-hidden />
+        </Button>
+      );
     return (
       <Button
         variant={node.primary ? "primary" : "secondary"}

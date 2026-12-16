@@ -7,7 +7,7 @@ import { DateField, DateRangeField } from "./DateField.js";
 import { FallbackField } from "./FallbackField.js";
 import { HtmlField } from "./HtmlField.js";
 import { ImageField } from "./ImageField.js";
-import { Many2OneAvatarField, Many2OneField } from "./Many2OneField.js";
+import { ForcedPlaceholderField, Many2OneAvatarField, Many2OneField } from "./Many2OneField.js";
 import {
   CountedQuantityField,
   FloatTimeField,
@@ -81,6 +81,8 @@ fieldRegistry
   .register({ widget: "monetary", types: ["float", "monetary", "integer"], component: NumberField })
   .register({ widget: "float", types: ["float"], component: NumberField })
   .register({ widget: "counted_quantity_widget", types: ["float"], component: CountedQuantityField })
+  .register({ widget: "stock.max_qty_to_order", types: ["float"], component: NumberField })
+  .register({ widget: "stock.forced_placeholder", types: ["many2one"], component: ForcedPlaceholderField })
   .register({ widget: "upgrade_boolean", types: ["boolean"], component: BooleanField })
   .register({ widget: "res_partner_many2one", types: ["many2one"], component: Many2OneField })
   .register({ widget: "many2one_bank", types: ["many2one"], component: Many2OneField })

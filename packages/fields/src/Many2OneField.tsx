@@ -134,3 +134,15 @@ export function Many2OneAvatarField(props: FieldProps<M2O>) {
     </span>
   );
 }
+
+/**
+ * stock's `forced_placeholder` (replenishment's route and unit): when empty, the choice Odoo
+ * will make anyway (the record's `options.placeholder_field`, a name) shows in its place, muted.
+ */
+export function ForcedPlaceholderField(props: FieldProps<M2O>) {
+  const key = props.options.placeholder_field as string | undefined;
+  const fallback = key ? String(props.values?.[key] || "") : "";
+  const editing = props.mode === "edit" && !props.readonly;
+  if (!props.value && fallback && !editing) return <span className="text-text-muted">{fallback}</span>;
+  return <Many2OneField {...props} placeholder={fallback || props.placeholder} />;
+}

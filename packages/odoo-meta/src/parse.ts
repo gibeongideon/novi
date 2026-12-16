@@ -180,6 +180,9 @@ function buttonNode(el: XmlElement, c: Ctx): ButtonNode {
     special: a.special,
     string: a.string ?? a.title,
     icon: a.icon,
+    iconClass: a.icon_class,
+    // no text of its own: Odoo shows the icon, the title as its tooltip
+    iconOnly: (!a.string && !!a.icon) || undefined,
     help: a.help,
     context: a.context,
     confirm: a.confirm,
@@ -188,6 +191,8 @@ function buttonNode(el: XmlElement, c: Ctx): ButtonNode {
     always: a.display === "always" || undefined,
     children: children.length ? children : undefined,
     ...modifiers(a),
+    // a spacer Odoo hides by its class (keeps a column's width), never a button to press
+    ...(cls.includes("opacity-0") || cls.includes("d-none") ? { invisible: true } : {}),
   } as ButtonNode);
 }
 
