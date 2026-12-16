@@ -184,6 +184,7 @@ function buttonNode(el: XmlElement, c: Ctx): ButtonNode {
     confirm: a.confirm,
     primary: cls.includes("btn-primary") || cls.includes("oe_highlight") || undefined,
     hotkey: a["data-hotkey"],
+    always: a.display === "always" || undefined,
     children: children.length ? children : undefined,
     ...modifiers(a),
   } as ButtonNode);

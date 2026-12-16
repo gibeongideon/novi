@@ -10,25 +10,13 @@ import {
   useModel,
   useWindowAction,
 } from "@novi/engine";
-import type { ButtonNode } from "@novi/odoo-meta";
-import {
-  Badge,
-  Button,
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogTitle,
-  Pager,
-  Skeleton,
-  toast,
-  useT,
-} from "@novi/ui";
+import { Badge, Button, Pager, Skeleton, toast, useT } from "@novi/ui";
 import { findViewOverride, type FormOverrideProps, FormView, showsAttachmentPreview } from "@novi/views";
 import { type ComponentType, useCallback, useEffect, useReducer, useState } from "react";
 import { useBlocker, useLocation, useNavigate } from "react-router-dom";
 
 import { ActionMenus } from "./ActionMenus";
+import { useButtonConfirm } from "./ButtonConfirm";
 import { OnchangeWarningDialog, useOnchangeWarnings } from "./OnchangeWarning";
 import { PageError } from "./PageError";
 import { type Crumb, PageTitle } from "./PageTitle";
@@ -68,7 +56,6 @@ export function FormPage({
   const action = useWindowAction(actionId);
   const warnings = useOnchangeWarnings();
   const [showErrors, setShowErrors] = useState(false);
-  const [confirm, setConfirm] = useState<ButtonNode | null>(null);
 
   const a = action.data;
   const target: FormTarget | undefined =
@@ -140,12 +127,11 @@ export function FormPage({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per blocked navigation
   }, [blocker.state]);
 
-  const press = (button: ButtonNode) => {
-    if (button.confirm && !confirm) return setConfirm(button);
-    setConfirm(null);
+  const confirm = useButtonConfirm((button) => {
     if (record?.invalidFields().length) setShowErrors(true);
     void runner.guard(() => am.executeButton(record!, button));
-  };
+  });
+  const press = confirm.press;
 
   if (actionId !== undefined && action.isSuccess && !a) {
     // not a window action (a screen Odoo draws in JavaScript): no form to show
@@ -284,20 +270,7 @@ export function FormPage({
           />
         )}
 
-        <Dialog open={!!confirm} onOpenChange={(open) => !open && setConfirm(null)}>
-          <DialogContent size="sm">
-            <DialogTitle>{confirm?.string ?? t("confirm")}</DialogTitle>
-            <DialogDescription>{confirm?.confirm}</DialogDescription>
-            <DialogFooter>
-              <Button variant="ghost" onClick={() => setConfirm(null)}>
-                {t("cancel")}
-              </Button>
-              <Button variant="primary" onClick={() => confirm && press(confirm)}>
-                {t("ok")}
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
+        {confirm.ui}
         <OnchangeWarningDialog {...warnings} />
         {runner.ui}
       </div>

@@ -778,7 +778,7 @@ This is the complete, tickable list of everything that needs to be built. Each p
 **Done when:** dashboard numbers match Odoo's accounting dashboard.
 
 ### P5.8 Follow-ups
-- [ ] P5.8.1 Customer statements and payment follow-up actions
+- [x] P5.8.1 Customer statements and payment follow-up actions (Odoo's reminder wizard from the invoices list; the customer statement report and its PDF; D-82)
 
 **Done when:** a follow-up email/letter can be sent from NOVI.
 

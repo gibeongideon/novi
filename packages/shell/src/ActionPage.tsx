@@ -79,6 +79,7 @@ import { type ComponentType, useState } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 
 import { ActionMenus } from "./ActionMenus";
+import { useButtonConfirm } from "./ButtonConfirm";
 import { OdooFrame } from "./OdooFrame";
 import { PageError } from "./PageError";
 import { type Crumb, PageTitle } from "./PageTitle";
@@ -148,6 +149,14 @@ export function ActionPage({ actionId, trail }: { actionId: number | string | un
   const graph = data && "graph" in data ? data.graph : undefined;
   const activity = data && "activity" in data ? data.activity : undefined;
   const runner = useActionRunner(() => (list ?? pivot ?? graph ?? activity)?.load());
+  const header = useButtonConfirm(
+    (b) =>
+      data &&
+      list &&
+      void runner.guard(() =>
+        am.executeSelectionButton(data.action.model, list.selectedIds, b, data.action.context),
+      ),
+  );
   /** A pivot cell's or a chart point's records: the same search, narrowed by it (a removable facet). */
   const openRecords = (domain: CustomFilter["domain"], label: string) =>
     setParams((p) => {
@@ -221,6 +230,11 @@ export function ActionPage({ actionId, trail }: { actionId: number | string | un
       : undefined;
   const hasActive = !!data && "active" in data.schema.fields;
   const bulkContext = { activeModel: data?.action.model, activeIds: selected };
+  // the list's header buttons run on the selected records (Odoo shows them once some are)
+  const headerButtons =
+    data && list && data.schema.viewType === "list"
+      ? data.schema.headerButtons.filter((b) => b.always || selected.length)
+      : [];
 
   return (
     <div className="grid gap-4 p-6">
@@ -242,6 +256,17 @@ export function ActionPage({ actionId, trail }: { actionId: number | string | un
             {t("newRecord")}
           </Button>
         ) : null}
+        {headerButtons.map((b, i) => (
+          <Button
+            key={`${b.name}-${i}`}
+            variant={b.primary ? "primary" : "secondary"}
+            size="sm"
+            title={b.help}
+            onClick={() => header.press(b)}
+          >
+            {b.string ?? b.name}
+          </Button>
+        ))}
         {selected.length && list ? (
           <>
             <Badge tone="info">{t("selectedCount", { n: selected.length })}</Badge>
@@ -483,6 +508,7 @@ export function ActionPage({ actionId, trail }: { actionId: number | string | un
           onError={(e) => void runner.guard(() => Promise.reject(e))}
         />
       ) : null}
+      {header.ui}
       {runner.ui}
     </div>
   );

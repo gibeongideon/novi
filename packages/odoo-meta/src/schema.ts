@@ -78,6 +78,8 @@ export interface ButtonNode extends Modifiers {
   /** Emphasised by the arch (`btn-primary` / `oe_highlight`): NOVI's primary action. */
   primary?: boolean;
   hotkey?: string;
+  /** A list header button shown without a selection too (`display="always"`). */
+  always?: boolean;
   /** Smart buttons hold a stat field inside. */
   children?: FormNode[];
 }

@@ -219,25 +219,47 @@ export class ActionManager {
     if (!(await record.save())) throw new InvalidRecordError(record.invalidFields());
     if (button.special === "save") return { kind: "close" };
     const ctx = button.context ? asContext(button.context, record.evalContext()) : {};
-    const opts = { activeModel: record.config.model, activeIds: [record.id!], context: ctx };
-    let result: ActionDescriptor;
-    if (button.kind === "object" && button.name) {
-      const raw = await this.transport.callButton<RawAction | false>(
-        record.config.model,
-        button.name,
-        [record.id!],
-        {
-          ...this.contextFor({}),
-          ...record.config.context,
-          ...ctx,
-        },
-      );
-      result = await this.resolve(raw, opts);
-    } else if (button.kind === "action" && button.name) {
-      result = await this.resolve(/^\d+$/.test(button.name) ? Number(button.name) : button.name, opts);
-    } else result = { kind: "none" };
+    const result = await this.runButton(
+      record.config.model,
+      [record.id!],
+      button,
+      ctx,
+      record.config.context,
+    );
     if (result.kind !== "window" || result.action.target === "new") await record.reload();
     return result;
+  }
+
+  /**
+   * A list header button (P5.8.1): Odoo runs it on the selected records — the button's method
+   * on all their ids at once, or its action with them as the active records.
+   */
+  executeSelectionButton(model: string, ids: number[], button: ButtonNode, context: OdooContext = {}) {
+    const ctx = button.context ? asContext(button.context, { ...this.base(), context } as EvalContext) : {};
+    return this.runButton(model, ids, button, ctx, context);
+  }
+
+  private async runButton(
+    model: string,
+    ids: number[],
+    button: ButtonNode,
+    /** The button's own context: the method gets it, and so does the action it opens. */
+    ctx: OdooContext,
+    /** The screen's context: the method's only. */
+    screen: OdooContext = {},
+  ): Promise<ActionDescriptor> {
+    const opts = { activeModel: model, activeIds: ids, context: ctx };
+    if (button.kind === "object" && button.name) {
+      const raw = await this.transport.callButton<RawAction | false>(model, button.name, ids, {
+        ...this.contextFor({}),
+        ...screen,
+        ...ctx,
+      });
+      return this.resolve(raw, opts);
+    }
+    if (button.kind === "action" && button.name)
+      return this.resolve(/^\d+$/.test(button.name) ? Number(button.name) : button.name, opts);
+    return { kind: "none" };
   }
 
   /**
