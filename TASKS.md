@@ -808,7 +808,7 @@ This is the complete, tickable list of everything that needs to be built. Each p
 ### P6.1 Transfers
 - [x] P6.1.1 Receipts / deliveries / internal transfers lists with state and readiness filters (Odoo's menus on the generic list; relative dates, coloured status, icon-only columns; D-85)
 - [x] P6.1.2 Transfer form: operations lines, quantities, lots/serials, check availability, validate (Odoo's form; forecast and description widgets; tags create with the field's context; D-86)
-- [ ] P6.1.3 Backorder wizard, return wizard
+- [x] P6.1.3 Backorder wizard, return wizard (Odoo's backorder wizard as a dialog; Odoo 20's Return opens the return transfer with Return All; stock.contract.test.ts, D-87)
 - [ ] P6.1.4 Barcode-friendly mode: scan input focus, big touch targets
 
 **Done when:** receipt → stock → delivery works with lots/serials.
