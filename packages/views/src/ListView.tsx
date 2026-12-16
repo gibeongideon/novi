@@ -37,6 +37,7 @@ import {
 } from "lucide-react";
 import { type ReactNode, useState } from "react";
 
+import { columnTotals, TotalCell } from "./columnTotals.js";
 import { fieldValue, RecordField } from "./RecordField.js";
 
 const NUMERIC = new Set(["integer", "float", "monetary"]);
@@ -317,24 +318,9 @@ export function ListView({
   const [sortField, sortDir] = (flat?.order ?? "").split(",")[0]!.trim().split(/\s+/);
 
   /** A total formatted like the column's values (through the same field widget). */
-  const total = (c: FieldNode, value: number | undefined) => {
-    if (value === undefined) return null;
-    const m = meta(c.name);
-    const Cell = fieldRegistry.resolve(m.type).component;
-    return (
-      <Cell
-        name={c.name}
-        value={value}
-        meta={m}
-        options={{}}
-        mode="read"
-        readonly
-        required={false}
-        context={{}}
-        onChange={() => undefined}
-      />
-    );
-  };
+  const total = (c: FieldNode, value: number | undefined) => (
+    <TotalCell node={c} meta={meta(c.name)} value={value} />
+  );
 
   const row = (rec: OdooRecord, records: RecordList, index: number, depth: number) => {
     if (records.editing === rec)
@@ -458,16 +444,7 @@ export function ListView({
       return out;
     });
 
-  const pageTotals =
-    flat && columns.some((c) => leadField(c)?.sum || leadField(c)?.avg)
-      ? columns.map((col) => {
-          const c = leadField(col);
-          if (!c || !(c.sum || c.avg)) return undefined;
-          const values = flat.records.map((r) => Number(r.values[c.name] ?? 0));
-          const sum = values.reduce((a, b) => a + b, 0);
-          return c.sum ? sum : values.length ? sum / values.length : 0;
-        })
-      : undefined;
+  const pageTotals = flat ? columnTotals(columns, flat.records) : undefined;
   const allSelected =
     !!flat && flat.records.length > 0 && flat.records.every((r) => flat.selection.has(r.id!));
 

@@ -47,6 +47,7 @@ import {
   useState,
 } from "react";
 
+import { columnTotals, TotalCell } from "./columnTotals.js";
 import {
   type Column,
   leadField,
@@ -461,6 +462,8 @@ function Lines({ node }: { node: FieldNode }) {
   // lines reorder by Odoo's handle column (`sequence`), saved with the record (P4.4.2)
   const handle = sub?.columns.find((c): c is FieldNode => c.type === "field" && c.widget === "handle");
   const canDrag = !!handle && !readonly;
+  // Odoo's column totals (a journal entry's debit and credit show whether it balances)
+  const totals = columnTotals(columns, list.records);
   if (!columns.length) {
     const names = list.records.map((r) => String(r.values.display_name ?? "")).filter(Boolean);
     return names.length ? (
@@ -623,6 +626,22 @@ function Lines({ node }: { node: FieldNode }) {
               </tr>
             ) : null}
           </tbody>
+          {totals && list.records.length ? (
+            <tfoot className="border-t border-border font-medium">
+              <tr>
+                {canDrag ? <td /> : null}
+                {columns.map((c, i) => {
+                  const f = leadField(c);
+                  return (
+                    <td key={`t-${i}`} className="px-3 py-2 text-end tabular-nums">
+                      {f ? <TotalCell node={f} meta={sub!.fields[f.name]!} value={totals[i]} /> : null}
+                    </td>
+                  );
+                })}
+                <td />
+              </tr>
+            </tfoot>
+          ) : null}
         </table>
       </div>
       {canCreate ? (

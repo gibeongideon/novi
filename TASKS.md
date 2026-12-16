@@ -760,8 +760,8 @@ This is the complete, tickable list of everything that needs to be built. Each p
 
 **Done when:** every report's figures match Odoo to the cent.
 
-### P5.5 Journal entries & chart of accounts
-- [ ] P5.5.1 Journal entry editor (balanced lines check)
+### P5.5 Journal entries & chart of accounts [~]
+- [x] P5.5.1 Journal entry editor (balanced lines check)
 - [ ] P5.5.2 Chart of accounts, journals, taxes, fiscal positions screens (generic + polish)
 
 **Done when:** manual journal entries post correctly.
