@@ -12,6 +12,8 @@ export type ResolutionSource = "widget" | "type" | "fallback";
 export interface Resolution {
   component: FieldComponent;
   source: ResolutionSource;
+  /** Its list column has no title (FieldDefinition.noLabel). */
+  noLabel?: boolean;
 }
 
 export class FieldRegistry {
@@ -42,7 +44,8 @@ export class FieldRegistry {
 
   resolve(fieldType: string, widget?: string): Resolution {
     const named = widget ? this.byWidget.get(widget) : undefined;
-    if (named?.types.includes(fieldType)) return { component: named.component, source: "widget" };
+    if (named?.types.includes(fieldType))
+      return { component: named.component, source: "widget", noLabel: named.noLabel };
     const byType = this.byType.get(fieldType);
     if (byType) return { component: byType.component, source: "type" };
     if (!this.fallback) throw new Error("FieldRegistry: no fallback widget set");

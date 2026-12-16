@@ -99,6 +99,21 @@ describe("dates", () => {
     const f = createFormatter({ ...deDE, lang: { ...deDE.lang, date_format: "%A, %d. %B %Y" } });
     expect(f.date("2026-11-11")).toBe("Mittwoch, 11. November 2026");
   });
+  it("relative dates count days in the user's timezone and pick the unit (relative_date)", () => {
+    const f = createFormatter(enUS); // Nairobi, UTC+3
+    const now = new Date("2026-12-16T09:00:00Z");
+    const rel = (v: string, type: "date" | "datetime" = "date") => f.relativeDate(v, type, now);
+    expect(rel("2026-12-16")).toEqual({ days: 0, label: "Today" });
+    expect(rel("2026-12-17")).toEqual({ days: 1, label: "Tomorrow" });
+    expect(rel("2026-12-13")).toEqual({ days: -3, label: "3 days ago" });
+    expect(rel("2027-01-06")?.label).toBe("In 3 weeks");
+    expect(rel("2026-08-16")?.label).toBe("4 months ago");
+    expect(rel("2029-12-16")?.label).toBe("In 3 years");
+    // 22:30 UTC on the 16th is already the 17th in Nairobi
+    expect(rel("2026-12-16 22:30:00", "datetime")).toEqual({ days: 1, label: "Tomorrow" });
+    expect(createFormatter(deDE).relativeDate("2026-12-15", "date", now)?.label).toBe("Gestern");
+    expect(f.relativeDate(false, "date")).toBeUndefined();
+  });
 });
 
 describe("parseNumber", () => {

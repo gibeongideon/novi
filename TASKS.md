@@ -806,7 +806,7 @@ This is the complete, tickable list of everything that needs to be built. Each p
 **Goal:** warehouse and HR teams can work fully in NOVI.
 
 ### P6.1 Transfers
-- [ ] P6.1.1 Receipts / deliveries / internal transfers lists with state and readiness filters
+- [x] P6.1.1 Receipts / deliveries / internal transfers lists with state and readiness filters (Odoo's menus on the generic list; relative dates, coloured status, icon-only columns; D-85)
 - [ ] P6.1.2 Transfer form: operations lines, quantities, lots/serials, check availability, validate
 - [ ] P6.1.3 Backorder wizard, return wizard
 - [ ] P6.1.4 Barcode-friendly mode: scan input focus, big touch targets

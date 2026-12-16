@@ -61,6 +61,16 @@ export interface Formatter {
   date(value: string | false | null | undefined): string;
   /** Odoo UTC datetime "YYYY-MM-DD HH:MM:SS" → user date + time format in the user's tz. */
   datetime(value: string | false | null | undefined, opts?: { seconds?: boolean }): string;
+  /**
+   * Odoo's `relative_date`: a date or UTC datetime as days from today in the user's timezone
+   * (negative = past) and the phrase for it ("Today", "In 3 days", "2 weeks ago"…). Days up to a
+   * week, then weeks up to a month, months up to a year, then years.
+   */
+  relativeDate(
+    value: string | false | null | undefined,
+    type: "date" | "datetime",
+    now?: Date,
+  ): { days: number; label: string } | undefined;
   /** Parses user-typed numbers with the user's separators ("1.234,5" in de_DE → 1234.5). NaN if invalid. */
   parseNumber(text: string): number;
 }
@@ -118,6 +128,26 @@ export function createFormatter(settings: FormatSettings): Formatter {
       const parts = zonedParts(new Date(`${v.replace(" ", "T")}Z`), tz);
       const time = opts.seconds === false ? lang.time_format.replace(/:%S/, "") : lang.time_format;
       return `${strftime(lang.date_format, parts, locale)} ${strftime(time, parts, locale)}`;
+    },
+    relativeDate(v, type, now = new Date()) {
+      if (!v) return undefined;
+      const day = (p: Parts) => Date.UTC(p.y, p.m - 1, p.d);
+      const at =
+        type === "date"
+          ? Date.UTC(+v.slice(0, 4), +v.slice(5, 7) - 1, +v.slice(8, 10))
+          : day(zonedParts(new Date(`${v.replace(" ", "T")}Z`), tz));
+      const days = Math.round((at - day(zonedParts(now, tz))) / 86_400_000);
+      const size = Math.abs(days);
+      const [n, unit]: [number, Intl.RelativeTimeFormatUnit] =
+        size <= 7
+          ? [days, "day"]
+          : size <= 31
+            ? [Math.round(days / 7), "week"]
+            : size <= 365
+              ? [Math.round(days / 30.44), "month"]
+              : [Math.round(days / 365.25), "year"];
+      const text = new Intl.RelativeTimeFormat(locale, { numeric: "auto" }).format(n, unit);
+      return { days, label: text.charAt(0).toLocaleUpperCase(locale) + text.slice(1) };
     },
     parseNumber(text) {
       const cleaned = text

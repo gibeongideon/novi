@@ -9,6 +9,8 @@ import { safeEvaluate } from "@novi/odoo-expr";
 import type { FieldNode } from "@novi/odoo-meta";
 import { useT } from "@novi/ui";
 
+import { decorationTone } from "./decorations.js";
+
 /**
  * A field's value as widgets take it: an x2many as its records' values (with their ids: tags
  * read `display_name` and their colour), anything else as the record holds it.
@@ -65,6 +67,7 @@ export function RecordField({
       context={ctx}
       domain={relational ? record.fieldDomain(node) : undefined}
       placeholder={node.placeholder}
+      decoration={decorationTone(node.decorations, ctx)}
       label={labelled ? undefined : (node.string ?? meta.string)}
       onChange={(v) =>
         isX2m

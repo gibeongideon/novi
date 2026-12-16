@@ -14,7 +14,9 @@ import { ProductLabelField } from "./ProductLabelField.js";
 import { ProgressBarField } from "./ProgressBarField.js";
 import { ReferenceField } from "./ReferenceField.js";
 import { fieldRegistry } from "./registry.js";
+import { RelativeDateField } from "./RelativeDateField.js";
 import { BadgeField, PriorityField, RadioField, SelectionField } from "./SelectionField.js";
+import { ActivityExceptionField, ReschedulingField } from "./StatusIconField.js";
 import { CheckboxesField, TagsField } from "./TagsField.js";
 import { TaxTotalsField } from "./TaxTotalsField.js";
 import { EmailField, MultilineField, PhoneField, TextField, UrlField } from "./TextField.js";
@@ -82,7 +84,20 @@ fieldRegistry
   .register({ widget: "kanban_activity", types: ["one2many"], component: ActivityField })
   .register({ widget: "list_activity", types: ["one2many"], component: ActivityField })
   .register({ widget: "payment", types: ["json", "binary", "char"], component: PaymentField })
-  .register({ widget: "sol_label_text", types: ["text"], component: ProductLabelField });
+  .register({ widget: "sol_label_text", types: ["text"], component: ProductLabelField })
+  .register({ widget: "relative_date", types: ["date", "datetime"], component: RelativeDateField })
+  .register({
+    widget: "activity_exception",
+    types: ["selection"],
+    component: ActivityExceptionField,
+    noLabel: true,
+  })
+  .register({
+    widget: "stock_rescheduling_popover",
+    types: ["char"],
+    component: ReschedulingField,
+    noLabel: true,
+  });
 
 // any field renders, even before its own widget exists (P2.13.11)
 fieldRegistry.setFallback(FallbackField);

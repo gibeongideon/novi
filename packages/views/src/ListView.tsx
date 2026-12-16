@@ -9,7 +9,7 @@
  */
 import { type Group, GroupedList, type OdooRecord, RecordList, useModel, type Values } from "@novi/engine";
 import { fieldRegistry } from "@novi/fields";
-import { type EvalContext, evaluateBool } from "@novi/odoo-expr";
+import type { EvalContext } from "@novi/odoo-expr";
 import type { ButtonNode, ColumnNode, FieldNode, ListSchema, WidgetNode } from "@novi/odoo-meta";
 import {
   Button,
@@ -38,35 +38,10 @@ import {
 import { type ReactNode, useState } from "react";
 
 import { columnTotals, TotalCell } from "./columnTotals.js";
+import { decorationClasses, decorationTone, holds } from "./decorations.js";
 import { fieldValue, RecordField } from "./RecordField.js";
 
 const NUMERIC = new Set(["integer", "float", "monetary"]);
-/** Odoo decoration names → NOVI's own tokens (meaning kept, look ours). */
-const DECORATION: Record<string, string> = {
-  danger: "text-danger",
-  warning: "text-warning",
-  success: "text-success",
-  info: "text-info",
-  primary: "text-primary",
-  muted: "text-text-muted",
-  bf: "font-semibold",
-  it: "italic",
-};
-
-const holds = (expr: string | boolean | undefined, ctx: Record<string, unknown>): boolean => {
-  if (typeof expr !== "string") return !!expr;
-  try {
-    return evaluateBool(expr, ctx as never);
-  } catch {
-    return false; // an expression we can't evaluate never hides or styles data
-  }
-};
-
-const decorations = (decs: Record<string, string> | undefined, ctx: Record<string, unknown>) =>
-  Object.entries(decs ?? {})
-    .filter(([, expr]) => holds(expr, ctx))
-    .map(([name]) => DECORATION[name]);
-
 export interface ListViewProps {
   schema: ListSchema;
   list: RecordList | GroupedList;
@@ -188,6 +163,7 @@ export function ReadCell({
       readonly
       required={false}
       context={context}
+      decoration={decorationTone(node.decorations, context)}
       onChange={() => undefined}
     />
   );
@@ -363,7 +339,7 @@ export function ListView({
           "border-t border-border",
           open && "cursor-pointer hover:bg-surface-sunken focus-visible:bg-surface-sunken",
           selected && "bg-surface-sunken",
-          decorations(schema.decorations, ctx),
+          decorationClasses(schema.decorations, ctx),
         )}
       >
         <td className="w-8 px-3 py-2" onClick={(e) => e.stopPropagation()}>
@@ -395,7 +371,7 @@ export function ListView({
                 "max-w-xs truncate px-3 py-2",
                 numeric && "text-right tabular-nums",
                 i === 0 && depth > 0 && "ps-6",
-                lead && decorations(lead.decorations, ctx),
+                lead && decorationClasses(lead.decorations, ctx),
               )}
             >
               <ReadCell record={rec} node={c} fields={schema.fields} context={ctx} onButton={onButton} />
@@ -471,6 +447,13 @@ export function ListView({
               if (!f) return <th key={`b-${i}`} scope="col" />;
               const m = meta(f.name);
               const label = (c.type === "column" ? c.string : undefined) ?? f.string ?? m.string ?? f.name;
+              // Odoo leaves a column untitled for `nolabel` and icon-only widgets
+              if (c.type === "field" && (f.nolabel || fieldRegistry.resolve(m.type, f.widget).noLabel))
+                return (
+                  <th key={f.name} scope="col" className="px-3 py-2">
+                    <span className="sr-only">{label}</span>
+                  </th>
+                );
               const sortable = !!flat && m.sortable !== false;
               const active = sortField === f.name;
               return (

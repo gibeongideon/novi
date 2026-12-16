@@ -367,6 +367,8 @@ export const en = {
   "graph.descending": "Largest first",
   "graph.table": "Show as table",
   "graph.open": "Open the records of {name}",
+  "fields.activityException": "An activity needs attention",
+  "fields.lateBecause": "Late: waiting for {names}",
   "activity.overdue": "Overdue",
   "activity.today": "Today",
   "activity.planned": "Planned",

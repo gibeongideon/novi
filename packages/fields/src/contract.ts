@@ -9,6 +9,9 @@ import type { ComponentType } from "react";
 
 export type FieldMode = "read" | "edit";
 
+/** Odoo's decoration names that colour a value. */
+export type Decoration = "danger" | "warning" | "success" | "info" | "primary" | "muted";
+
 export interface FieldProps<V = unknown> {
   /** Technical field name (`partner_id`). */
   name: string;
@@ -37,6 +40,11 @@ export interface FieldProps<V = unknown> {
   fileName?: string;
   /** Binary fields: a new file (base64) or none, with its name, set together. */
   onChangeFile?(content: string | false, name: string | false): void;
+  /**
+   * The arch's `decoration-*` that holds for this record (first of danger, warning, success,
+   * info, primary, muted): widgets that colour their value (badges) use it.
+   */
+  decoration?: Decoration;
   /** Arch `placeholder`. */
   placeholder?: string;
   /** Relational widgets: the evaluated domain to search in (arch `domain` or the field's own). */
@@ -63,4 +71,6 @@ export interface FieldDefinition {
   types: readonly string[];
   /** Arch `widget="…"` name; omit for a type's default widget. */
   widget?: string;
+  /** Its list column has no title, as in Odoo (an icon-only status). */
+  noLabel?: boolean;
 }

@@ -7,6 +7,7 @@ Format: `- [TaskID] Short description (author)` under a dated heading. Group ent
 ## Unreleased
 
 ### 2026-12-16
+- [P6.1.1] Receipts, deliveries and internal transfers lists with their Ready, Waiting and Late filters. Every list now shows dates such as "Tomorrow" or "3 days ago" where Odoo does, colours status badges, and shows alert icons for activities that need attention and late transfers.
 - [P5.10.1] An automatic check now runs the accounting cycle against Odoo on every verify: invoice, payment, bank reconciliation, and the reports and dashboard after each step.
 - [P5.9.2] Checked: invoices, journals, reports and dashboard figures follow the company switcher; with several companies, reports consolidate them.
 - [P5.9.1] Checked: invoices and payments in a foreign currency use Odoo's rates, and settling at another rate books the exchange difference.

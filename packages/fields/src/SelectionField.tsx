@@ -5,7 +5,7 @@
 import { Badge, cn, Select, useT } from "@novi/ui";
 import { Star } from "lucide-react";
 
-import type { FieldProps } from "./contract.js";
+import type { Decoration, FieldProps } from "./contract.js";
 import { FallbackField } from "./FallbackField.js";
 
 const editable = (p: FieldProps) => p.mode === "edit" && !p.readonly;
@@ -61,6 +61,16 @@ export function RadioField(props: FieldProps<string | false>) {
 }
 
 /** The value as a badge (states, kinds); edited as a plain selection. */
+/** Odoo's decorations → NOVI's badge tones (meaning kept, look ours). */
+const TONE: Record<Decoration, "neutral" | "info" | "success" | "warning" | "danger"> = {
+  danger: "danger",
+  warning: "warning",
+  success: "success",
+  info: "info",
+  primary: "info",
+  muted: "neutral",
+};
+
 export function BadgeField(props: FieldProps<string | false>) {
   if (editable(props) && props.meta.type === "selection") return <SelectionField {...props} />;
   const { value, meta } = props;
@@ -71,7 +81,7 @@ export function BadgeField(props: FieldProps<string | false>) {
       : typeof value === "object"
         ? String((value as { display_name?: string }).display_name ?? "")
         : String(value);
-  return <Badge>{label}</Badge>;
+  return <Badge tone={TONE[props.decoration ?? "muted"]}>{label}</Badge>;
 }
 
 /** Stars: the options after the first ("Normal") are the levels; clicking the current one clears it. */
