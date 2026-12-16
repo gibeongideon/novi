@@ -29,6 +29,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
   Skeleton,
+  StatTile,
   useT,
 } from "@novi/ui";
 import { GraphView, type PageProps } from "@novi/views";
@@ -132,15 +133,12 @@ export function SalesDashboard({ openRecords, onError }: PageProps) {
           .filter((k) => !hidden.has(k.key))
           .map((k) =>
             kpis ? (
-              <button
+              <StatTile
                 key={k.key}
-                type="button"
-                className="grid gap-1 rounded-md border border-border bg-surface p-4 text-start hover:border-primary focus-visible:outline-2 focus-visible:outline-primary"
+                label={label(k.key)}
+                value={shown(k)}
                 onClick={() => openRecords(k.open.action, k.open.domain, label(k.key))}
-              >
-                <span className="text-sm text-text-muted">{label(k.key)}</span>
-                <span className="text-2xl font-semibold tabular-nums">{shown(k)}</span>
-              </button>
+              />
             ) : (
               <Skeleton key={k.key} className="h-20" />
             ),

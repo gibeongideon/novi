@@ -766,10 +766,13 @@ function ActionButton({ node }: { node: ButtonNode }) {
   return (
     <Button
       type="button"
-      variant={node.primary ? "primary" : "secondary"}
+      variant={node.primary ? "primary" : node.link ? "ghost" : "secondary"}
       size="sm"
       title={node.help}
-      className={stat ? "h-auto min-h-8 py-1" : undefined}
+      className={cn(
+        stat && "h-auto min-h-8 py-1",
+        node.link && "px-1 text-primary underline-offset-2 hover:underline",
+      )}
       onClick={() => onButton(node)}
     >
       {stat ? <StatContent nodes={node.children!} /> : label}

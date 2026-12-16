@@ -228,6 +228,7 @@ function parseForm(nodes: XmlElement["children"], c: Ctx): FormNode[] {
       case "button":
         out.push(buttonNode(n, c));
         break;
+
       case "group":
         out.push(
           clean({
@@ -309,6 +310,11 @@ function parseForm(nodes: XmlElement["children"], c: Ctx): FormNode[] {
         out.push(...kids());
         break;
       default: {
+        // a link that runs a method or an action is a button to Odoo's form too (On Hand)
+        if (n.tag === "a" && (a.type === "object" || a.type === "action")) {
+          out.push({ ...buttonNode(n, c), link: true });
+          break;
+        }
         const cls = classes(n);
         if (cls.includes("o_attachment_preview")) {
           out.push(clean({ type: "attachmentPreview", ...modifiers(a) } as FormNode));

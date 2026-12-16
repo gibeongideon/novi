@@ -7,6 +7,7 @@ export * from "./lib/theme.js";
 export * from "./lib/useLatest.js";
 export * from "./patterns/Chart/index.js";
 export * from "./patterns/Pager/index.js";
+export * from "./patterns/StatTile/index.js";
 export * from "./patterns/Stepper/index.js";
 export * from "./patterns/Tabs/index.js";
 export * from "./primitives/Avatar/index.js";

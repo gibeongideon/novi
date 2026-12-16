@@ -18,7 +18,7 @@ import {
   useFileTransport,
   useFormat,
 } from "@novi/engine";
-import { Button, cn, Skeleton, useT } from "@novi/ui";
+import { Button, Skeleton, StatTile, useT } from "@novi/ui";
 import type { RecordsOverrideProps } from "@novi/views";
 import { useEffect, useState } from "react";
 
@@ -74,9 +74,14 @@ export function JournalDashboard({ onAction }: RecordsOverrideProps) {
       <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
         {(kpis ?? ACCOUNTING_KPI_KEYS.map((key) => ({ key }) as Kpi<AccountingKpiKey>)).map((k) =>
           kpis ? (
-            <button
+            <StatTile
               key={k.key}
-              type="button"
+              label={t(`acc.${k.key}`)}
+              value={fmt.monetary(
+                k.value ?? 0,
+                (k.currency === "company" ? companyCurrency : k.currency) ?? "",
+              )}
+              negative={(k.value ?? 0) < 0}
               onClick={() =>
                 onAction({
                   type: "ir.actions.act_window",
@@ -86,15 +91,7 @@ export function JournalDashboard({ onAction }: RecordsOverrideProps) {
                   domain: k.open.domain,
                 })
               }
-              className="grid gap-1 rounded-md border border-border bg-surface p-4 text-left hover:border-primary"
-            >
-              <span className="text-sm text-text-muted">{t(`acc.${k.key}`)}</span>
-              <span
-                className={cn("text-2xl font-semibold tabular-nums", (k.value ?? 0) < 0 && "text-danger")}
-              >
-                {fmt.monetary(k.value ?? 0, (k.currency === "company" ? companyCurrency : k.currency) ?? "")}
-              </span>
-            </button>
+            />
           ) : (
             <Skeleton key={k.key} className="h-20" />
           ),

@@ -84,6 +84,8 @@ export interface ButtonNode extends Modifiers {
   always?: boolean;
   /** Smart buttons hold a stat field inside. */
   children?: FormNode[];
+  /** Written as a link (`<a type="object">`), shown as one. */
+  link?: boolean;
 }
 
 export interface GroupNode extends Modifiers {

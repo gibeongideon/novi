@@ -25,3 +25,4 @@ export * from "./search.js";
 export * from "./searchPanel.js";
 export * from "./session.js";
 export * from "./signup.js";
+export * from "./stockForecast.js";

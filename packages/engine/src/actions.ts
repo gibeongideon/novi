@@ -370,12 +370,26 @@ export class ActionManager {
     if (tag === "soft_reload") return { kind: "reload" };
     // the user's language or companies changed: the whole app starts again (Odoo's client too)
     if (tag === "reload" || tag === "reload_context") return { kind: "reload", full: true };
+    // opened from a record (a product's Forecasted button): its screen gets the record in its
+    // context, as Odoo's client gives it
+    const active = opts.activeIds?.length
+      ? { active_id: opts.activeIds[0], active_ids: opts.activeIds, active_model: opts.activeModel }
+      : undefined;
+    const kept = active
+      ? { ...raw, context: { ...asContext(raw.context, this.evalContext(this.contextFor(opts))), ...active } }
+      : raw;
     return {
       kind: "client",
       tag,
       params,
-      // params are the screen's state (a report's options): kept with the action, as Odoo's client does
-      ref: Object.keys(params).length ? stashAction(raw) : typeof raw.id === "number" ? raw.id : undefined,
+      // params are the screen's state (a report's options), the record its subject: kept with the
+      // action, as Odoo's client does
+      ref:
+        Object.keys(params).length || active
+          ? stashAction(kept)
+          : typeof raw.id === "number"
+            ? raw.id
+            : undefined,
       fallbackUrl: typeof raw.id === "number" ? `/odoo/action-${raw.id}` : undefined,
     };
   }

@@ -122,6 +122,21 @@ describe("form", () => {
     expect(f.children[1]).toEqual({ type: "attachmentPreview", invisible: "state != 'draft'" });
   });
 
+  it("reads a link that runs a method as a button, as Odoo's form does (P6.2.2)", () => {
+    const f = parse(
+      `<form><a type="object" name="action_open_quants" invisible="not id"><field name="amount"/></a><a href="/x">X</a></form>`,
+    ) as FormSchema;
+    expect(f.children[0]).toMatchObject({
+      type: "button",
+      kind: "object",
+      name: "action_open_quants",
+      link: true,
+      invisible: "not id",
+      children: [{ type: "field", name: "amount" }],
+    });
+    expect(f.children[1]!.type).not.toBe("button");
+  });
+
   it("reads a field's digits from the view (P5.5.2)", () => {
     const l = parse(
       `<list><field name="amount" digits="[1, 2]"/><field name="name" digits="oops"/></list>`,

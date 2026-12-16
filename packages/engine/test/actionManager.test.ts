@@ -9,6 +9,7 @@ import {
   describeError,
   encodeStack,
   InvalidRecordError,
+  loadRawAction,
   NeedsRecordError,
   OdooRecord,
   type RawAction,
@@ -153,6 +154,18 @@ describe("ActionManager.resolve (P2.8.1–P2.8.6)", () => {
       // its params are its screen's state: kept with the action under a stash key
       ref: expect.stringMatching(/^~/),
       fallbackUrl: "/odoo/action-44",
+    });
+    // opened from a record: the record goes with it, as its screen's context
+    const f = await am.resolve(
+      { type: "ir.actions.client", id: 45, tag: "stock_forecasted", context: "{}" },
+      { activeModel: "product.template", activeIds: [16] },
+    );
+    if (f.kind !== "client") throw new Error(f.kind);
+    expect(await am.resolve(f.ref!)).toMatchObject({ kind: "client", tag: "stock_forecasted" });
+    expect((await loadRawAction(t, f.ref!)).context).toMatchObject({
+      active_id: 16,
+      active_ids: [16],
+      active_model: "product.template",
     });
     expect(await am.resolve("reload")).toEqual({ kind: "reload" });
     expect(await am.resolve({ type: "ir.actions.act_url", url: "/web/content/1", target: "self" })).toEqual({
