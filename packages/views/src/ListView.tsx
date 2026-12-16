@@ -174,8 +174,9 @@ export function ReadCell({
       </div>
     );
   }
-  const m = fields[node.name];
-  if (!m || ["binary", "image"].includes(m.type)) return null;
+  const fm = fields[node.name];
+  if (!fm || ["binary", "image"].includes(fm.type)) return null;
+  const m = node.digits ? { ...fm, digits: node.digits } : fm;
   const Cell = fieldRegistry.resolve(m.type, node.widget).component;
   return (
     <Cell

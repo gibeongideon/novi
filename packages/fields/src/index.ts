@@ -8,7 +8,7 @@ import { FallbackField } from "./FallbackField.js";
 import { HtmlField } from "./HtmlField.js";
 import { ImageField } from "./ImageField.js";
 import { Many2OneAvatarField, Many2OneField } from "./Many2OneField.js";
-import { FloatTimeField, NumberField, PercentageField } from "./NumberField.js";
+import { FloatTimeField, NumberField, PercentageField, TrimmedFloatField } from "./NumberField.js";
 import { PaymentField } from "./PaymentField.js";
 import { ProductLabelField } from "./ProductLabelField.js";
 import { ProgressBarField } from "./ProgressBarField.js";
@@ -51,6 +51,11 @@ fieldRegistry
   .register({ widget: "url", types: ["char"], component: UrlField })
   .register({ widget: "percentage", types: ["integer", "float"], component: PercentageField })
   .register({ widget: "float_time", types: ["float"], component: FloatTimeField })
+  .register({
+    widget: "account_tax_repartition_line_factor_percent",
+    types: ["float"],
+    component: TrimmedFloatField,
+  })
   .register({ widget: "boolean_toggle", types: ["boolean"], component: ToggleField })
   .register({ widget: "radio", types: ["selection"], component: RadioField })
   .register({ widget: "badge", types: ["selection", "many2one", "char"], component: BadgeField })

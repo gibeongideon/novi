@@ -11,7 +11,7 @@ import { useEffect, useState } from "react";
 import type { FieldComponent, FieldProps } from "./contract.js";
 import { FallbackField } from "./FallbackField.js";
 
-type Kind = "number" | "percentage" | "float_time";
+type Kind = "number" | "percentage" | "float_time" | "trimmed";
 
 /** "1:30" → 1.5, "-0:15" → -0.25; plain numbers pass through (Odoo's float_time parser). */
 export function parseFloatTime(text: string, fmt: Formatter): number {
@@ -20,6 +20,9 @@ export function parseFloatTime(text: string, fmt: Formatter): number {
   const v = Number(m[2]) + Number(m[3]) / 60;
   return m[1] ? -v : v;
 }
+
+/** "100.000000000000" → "100.00": trailing zeros dropped, two decimals kept (Odoo's tax factor). */
+const trimmed = (text: string) => text.replace(/([.,]\d{2}\d*?)0+$/, "$1");
 
 function NumberInput({ kind, ...props }: FieldProps<number | false> & { kind: Kind }) {
   const { value, meta, mode, readonly, invalid, onChange, onInvalid, name } = props;
@@ -42,6 +45,7 @@ function NumberInput({ kind, ...props }: FieldProps<number | false> & { kind: Ki
   useEffect(() => setDraft(shown(value)), [value]);
   if (mode === "read" || readonly) {
     if (kind === "number" || empty) return <FallbackField {...props} />;
+    if (kind === "trimmed") return <>{trimmed(fmt.float(value, { digits }))}</>;
     return <>{kind === "float_time" ? fmt.floatTime(value) : fmt.percentage(value)}</>;
   }
   // the element's own value: a blur can come before React has rendered the last keystroke
@@ -81,4 +85,6 @@ const numberKind =
 
 export const NumberField = numberKind("number");
 export const PercentageField = numberKind("percentage");
+/** Odoo's tax distribution factor: a float without its trailing zeros. */
+export const TrimmedFloatField = numberKind("trimmed");
 export const FloatTimeField = numberKind("float_time");

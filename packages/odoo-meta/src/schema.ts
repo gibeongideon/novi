@@ -51,6 +51,8 @@ export interface FieldNode extends Modifiers {
   sum?: string;
   avg?: string;
   width?: string;
+  /** Decimals the view asks for (`digits="[16, 2]"`), over the field's own. */
+  digits?: [number, number];
   /** Statusbar: states shown even when not reached. */
   statusbarVisible?: string[];
   /** x2many: preferred sub-view and the inline sub-views from the arch. */

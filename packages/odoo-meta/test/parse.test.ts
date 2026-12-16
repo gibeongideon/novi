@@ -122,6 +122,14 @@ describe("form", () => {
     expect(f.children[1]).toEqual({ type: "attachmentPreview", invisible: "state != 'draft'" });
   });
 
+  it("reads a field's digits from the view (P5.5.2)", () => {
+    const l = parse(
+      `<list><field name="amount" digits="[1, 2]"/><field name="name" digits="oops"/></list>`,
+    ) as ListSchema;
+    expect((l.columns[0] as FieldNode).digits).toEqual([1, 2]);
+    expect((l.columns[1] as FieldNode).digits).toBeUndefined();
+  });
+
   it("parses x2many inline views against the related model", () => {
     const nb = (s.children[1] as { children: Record<string, unknown>[] }).children[4] as {
       pages: { children: { views: { list: ListSchema } }[] }[];

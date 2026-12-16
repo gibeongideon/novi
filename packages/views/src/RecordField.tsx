@@ -41,8 +41,10 @@ export function RecordField({
 }) {
   const t = useT();
   if (record.isInvisible(node)) return null;
-  const meta = record.fields[node.name];
-  if (!meta) return null;
+  const fieldMeta = record.fields[node.name];
+  if (!fieldMeta) return null;
+  // the view's own decimals win over the field's (Odoo's `digits` attribute)
+  const meta = node.digits ? { ...fieldMeta, digits: node.digits } : fieldMeta;
   const isX2m = meta.type === "one2many" || meta.type === "many2many";
   const ctx = record.evalContext();
   const options = node.optionsExpr

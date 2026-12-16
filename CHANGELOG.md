@@ -7,6 +7,7 @@ Format: `- [TaskID] Short description (author)` under a dated heading. Group ent
 ## Unreleased
 
 ### 2026-12-16
+- [P5.5.2] Chart of accounts, journals, taxes and fiscal positions checked on NOVI's screens; numbers follow the decimals a view asks for, and tax distribution shows 100.00 instead of 100.000000000000.
 - [P5.5.1] Manual journal entries: lines show debit and credit totals, the next line proposes the balancing amount, and only balanced entries post. Line tables in every form now show the column totals Odoo defines.
 - [P5.4.6] Reports can add a column per analytic plan or account (for users with analytic accounting).
 - [P5.4.5] Drill down from any report figure to the journal items behind it, and from a line to its account's general ledger, journal entry or partner.

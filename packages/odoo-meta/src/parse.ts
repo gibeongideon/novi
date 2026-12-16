@@ -61,6 +61,12 @@ function modifier(v: string | undefined): Modifier | undefined {
 }
 const flag = (v: string | undefined): boolean | undefined =>
   v === undefined ? undefined : TRUE.has(v.trim()) ? true : FALSE.has(v.trim()) ? false : undefined;
+/** `digits="[16, 2]"` → [16, 2]; anything else → undefined. */
+const digitsOf = (v: string | undefined): [number, number] | undefined => {
+  const m = v && /^\s*[[(]\s*(\d+)\s*,\s*(\d+)\s*[\])]\s*$/.exec(v);
+  return m ? [Number(m[1]), Number(m[2])] : undefined;
+};
+
 const num = (v: string | undefined): number | undefined =>
   v === undefined || v === "" ? undefined : Number(v);
 const classes = (el: XmlElement) => (el.attrs.class ?? "").split(/\s+/).filter(Boolean);
@@ -145,6 +151,7 @@ function fieldNode(el: XmlElement, c: Ctx): FieldNode {
     optional: a.optional === "show" || a.optional === "hide" ? a.optional : undefined,
     sum: a.sum,
     avg: a.avg,
+    digits: digitsOf(a.digits),
     width: a.width,
     statusbarVisible: a.statusbar_visible?.split(",").map((s) => s.trim()),
     mode: a.mode,
