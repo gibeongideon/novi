@@ -2,7 +2,7 @@
 import { ActivityField } from "./ActivityField.js";
 import { BinaryField } from "./BinaryField.js";
 import { BooleanField, ConfirmToggleField, FavoriteField, ToggleField } from "./BooleanField.js";
-import { ColorField } from "./ColorField.js";
+import { ColorField, ColorIndexField } from "./ColorField.js";
 import { DateField, DateRangeField } from "./DateField.js";
 import { FallbackField } from "./FallbackField.js";
 import { HtmlField } from "./HtmlField.js";
@@ -98,6 +98,7 @@ fieldRegistry
   .register({ widget: "account-tax-totals-field", types: ["json"], component: TaxTotalsField })
   .register({ widget: "progressbar", types: ["integer", "float"], component: ProgressBarField })
   .register({ widget: "color", types: ["char"], component: ColorField })
+  .register({ widget: "color_picker", types: ["integer"], component: ColorIndexField })
   .register({ widget: "kanban_activity", types: ["one2many"], component: ActivityField })
   .register({ widget: "list_activity", types: ["one2many"], component: ActivityField })
   .register({ widget: "payment", types: ["json", "binary", "char"], component: PaymentField })

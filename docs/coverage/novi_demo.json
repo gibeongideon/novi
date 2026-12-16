@@ -1,7 +1,7 @@
 {
   "db": "novi_demo",
   "odooVersion": "20.0+e-20261111",
-  "generatedAt": "2026-12-16 13:25 UTC",
+  "generatedAt": "2026-12-16 15:19 UTC",
   "counts": {
     "windowActions": 610,
     "clientActions": 51,
@@ -45,9 +45,9 @@
     },
     {
       "label": "Widgets",
-      "supported": 6111,
+      "supported": 6169,
       "total": 8436,
-      "pct": 72.4,
+      "pct": 73.1,
       "missing": [
         [
           "<widget>iap_buy_more_credits",
@@ -96,10 +96,6 @@
         [
           "field_partner_autocomplete",
           32
-        ],
-        [
-          "color_picker",
-          31
         ],
         [
           "float_time_selection",
@@ -264,10 +260,6 @@
         [
           "<widget>res_config_edition",
           17
-        ],
-        [
-          "background_image",
-          16
         ],
         [
           "formatted_date",
@@ -490,10 +482,6 @@
           6
         ],
         [
-          "stock.forced_placeholder",
-          6
-        ],
-        [
           "gauge",
           6
         ],
@@ -610,10 +598,6 @@
           3
         ],
         [
-          "stock_action_field",
-          3
-        ],
-        [
           "sotl_product_many2one",
           3
         ],
@@ -703,10 +687,6 @@
         ],
         [
           "<widget>calendar_week_days",
-          2
-        ],
-        [
-          "stock.max_qty_to_order",
           2
         ],
         [

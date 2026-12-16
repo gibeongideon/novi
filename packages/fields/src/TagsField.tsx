@@ -10,12 +10,10 @@ import { Badge, Combobox, type ComboboxAction, useT } from "@novi/ui";
 import { X } from "lucide-react";
 import { useState } from "react";
 
+import { colorHue as hue } from "./ColorField.js";
 import type { FieldProps } from "./contract.js";
 
 type Tag = { id: number; display_name?: string } & Record<string, unknown>;
-
-/** Odoo's tag colour index (1–11; 0 = none) on NOVI's 8-colour palette. */
-const hue = (color: unknown) => (typeof color === "number" && color > 0 ? ((color - 1) % 8) + 1 : undefined);
 
 export function TagsField(props: FieldProps<Tag[]>) {
   const t = useT();

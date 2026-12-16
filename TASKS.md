@@ -833,7 +833,7 @@ This is the complete, tickable list of everything that needs to be built. Each p
 ### P6.5 Employees
 - [x] P6.5.1 Employee directory (cards, org chart) (Odoo's kanban with photos; generic hierarchy view; employees.contract.test.ts, D-94)
 - [x] P6.5.2 Employee profile (work info, private info with access rules, documents) (Odoo's employee form for HR, its public profile for others; RedirectWarning button on failed screens; Documents forwarding action; employeeProfile.contract.test.ts, D-95)
-- [ ] P6.5.3 Departments and job positions
+- [x] P6.5.3 Departments and job positions (Odoo's department cards and job list; button labels written as content; colour picker; departments.contract.test.ts, D-96)
 
 **Done when:** HR officer and normal employee see the correct fields.
 

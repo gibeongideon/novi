@@ -372,6 +372,8 @@ export const en = {
   "fields.unfavorite": "Remove from favourites",
   "fields.confirmValuation":
     "Changing this revalues the product's stock: every lot or serial number gets the same valuation. Continue?",
+  "fields.noColor": "No colour",
+  "fields.colorN": "Colour {n}",
   "hierarchy.top": "Top of the hierarchy",
   "hierarchy.under": "Under {name}",
   "hierarchy.children": "{n} {label}",

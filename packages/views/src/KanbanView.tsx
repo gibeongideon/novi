@@ -436,13 +436,17 @@ function Card({
           {buttons.map((b, i) => (
             <Button
               key={i}
-              variant="ghost"
+              variant={b.primary ? "primary" : "ghost"}
               size="sm"
               onClick={(e) => {
                 e.stopPropagation();
                 onButton?.(record, b);
               }}
             >
+              {/* a count written in the button ("6 Employees") */}
+              {b.children
+                ?.filter((n): n is FieldNode => n.type === "field" && !!schema.fields[n.name])
+                .map((f) => value(f, "tabular-nums"))}
               {b.string}
             </Button>
           ))}

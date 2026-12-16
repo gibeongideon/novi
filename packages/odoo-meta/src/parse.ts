@@ -170,20 +170,31 @@ function fieldNode(el: XmlElement, c: Ctx): FieldNode {
   return node;
 }
 
+/** The text an element holds itself (not its children's), spaces collapsed. */
+function directText(el: XmlElement): string {
+  return el.children
+    .filter((n): n is string => typeof n === "string")
+    .join(" ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 function buttonNode(el: XmlElement, c: Ctx): ButtonNode {
   const a = el.attrs;
   const cls = classes(el);
   const children = parseForm(elements(el), c);
+  // a label written as the button's content (`<field name="total_employee"/> Employees`)
+  const text = directText(el) || undefined;
   return clean({
     type: "button",
     name: a.name,
     kind: a.type === "object" || a.type === "action" ? a.type : undefined,
     special: a.special,
-    string: a.string ?? a.title,
+    string: a.string ?? a.title ?? text,
     icon: a.icon,
     iconClass: a.icon_class,
     // no text of its own: Odoo shows the icon, the title as its tooltip
-    iconOnly: (!a.string && !!a.icon) || undefined,
+    iconOnly: (!a.string && !text && !!a.icon) || undefined,
     help: a.help,
     context: a.context,
     confirm: a.confirm,

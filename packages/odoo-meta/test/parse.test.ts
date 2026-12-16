@@ -140,6 +140,22 @@ describe("form", () => {
     expect(f.children[1]!.type).not.toBe("button");
   });
 
+  it("takes a button's label from its content when it has no string (P6.5.3)", () => {
+    const k = parse(
+      `<kanban><templates><t t-name="card"><field name="name"/><button class="btn btn-primary" name="action_employee_from_department" type="object">
+        <field name="total_employee"/> Employees
+      </button><button name="x" type="object" icon="fa-user">Team</button></t></templates></kanban>`,
+    ) as KanbanSchema;
+    const [count, team] = k.card.main.filter((n): n is ButtonNode => n.type === "button");
+    expect(count).toMatchObject({
+      string: "Employees",
+      primary: true,
+      children: [{ type: "field", name: "total_employee" }],
+    });
+    expect(team).toMatchObject({ string: "Team", icon: "fa-user" });
+    expect(team!.iconOnly).toBeUndefined();
+  });
+
   it("marks a button with an icon and no text as icon-only, its title kept (P6.3.1)", () => {
     const l = parse(
       `<list><field name="name"/><button name="info" type="object" icon="info" icon_class="text-warning" title="Details"/><button name="go" type="object" icon="east" string="Go"/></list>`,

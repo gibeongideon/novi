@@ -1,13 +1,13 @@
 # Coverage report: novi_demo
 
-Odoo 20.0+e-20261111 · generated 2026-12-16 13:25 UTC · `pnpm scan`
+Odoo 20.0+e-20261111 · generated 2026-12-16 15:19 UTC · `pnpm scan`
 
 Scanned **610** window actions (**2153** views), 51 client actions, 216 server actions, 46 reports.
 
 | Area | Native | Occurrences | Coverage |
 |---|---|---|---|
 | View types | 2059 | 2153 | **95.6%** |
-| Widgets | 6111 | 8436 | **72.4%** |
+| Widgets | 6169 | 8436 | **73.1%** |
 | Field types (default widget) | 30028 | 31392 | **95.7%** |
 | Client actions | 0 | 51 | **0%** |
 
@@ -38,7 +38,6 @@ Scanned **610** window actions (**2153** views), 51 client actions, 216 server a
 | `labeled_monetary_field` | 36 | sale.order:form |
 | `kanban_color_picker` | 33 | project.task:kanban, utm.campaign:kanban, account.journal:kanban |
 | `field_partner_autocomplete` | 32 | res.company:form, res.partner:form |
-| `color_picker` | 31 | account.account.tag:list, account.analytic.plan:list, account.analytic.plan:form |
 | `float_time_selection` | 31 | hr.leave:kanban, hr.leave.generate.multi.wizard:form, res.config.settings:form |
 | `account_review_state_selection_badge` | 31 | account.asset.variant:form, account.account:list, account.move:list |
 | `<widget>pls_tooltip_button` | 30 |  |
@@ -66,7 +65,8 @@ Scanned **610** window actions (**2153** views), 51 client actions, 216 server a
 | `badges_selection` | 18 | res.users.apikeys.description:form, account.return.check.template:form, base.document.layout:form |
 | `radio_followed_by_element` | 18 | hr.leave.accrual.plan:form, res.config.settings:form |
 | `domain` | 18 | hr.time.rule:form, base.automation:form, account.return.check.template:form |
-| … 193 more | | |
+| `text_scheduled_date` | 18 | mail.compose.message:form, sms.composer:form |
+| … 188 more | | |
 
 ## Missing field types (default widget) (by usage)
 

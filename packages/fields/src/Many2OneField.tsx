@@ -117,7 +117,8 @@ function RelatedAvatar({ model, value }: { model?: string; value: M2O }) {
 export function Many2OneAvatarField(props: FieldProps<M2O>) {
   const model = props.meta.relation as string | undefined;
   const editing = props.mode === "edit" && !props.readonly;
-  if (props.compact && !editing)
+  // on a card the picture alone, unless the view asks for the name too (`display_avatar_name`)
+  if (props.compact && !editing && !props.options.display_avatar_name)
     return (
       <span title={props.value ? String(props.value.display_name ?? "") : undefined}>
         <RelatedAvatar model={model} value={props.value} />
