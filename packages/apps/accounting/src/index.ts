@@ -1,8 +1,9 @@
 /** @novi/app-accounting: Bespoke Accounting screens (L5), registered on import. */
-import { registerClientAction, registerPage } from "@novi/views";
+import { registerClientAction, registerOverride, registerPage } from "@novi/views";
 
 import { AccountReport } from "./AccountReport.js";
 import { BankReconciliation } from "./BankReconciliation.js";
+import { JournalDashboard } from "./JournalDashboard.js";
 
 export const PACKAGE_NAME = "@novi/app-accounting";
 
@@ -27,3 +28,15 @@ registerClientAction({
 });
 
 export { AccountReport };
+
+registerOverride({
+  model: "account.journal",
+  view: "kanban",
+  action: "account.open_account_journal_dashboard_kanban",
+  component: JournalDashboard,
+  reason:
+    "Odoo's accounting dashboard is a kanban of JSON figures drawn by its own templates; NOVI shows the same figures and KPIs in its own layout (D-81)",
+  owner: "Product (P5.7)",
+});
+
+export { JournalDashboard };

@@ -68,7 +68,9 @@ export function BankReconciliation({ onError }: PageProps) {
     })
       .then((js) => {
         setJournals(js);
-        setJournal(js[0]?.id);
+        // a dashboard card opens its own bank account (`?journal=6`)
+        const asked = Number(new URLSearchParams(window.location.search).get("journal"));
+        setJournal(js.find((j) => j.id === asked)?.id ?? js[0]?.id);
       })
       .catch(onError);
   }, [rpc, onError]);

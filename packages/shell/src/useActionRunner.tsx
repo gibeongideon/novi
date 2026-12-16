@@ -41,7 +41,7 @@ export function useActionRunner(refresh: () => unknown): {
           const a = d.action;
           setDialog(a.target === "new" ? a : null);
           if (a.target === "new") return;
-          const ref = a.id ?? a.ref; // an action without an id is stashed for the URL
+          const ref = a.ref ?? a.id; // an action Odoo returned is stashed as it came (its domain and context)
           if (ref) navigate(`${stack}${encodeStack([{ action: ref, resId: a.resId }])}${search}`);
           else if (a.resId) navigate(`/record/${a.model}/${a.resId}`);
           return;

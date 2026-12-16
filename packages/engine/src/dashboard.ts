@@ -46,8 +46,8 @@ export const DASHBOARD_ACTIONS = {
 
 export type KpiKey = "revenue" | "orders" | "averageOrder" | "quotations" | "pipeline" | "winRate";
 
-export interface Kpi {
-  key: KpiKey;
+export interface Kpi<K extends string = KpiKey> {
+  key: K;
   /** A sum or count, or a ratio (win rate: 0–1); undefined when there is nothing to divide by. */
   value: number | undefined;
   kind: "money" | "count" | "percent";
@@ -89,7 +89,13 @@ const COMPANY = -1;
 const companyOr = (c: number | undefined) => (c === COMPANY ? ("company" as const) : c);
 
 /** One total of a measure over a domain, read as the graph reads it (an amount with its currency). */
-async function total(rpc: Rpc, model: string, domain: PyValue[], measure: string, extra: string[] = []) {
+export async function total(
+  rpc: Rpc,
+  model: string,
+  domain: PyValue[],
+  measure: string,
+  extra: string[] = [],
+) {
   const fields = await modelFields(rpc, model);
   const aggregates = [
     ...new Set(["__count", ...currencySpecs(fields, measure), measureSpec(fields, measure), ...extra]),

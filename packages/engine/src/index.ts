@@ -1,5 +1,6 @@
 /** @novi/engine: headless runtime (formatter, session, menus, actions). Only layer that talks to Odoo. */
 export * from "./access.js";
+export * from "./accountingDashboard.js";
 export * from "./accountReport.js";
 export * from "./actions.js";
 export * from "./activity.js";

@@ -7,6 +7,7 @@ Format: `- [TaskID] Short description (author)` under a dated heading. Group ent
 ## Unreleased
 
 ### 2026-12-16
+- [P5.7] Accounting dashboard: cash, receivables, payables, overdue and this month's profit (equal to Odoo's reports), and a card per journal with Odoo's figures; every figure opens its records. Actions opened from a figure now keep Odoo's filters.
 - [P5.6.1] Lock dates from Accounting › Closing open Odoo's Lock Dates wizard as a dialog. Locked periods are enforced, and Tax Returns shows Odoo's returns. Wizards opened from a menu are dialogs now, and unlabeled dialog buttons read Save and Discard.
 - [P5.5.2] Chart of accounts, journals, taxes and fiscal positions checked on NOVI's screens; numbers follow the decimals a view asks for, and tax distribution shows 100.00 instead of 100.000000000000.
 - [P5.5.1] Manual journal entries: lines show debit and credit totals, the next line proposes the balancing amount, and only balanced entries post. Line tables in every form now show the column totals Odoo defines.

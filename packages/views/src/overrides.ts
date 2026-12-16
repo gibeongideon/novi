@@ -18,6 +18,8 @@ export interface RecordsOverrideProps {
   data: ListViewData | KanbanViewData;
   onOpen(record: OdooRecord): void;
   onButton(record: OdooRecord, button: ButtonNode): void;
+  /** Runs an Odoo action the screen got (a dashboard figure opens its records, P5.7). */
+  onAction(action: Record<string, unknown>): void;
 }
 
 /** What a whole form override receives: the live record (save, buttons, modifiers all work). */

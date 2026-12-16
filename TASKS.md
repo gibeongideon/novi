@@ -771,9 +771,9 @@ This is the complete, tickable list of everything that needs to be built. Each p
 
 **Done when:** lock dates are enforced and shown.
 
-### P5.7 Accounting dashboard
-- [ ] P5.7.1 Journal cards (bank balance, to reconcile, unpaid invoices, bills to pay)
-- [ ] P5.7.2 KPIs: cash, receivables, payables, overdue, profit this month
+### P5.7 Accounting dashboard [x]
+- [x] P5.7.1 Journal cards (bank balance, to reconcile, unpaid invoices, bills to pay)
+- [x] P5.7.2 KPIs: cash, receivables, payables, overdue, profit this month
 
 **Done when:** dashboard numbers match Odoo's accounting dashboard.
 

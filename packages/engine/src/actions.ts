@@ -168,7 +168,9 @@ export class ActionManager {
       case "ir.actions.act_window": {
         const w = this.windowAction(raw, context);
         if (isStashed(action)) w.ref = action;
-        else if (!w.id && typeof action === "object" && w.target !== "new")
+        // an action a method returned carries its own domain and context (a dashboard's "late"
+        // invoices): kept as it came, even when it has an id (reloading it by id would lose them)
+        else if (typeof action === "object" && w.target !== "new")
           w.ref = stashAction({ ...raw, domain: w.domain, context: w.context });
         return { kind: "window", action: w };
       }

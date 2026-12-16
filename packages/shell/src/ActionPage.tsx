@@ -405,6 +405,9 @@ export function ActionPage({ actionId, trail }: { actionId: number | string | un
                   onButton={(rec: OdooRecord, button: ButtonNode) =>
                     void runner.guard(() => am.executeButton(rec, button))
                   }
+                  onAction={(raw: Record<string, unknown>) =>
+                    void runner.guard(() => am.resolve(raw as Parameters<typeof am.resolve>[0]))
+                  }
                 />
               ) : data && list ? (
                 list instanceof RecordList && list.records.length === 0 ? (
