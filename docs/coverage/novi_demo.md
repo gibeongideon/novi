@@ -1,13 +1,13 @@
 # Coverage report: novi_demo
 
-Odoo 20.0+e-20261111 · generated 2026-12-10 11:31 UTC · `pnpm scan`
+Odoo 20.0+e-20261111 · generated 2026-12-16 13:25 UTC · `pnpm scan`
 
 Scanned **610** window actions (**2153** views), 51 client actions, 216 server actions, 46 reports.
 
 | Area | Native | Occurrences | Coverage |
 |---|---|---|---|
 | View types | 2059 | 2153 | **95.6%** |
-| Widgets | 5607 | 8436 | **66.5%** |
+| Widgets | 6111 | 8436 | **72.4%** |
 | Field types (default widget) | 30028 | 31392 | **95.7%** |
 | Client actions | 0 | 51 | **0%** |
 
@@ -27,33 +27,25 @@ Scanned **610** window actions (**2153** views), 51 client actions, 216 server a
 | Name | Uses | Examples |
 |---|---|---|
 | `<widget>iap_buy_more_credits` | 119 |  |
-| `relative_date` | 95 | mail.activity:list, project.task:list, project.task:kanban |
-| `list_activity` | 93 | hr.employee:list, project.task:list, project.task:form |
 | `project_task_state_selection` | 83 | project.task:list, project.task:kanban, project.task:form |
-| `kanban_activity` | 76 | hr.employee:kanban, project.task:kanban, stock.picking:kanban |
 | `document_tax_mode_selector` | 52 | account.move:form, sale.order:form, purchase.order:form |
 | `name_with_subtask_count` | 47 | project.task:list, project.task:form, project.task:kanban |
-| `stock_rescheduling_popover` | 45 | stock.picking:list, stock.picking:kanban, stock.picking:form |
 | `x2many_buttons` | 45 | res.partner.bank:form, account.move:form, account.payment:form |
 | `project` | 43 | project.task:list, project.task:calendar, project.task:form |
 | `<widget>documentation_link` | 41 |  |
 | `many2many_tags_email` | 39 | mail.followers.edit:form, mail.compose.message:form, portal.share:form |
 | `properties` | 38 | hr.employee:kanban, stock.picking:kanban, res.partner:kanban |
 | `labeled_monetary_field` | 36 | sale.order:form |
-| `activity_exception` | 33 | hr.leave.allocation:list, hr.leave:list, stock.picking:list |
 | `kanban_color_picker` | 33 | project.task:kanban, utm.campaign:kanban, account.journal:kanban |
 | `field_partner_autocomplete` | 32 | res.company:form, res.partner:form |
-| `boolean_favorite` | 32 | account.journal:kanban, product.product:kanban, stock.picking.type:kanban |
 | `color_picker` | 31 | account.account.tag:list, account.analytic.plan:list, account.analytic.plan:form |
 | `float_time_selection` | 31 | hr.leave:kanban, hr.leave.generate.multi.wizard:form, res.config.settings:form |
 | `account_review_state_selection_badge` | 31 | account.asset.variant:form, account.account:list, account.move:list |
 | `<widget>pls_tooltip_button` | 30 |  |
-| `boolean_checkbox` | 30 | product.product:form, product.template:form |
 | `stock_picking_locked_statusbar` | 28 | stock.picking:form |
 | `label_selection` | 26 | ir.access:list, stock.picking:kanban, stock.picking.batch:kanban |
 | `m2o_cell_with_extra_fields` | 26 | account.move:form |
 | `many2one_barcode` | 26 | account.move:form, sale.order:form, purchase.order:form |
-| `payment` | 26 | account.move:form |
 | `rotting_statusbar_duration` | 25 | project.task:form, crm.lead:form |
 | `html` | 24 | project.task:form, account.payment:form |
 | `CopyClipboardChar` | 24 | account.move:form, hr.expense:form, calendar.event:form |
@@ -66,7 +58,15 @@ Scanned **610** window actions (**2153** views), 51 client actions, 216 server a
 | `sms_widget` | 23 | sms.sms:form, sms.composer:form, sms.template:form |
 | `priority_switch` | 22 | project.task:form |
 | `partner_field` | 22 | account.asset.variant:form, account.move:list |
-| … 208 more | | |
+| `documents_html_composer_message` | 22 | mail.compose.message:form |
+| `actionable_errors` | 20 | res.partner.bank:form, account.move:form, account.payment:form |
+| `one2many` | 19 | hr.employee:form, base.automation:form, res.currency:form |
+| `rotting` | 19 | project.task:list, crm.lead:list |
+| `project_is_favorite` | 19 | project.project:form, project.project:calendar, project.project:list |
+| `badges_selection` | 18 | res.users.apikeys.description:form, account.return.check.template:form, base.document.layout:form |
+| `radio_followed_by_element` | 18 | hr.leave.accrual.plan:form, res.config.settings:form |
+| `domain` | 18 | hr.time.rule:form, base.automation:form, account.return.check.template:form |
+| … 193 more | | |
 
 ## Missing field types (default widget) (by usage)
 

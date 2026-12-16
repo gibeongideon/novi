@@ -1,7 +1,7 @@
 {
   "db": "novi_demo",
   "odooVersion": "20.0+e-20261111",
-  "generatedAt": "2026-12-10 11:31 UTC",
+  "generatedAt": "2026-12-16 13:25 UTC",
   "counts": {
     "windowActions": 610,
     "clientActions": 51,
@@ -45,29 +45,17 @@
     },
     {
       "label": "Widgets",
-      "supported": 5607,
+      "supported": 6111,
       "total": 8436,
-      "pct": 66.5,
+      "pct": 72.4,
       "missing": [
         [
           "<widget>iap_buy_more_credits",
           119
         ],
         [
-          "relative_date",
-          95
-        ],
-        [
-          "list_activity",
-          93
-        ],
-        [
           "project_task_state_selection",
           83
-        ],
-        [
-          "kanban_activity",
-          76
         ],
         [
           "document_tax_mode_selector",
@@ -76,10 +64,6 @@
         [
           "name_with_subtask_count",
           47
-        ],
-        [
-          "stock_rescheduling_popover",
-          45
         ],
         [
           "x2many_buttons",
@@ -106,19 +90,11 @@
           36
         ],
         [
-          "activity_exception",
-          33
-        ],
-        [
           "kanban_color_picker",
           33
         ],
         [
           "field_partner_autocomplete",
-          32
-        ],
-        [
-          "boolean_favorite",
           32
         ],
         [
@@ -138,10 +114,6 @@
           30
         ],
         [
-          "boolean_checkbox",
-          30
-        ],
-        [
           "stock_picking_locked_statusbar",
           28
         ],
@@ -155,10 +127,6 @@
         ],
         [
           "many2one_barcode",
-          26
-        ],
-        [
-          "payment",
           26
         ],
         [
@@ -330,14 +298,6 @@
           14
         ],
         [
-          "description_picking_text",
-          14
-        ],
-        [
-          "forecast_widget",
-          14
-        ],
-        [
           "matching_link_widget",
           14
         ],
@@ -362,19 +322,11 @@
           13
         ],
         [
-          "many2many_tags_color_dot",
-          13
-        ],
-        [
           "CopyClipboardButton",
           12
         ],
         [
           "costs_percentpie",
-          12
-        ],
-        [
-          "many2one_uom",
           12
         ],
         [
@@ -418,10 +370,6 @@
           10
         ],
         [
-          "confirm_boolean",
-          10
-        ],
-        [
           "project_state_selection",
           10
         ],
@@ -447,10 +395,6 @@
         ],
         [
           "sol_o2m",
-          9
-        ],
-        [
-          "sol_label_text",
           9
         ],
         [
@@ -783,10 +727,6 @@
         ],
         [
           "timesheet_uom",
-          2
-        ],
-        [
-          "account_tax_repartition_line_factor_percent",
           2
         ],
         [

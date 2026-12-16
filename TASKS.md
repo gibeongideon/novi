@@ -814,7 +814,7 @@ This is the complete, tickable list of everything that needs to be built. Each p
 **Done when:** receipt → stock → delivery works with lots/serials.
 
 ### P6.2 Products & stock
-- [ ] P6.2.1 Product form polish (variants, UoM, routes, inventory tab)
+- [x] P6.2.1 Product form polish (variants, UoM, routes, inventory tab) (Odoo's form; favourite, confirm-toggle and five more widgets; product.contract.test.ts, D-89)
 - [ ] P6.2.2 Stock on hand, forecast and moves history
 - [ ] P6.2.3 Inventory adjustments (physical count) flow
 

@@ -7,6 +7,7 @@ Format: `- [TaskID] Short description (author)` under a dated heading. Group ent
 ## Unreleased
 
 ### 2026-12-16
+- [P6.2.1] Products: create products with variants and lot or serial tracking on the product form. Favourite stars, valuation toggles that ask before changing, units of measure and coloured tags now show as in Odoo on every form.
 - [P6.1.4] Scan on transfers: a scan box above a transfer's operations takes product and lot barcodes from a handheld scanner and counts them, with big buttons to correct the count.
 - [P6.1.3] Receive part of a transfer and keep the rest as a backorder, or return received goods with Return and Return All.
 - [P6.1.2] Transfers: receive goods with new lot numbers typed on the line, then reserve and deliver them, on the transfer form. Lines show whether each product is available. Tag fields can now create a new entry from what you type.

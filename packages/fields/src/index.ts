@@ -1,7 +1,7 @@
 /** @novi/fields: field widget contract, registry and widgets (L3). */
 import { ActivityField } from "./ActivityField.js";
 import { BinaryField } from "./BinaryField.js";
-import { BooleanField, ToggleField } from "./BooleanField.js";
+import { BooleanField, ConfirmToggleField, FavoriteField, ToggleField } from "./BooleanField.js";
 import { ColorField } from "./ColorField.js";
 import { DateField, DateRangeField } from "./DateField.js";
 import { FallbackField } from "./FallbackField.js";
@@ -86,6 +86,11 @@ fieldRegistry
   .register({ widget: "list_activity", types: ["one2many"], component: ActivityField })
   .register({ widget: "payment", types: ["json", "binary", "char"], component: PaymentField })
   .register({ widget: "sol_label_text", types: ["text"], component: ProductLabelField })
+  .register({ widget: "boolean_checkbox", types: ["boolean"], component: BooleanField })
+  .register({ widget: "boolean_favorite", types: ["boolean"], component: FavoriteField, noLabel: true })
+  .register({ widget: "confirm_boolean", types: ["boolean"], component: ConfirmToggleField })
+  .register({ widget: "many2one_uom", types: ["many2one"], component: Many2OneField })
+  .register({ widget: "many2many_tags_color_dot", types: ["many2many"], component: TagsField })
   .register({ widget: "relative_date", types: ["date", "datetime"], component: RelativeDateField })
   .register({
     widget: "activity_exception",

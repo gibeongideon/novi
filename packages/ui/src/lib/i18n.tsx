@@ -368,6 +368,10 @@ export const en = {
   "graph.table": "Show as table",
   "graph.open": "Open the records of {name}",
   "fields.activityException": "An activity needs attention",
+  "fields.favorite": "Add to favourites",
+  "fields.unfavorite": "Remove from favourites",
+  "fields.confirmValuation":
+    "Changing this revalues the product's stock: every lot or serial number gets the same valuation. Continue?",
   "scan.label": "Scan a barcode",
   "scan.placeholder": "Scan a product or lot barcode…",
   "scan.count": "{done} / {demand}",
