@@ -7,6 +7,7 @@ Format: `- [TaskID] Short description (author)` under a dated heading. Group ent
 ## Unreleased
 
 ### 2026-12-16
+- [P5.4.4] Download any accounting report as Odoo's PDF or XLSX, with the filters applied.
 - [P5.4.3] Report filters: step through months, quarters or fiscal years, pick a custom range, compare with earlier periods, include drafts, hide zero lines, choose journals.
 - [P5.4.1] Accounting reports in NOVI's own screen: balance sheet, profit and loss, cash flow, general and partner ledgers, trial balance, aged receivable and payable, tax return, with Odoo's figures; sections unfold into accounts and entries.
 

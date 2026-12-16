@@ -4,9 +4,11 @@
  * report methods, forwarding to its variant; a section unfolds into lines that add up to it.
  */
 import {
+  downloadAccountReport,
   expandReportLine,
   openReport,
   refilterReport,
+  reportExports,
   type ReportLine,
   type Rpc,
   shiftPeriod,
@@ -113,4 +115,28 @@ describe.runIf(odooUp)("P5.4 accounting reports, live", () => {
       expect(r.lines.some((l) => l.parent_id === section.id && !l.id.endsWith("total~~"))).toBe(true);
     },
   );
+
+  it("exports the report as Odoo's PDF and XLSX", { timeout: 120_000 }, async () => {
+    const t = await session("admin");
+    const rpc = ((model, method, call) => t.call(model, method, call)) as Rpc;
+    const [bs] = await t.call<{ id: number }[]>("account.report", "search_read", {
+      kwargs: {
+        domain: [
+          ["name", "=", "Balance Sheet"],
+          ["root_report_id", "=", false],
+        ],
+        fields: ["id"],
+      },
+    });
+    const report = await openReport(rpc, bs!.id);
+    const exports = reportExports(report.options);
+    expect(exports.map((b) => b.file_export_type)).toEqual(expect.arrayContaining(["PDF", "XLSX"]));
+    const magic = { PDF: "%PDF", XLSX: "PK" } as Record<string, string>;
+    for (const b of exports.filter((x) => magic[x.file_export_type!])) {
+      const { blob, filename } = await downloadAccountReport(t, report.options, b);
+      const head = Buffer.from(await blob.slice(0, 4).arrayBuffer()).toString("latin1");
+      expect(head.startsWith(magic[b.file_export_type!]!), filename).toBe(true);
+      expect(filename.toLowerCase().endsWith(b.file_export_type!.toLowerCase())).toBe(true);
+    }
+  });
 });

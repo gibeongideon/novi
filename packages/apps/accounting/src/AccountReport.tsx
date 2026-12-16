@@ -5,20 +5,22 @@
  * entries) on demand. The filters are the ones the report offers, as Odoo describes them: its
  * periods (stepped back and forth, Odoo builds each one) or a custom range, a comparison with
  * earlier periods, draft entries, zero lines, journals. Every change reopens the report from the
- * changed options; unfolded lines stay unfolded.
+ * changed options; unfolded lines stay unfolded. Its PDF and XLSX are Odoo's own files.
  */
 import {
+  downloadAccountReport,
   expandReportLine,
   isUnder,
   openReport,
   refilterReport,
   type ReportData,
+  reportExports,
   type ReportLine,
   useFileTransport,
 } from "@novi/engine";
-import { cn, Skeleton, useT } from "@novi/ui";
+import { Button, cn, saveFile, Skeleton, useT } from "@novi/ui";
 import type { ClientActionProps } from "@novi/views";
-import { ChevronDown, ChevronRight } from "lucide-react";
+import { ChevronDown, ChevronRight, Download } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { ReportFilters } from "./ReportFilters.js";
@@ -34,7 +36,8 @@ const isTotal = (l: ReportLine) => l.id.endsWith("total~~") || !!l.class?.includ
 
 export function AccountReport({ context, onError }: ClientActionProps) {
   const t = useT();
-  const { rpc } = useFileTransport();
+  const io = useFileTransport();
+  const { rpc } = io;
   const reportId = Number(context.report_id);
   const [report, setReport] = useState<ReportData>();
   const [busy, setBusy] = useState<string>();
@@ -88,7 +91,29 @@ export function AccountReport({ context, onError }: ClientActionProps) {
 
   return (
     <div className="flex flex-col gap-3">
-      <ReportFilters options={options} busy={busy === "filters"} onChange={refilter} />
+      <div className="flex flex-wrap items-center gap-2">
+        <ReportFilters options={options} busy={busy === "filters"} onChange={refilter} />
+        <div className="ml-auto flex gap-2">
+          {reportExports(options).map((b) => (
+            <Button
+              key={b.action_param}
+              size="sm"
+              loading={busy === b.action_param}
+              disabled={!!busy}
+              onClick={() => {
+                setBusy(b.action_param);
+                downloadAccountReport(io, options, b)
+                  .then(({ blob, filename }) => saveFile(blob, filename))
+                  .catch(onError)
+                  .finally(() => setBusy(undefined));
+              }}
+            >
+              <Download aria-hidden />
+              {b.file_export_type ?? b.name}
+            </Button>
+          ))}
+        </div>
+      </div>
       <div className="overflow-auto rounded-md border border-border bg-surface">
         <table className="w-full text-sm">
           <thead className="sticky top-0 bg-surface-sunken">

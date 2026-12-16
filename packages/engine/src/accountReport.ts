@@ -5,6 +5,7 @@
  * A report may forward to a variant (a country's P&L): Odoo then puts the variant's id in the
  * options, and every later call goes to `options.report_id`, as Odoo's screen does.
  */
+import { type ExportTransport, fileFrom } from "./export.js";
 import type { Rpc } from "./model/observable.js";
 
 /** Odoo's report options: opaque to NOVI except the few keys it reads; sent back as they are. */
@@ -20,7 +21,16 @@ export type ReportOptions = Record<string, unknown> & {
   unfolded_lines?: string[];
   all_entries?: boolean;
   hide_0_lines?: boolean;
+  buttons?: ReportButton[];
 };
+
+/** A button Odoo offers on the report ("PDF", "XLSX", …); NOVI uses the file exports. */
+export interface ReportButton {
+  name: string;
+  action: string;
+  action_param?: string;
+  file_export_type?: string;
+}
 
 /** A period the report offers ("month", "quarter", "year", "today"), with Odoo's label. */
 export interface PeriodFilter {
@@ -135,4 +145,25 @@ export function shiftPeriod(options: ReportOptions, step: 1 | -1) {
   const [y, m] = options.date.date_to.split("-").map(Number) as [number, number];
   const d = new Date(Date.UTC(y, m - 1 + step * months, 1));
   return { period_type: type, date_to: d.toISOString().slice(0, 10) };
+}
+
+/** The file exports the report offers (PDF, XLSX…), as Odoo lists them. */
+export const reportExports = (options: ReportOptions) =>
+  (options.buttons ?? []).filter((b) => b.action === "export_file" && b.action_param);
+
+/**
+ * The report as a file (P5.4.4, D-75): Odoo's own download, `/account_reports`, with the options
+ * and the export's generator (`export_to_pdf`, `export_to_xlsx`…), named as Odoo names it.
+ */
+export async function downloadAccountReport(
+  t: Pick<ExportTransport, "postForm">,
+  options: ReportOptions,
+  button: ReportButton,
+): Promise<{ blob: Blob; filename: string }> {
+  const res = await t.postForm("/account_reports", {
+    options: JSON.stringify({ ...options, export_mode: "file" }),
+    file_generator: button.action_param!,
+  });
+  if (!res.ok) throw new Error((await res.text()).slice(0, 500) || `${res.status}`);
+  return fileFrom(res, `${button.name}.${(button.file_export_type ?? "pdf").toLowerCase()}`);
 }

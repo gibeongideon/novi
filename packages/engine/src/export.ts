@@ -193,7 +193,7 @@ export async function downloadPivot(
 }
 
 /** A downloaded file, named as Odoo names it (its `Content-Disposition`). */
-async function fileFrom(res: Response, fallback: string): Promise<{ blob: Blob; filename: string }> {
+export async function fileFrom(res: Response, fallback: string): Promise<{ blob: Blob; filename: string }> {
   const disposition = res.headers.get("Content-Disposition") ?? "";
   const filename =
     decodeURIComponent(/filename\*=UTF-8''([^;]+)/i.exec(disposition)?.[1] ?? "") ||
