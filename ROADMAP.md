@@ -10,12 +10,12 @@ Phases run **strictly in order**. A phase unlocks only when every **Gate** check
 
 | | |
 |---|---|
-| **Current phase** | Phase 4 — Sales + CRM (Phase 3 gate ticked; D-48: Phase 2 design sign-off still open) |
-| **In progress** | P4.1–P4.7 built, P4.8.1 E2E passing (UAT pending) |
-| **Next task** | P5.10.1 Accounting E2E (Phase 4 gate: UAT and licence open, D-70) |
+| **Current phase** | Phase 6 — Inventory + HR (started before the Phase 5 gate closes, D-84; Phase 4 gate open, D-70) |
+| **In progress** | Phase 5 built, P5.10.1 E2E passing (accountant UAT pending) |
+| **Next task** | P6.1.1 Transfers lists |
 | **Blockers** | P1.14.2 needs the platform's Google Cloud / Microsoft Entra OAuth client IDs |
 | **Open business items** | Deferred by D-20: Figma kit + design sign-off (Phase 2 gate), Odoo licence + cost (Phase 4 gate) |
-| **Last updated** | 2026-12-14 |
+| **Last updated** | 2026-12-16 |
 
 ---
 
@@ -28,8 +28,8 @@ Phases run **strictly in order**. A phase unlocks only when every **Gate** check
 | 2 | Engine core | 10–17 | 8 w | Any list/form/kanban opens, edits and saves | 🟦 In progress | 2026-11-13 | |
 | 3 | Breadth | 18–23 | 6 w | ≥ 90% views native; chatter, reports, realtime | 🔒 Locked | | |
 | 4 | Sales + CRM | 24–28 | 5 w | Bespoke pipeline, quotation editor, dashboards | 🔒 Locked | | |
-| 5 | Accounting | 29–35 | 7 w | Invoices, payments, reconciliation, reports to the cent | 🔒 Locked | | |
-| 6 | Inventory + HR | 36–41 | 6 w | Transfers, stock, employees, time off, expenses | 🔒 Locked | | |
+| 5 | Accounting | 29–35 | 7 w | Invoices, payments, reconciliation, reports to the cent | 🟦 In progress (UAT open) | 2026-12-15 | |
+| 6 | Inventory + HR | 36–41 | 6 w | Transfers, stock, employees, time off, expenses | 🟦 In progress (D-84) | 2026-12-16 | |
 | 7 | SaaS hardening & GA | 42–46 | 5 w | Billing, lifecycle, security, observability, launch | 🔒 Locked | | |
 
 Status legend: ⬜ Not started · 🟦 In progress · ✅ Done · 🔒 Locked

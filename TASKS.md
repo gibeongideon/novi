@@ -34,8 +34,8 @@ This is the complete, tickable list of everything that needs to be built. Each p
 | 2 Engine core | 16 | 9 | 🟦 |
 | 3 Breadth | 12 | 0 | ⬜ |
 | 4 Sales + CRM | 8 | 0 | ⬜ |
-| 5 Accounting | 10 | 0 | ⬜ |
-| 6 Inventory + HR | 11 | 0 | ⬜ |
+| 5 Accounting | 10 | 9 (+ accountant UAT open, P5.10.2) | 🟦 |
+| 6 Inventory + HR | 11 | 0 | 🟦 (started early, D-84) |
 | 7 SaaS hardening & GA | 14 | 0 | ⬜ |
 
 (Update the **Done** column when you tick a task.)
@@ -789,14 +789,14 @@ This is the complete, tickable list of everything that needs to be built. Each p
 **Done when:** foreign-currency tests pass.
 
 ### P5.10 Testing & UAT
-- [ ] P5.10.1 E2E: invoice → payment → bank reconcile → reports reflect it
+- [x] P5.10.1 E2E: invoice → payment → bank reconcile → reports reflect it (accountingE2e.contract.test.ts)
 - [ ] P5.10.2 Accountant UAT sign-off
 
 **Done when:** UAT is signed off.
 
 ### Phase 5 Gate
-- [ ] All financial reports match Odoo to the cent
-- [ ] E2E green
+- [x] All financial reports match Odoo to the cent *(Odoo's own figures, unformatted by NOVI, D-74; KPIs equal the reports, D-81)*
+- [x] E2E green *(P5.10.1)*
 - [ ] Accountant UAT signed off
 
 ---

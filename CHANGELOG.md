@@ -7,6 +7,7 @@ Format: `- [TaskID] Short description (author)` under a dated heading. Group ent
 ## Unreleased
 
 ### 2026-12-16
+- [P5.10.1] An automatic check now runs the accounting cycle against Odoo on every verify: invoice, payment, bank reconciliation, and the reports and dashboard after each step.
 - [P5.9.2] Checked: invoices, journals, reports and dashboard figures follow the company switcher; with several companies, reports consolidate them.
 - [P5.9.1] Checked: invoices and payments in a foreign currency use Odoo's rates, and settling at another rate books the exchange difference.
 - [P5.8.1] Payment reminders: select overdue invoices and press Send Reminder to email the customer Odoo's reminder with the invoices attached. The customer statement opens in NOVI and downloads as a PDF. Lists now show their own buttons (Send, Pay, Download…) when rows are selected.
