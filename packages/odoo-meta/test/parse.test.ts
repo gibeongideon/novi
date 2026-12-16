@@ -149,6 +149,10 @@ describe("form", () => {
       iconOnly: true,
     });
     expect((l.columns[2] as ButtonNode).iconOnly).toBeUndefined();
+    const links = parse(
+      `<list><button name="h" type="action" string="History" class="btn-link"/></list>`,
+    ) as ListSchema;
+    expect(links.columns[0]).toMatchObject({ link: true });
     const spacer = parse(
       `<list><button name="undo" type="object" icon="undo" title="-" class="disabled opacity-0" invisible="manual"/></list>`,
     ) as ListSchema;

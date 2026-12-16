@@ -137,8 +137,9 @@ export function ReadCell({
       );
     return (
       <Button
-        variant={node.primary ? "primary" : "secondary"}
+        variant={node.primary ? "primary" : node.link ? "ghost" : "secondary"}
         size="sm"
+        className={cn(node.link && "px-1 text-primary underline-offset-2 hover:underline")}
         title={node.help ?? node.string}
         onClick={(e) => {
           e.stopPropagation();
@@ -183,6 +184,7 @@ export function ReadCell({
       context={context}
       decoration={decorationTone(node.decorations, context)}
       values={record.values}
+      fieldContext={node.context ? record.fieldContext(node) : undefined}
       owner={{ model: record.config.model, id: record.id }}
       onChange={() => undefined}
     />

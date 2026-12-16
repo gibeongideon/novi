@@ -826,7 +826,7 @@ This is the complete, tickable list of everything that needs to be built. Each p
 **Done when:** replenishment creates the expected RFQs.
 
 ### P6.4 Inventory dashboard & reports
-- [ ] P6.4.1 Operation-type cards (to process, late, waiting), stock valuation report
+- [x] P6.4.1 Operation-type cards (to process, late, waiting), stock valuation report (L5 overview cards; Stock report with stock_action_field; inventoryOverview.contract.test.ts, D-93)
 
 **Done when:** dashboard counts match Odoo.
 

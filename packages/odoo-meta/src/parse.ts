@@ -189,6 +189,7 @@ function buttonNode(el: XmlElement, c: Ctx): ButtonNode {
     primary: cls.includes("btn-primary") || cls.includes("oe_highlight") || undefined,
     hotkey: a["data-hotkey"],
     always: a.display === "always" || undefined,
+    link: cls.includes("btn-link") || undefined,
     children: children.length ? children : undefined,
     ...modifiers(a),
     // a spacer Odoo hides by its class (keeps a column's width), never a button to press

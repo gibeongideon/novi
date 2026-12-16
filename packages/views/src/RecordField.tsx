@@ -71,7 +71,7 @@ export function RecordField({
       invalid={record.fieldError(node.name) ?? (invalid ? t("requiredField") : undefined)}
       context={ctx}
       domain={relational ? record.fieldDomain(node) : undefined}
-      fieldContext={relational ? record.fieldContext(node) : undefined}
+      fieldContext={relational || node.context ? record.fieldContext(node) : undefined}
       placeholder={node.placeholder}
       decoration={decorationTone(node.decorations, ctx)}
       values={record.values}

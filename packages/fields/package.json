@@ -23,8 +23,9 @@
   },
   "dependencies": {
     "@novi/engine": "workspace:*",
-    "@novi/ui": "workspace:*",
+    "@novi/odoo-expr": "workspace:*",
     "@novi/odoo-meta": "workspace:*",
+    "@novi/ui": "workspace:*",
     "lucide-react": "^0.468.0"
   },
   "peerDependencies": {

@@ -19,6 +19,8 @@ export interface RelationalActions {
     context: Record<string, unknown>,
     title: string,
   ): Promise<RelatedRecord | undefined>;
+  /** Opens an Odoo action (an xml id or id) with this context, as Odoo's `doAction` (stock figures). */
+  runAction?(action: string | number, context: Record<string, unknown>): void;
 }
 
 export const RelationalContext = createContext<RelationalActions | undefined>(undefined);

@@ -7,6 +7,7 @@ Format: `- [TaskID] Short description (author)` under a dated heading. Group ent
 ## Unreleased
 
 ### 2026-12-16
+- [P6.4.1] Inventory overview: a card per operation type with what is ready, waiting, late and backordered, each opening those transfers. The Stock report shows on hand, unit cost and total value per product; each figure opens what it adds up. Link-style buttons in lists now look like links.
 - [P6.3.1] Replenishment: add reordering rules (min/max) on the Replenishment list, and order what they propose as a request for quotation, once or automatically. Buttons that are only an icon in Odoo now show as icons with a tooltip, in every list.
 - [P6.2.3] Physical inventory: count products on the Physical Inventory list and apply the counts, one row or the selection (with the adjustment's reference). The Counted column stays empty until a count is entered.
 - [P6.2.2] Product stock: the product's Forecasted button opens NOVI's forecast with Odoo's figures (on hand, forecasted, free, incoming, outgoing, and what covers each delivery). On Hand opens the stock by location, and In/Out the moves history. Links on forms that run an action (such as the on-hand quantity) now work.

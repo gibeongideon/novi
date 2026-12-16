@@ -23,6 +23,7 @@ import { fieldRegistry } from "./registry.js";
 import { RelativeDateField } from "./RelativeDateField.js";
 import { BadgeField, PriorityField, RadioField, SelectionField } from "./SelectionField.js";
 import { ActivityExceptionField, ReschedulingField } from "./StatusIconField.js";
+import { StockActionField } from "./StockActionField.js";
 import { DescriptionPickingField, ForecastField } from "./StockMoveFields.js";
 import { CheckboxesField, TagsField } from "./TagsField.js";
 import { TaxTotalsField } from "./TaxTotalsField.js";
@@ -82,6 +83,11 @@ fieldRegistry
   .register({ widget: "float", types: ["float"], component: NumberField })
   .register({ widget: "counted_quantity_widget", types: ["float"], component: CountedQuantityField })
   .register({ widget: "stock.max_qty_to_order", types: ["float"], component: NumberField })
+  .register({
+    widget: "stock_action_field",
+    types: ["float", "monetary", "integer"],
+    component: StockActionField,
+  })
   .register({ widget: "stock.forced_placeholder", types: ["many2one"], component: ForcedPlaceholderField })
   .register({ widget: "upgrade_boolean", types: ["boolean"], component: BooleanField })
   .register({ widget: "res_partner_many2one", types: ["many2one"], component: Many2OneField })

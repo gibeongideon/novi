@@ -1,5 +1,6 @@
 import { type OdooRecord, useActionManager, type WindowAction } from "@novi/engine";
 import { type RelatedRecord, type RelationalActions, RelationalContext } from "@novi/fields";
+import { useLatest } from "@novi/ui";
 import { type ReactNode, useMemo, useState } from "react";
 
 import { FormDialog } from "./FormDialog";
@@ -25,6 +26,7 @@ const recordForm = (model: string, title: string, resId?: number, context = {}):
 export function RelationalHost({ children }: { children: ReactNode }) {
   const am = useActionManager();
   const runner = useActionRunner(() => undefined);
+  const latest = useLatest({ runner, am });
   const [dialog, setDialog] = useState<{
     action: WindowAction;
     resolve?(r: RelatedRecord | undefined): void;
@@ -36,8 +38,10 @@ export function RelationalHost({ children }: { children: ReactNode }) {
         new Promise((resolve) =>
           setDialog({ action: recordForm(model, title, undefined, context), resolve }),
         ),
+      runAction: (action, context) =>
+        void latest.current.runner.guard(() => latest.current.am.resolve(action, { context })),
     }),
-    [],
+    [latest],
   );
   const close = (r?: OdooRecord) => {
     dialog?.resolve?.(r?.id ? { id: r.id, display_name: String(r.values.display_name ?? "") } : undefined);

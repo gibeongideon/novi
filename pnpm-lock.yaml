@@ -291,6 +291,9 @@ importers:
       '@novi/engine':
         specifier: workspace:*
         version: link:../engine
+      '@novi/odoo-expr':
+        specifier: workspace:*
+        version: link:../odoo-expr
       '@novi/odoo-meta':
         specifier: workspace:*
         version: link:../odoo-meta

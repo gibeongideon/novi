@@ -2,6 +2,7 @@
 import { registerClientAction, registerOverride } from "@novi/views";
 
 import { Forecast } from "./Forecast.js";
+import { OperationsOverview } from "./OperationsOverview.js";
 import { ScanBox } from "./ScanBox.js";
 
 export const PACKAGE_NAME = "@novi/app-inventory";
@@ -25,3 +26,13 @@ registerClientAction({
 });
 
 export { Forecast };
+
+registerOverride({
+  model: "stock.picking.type",
+  view: "kanban",
+  action: "stock.stock_picking_type_action",
+  component: OperationsOverview,
+  reason:
+    "Odoo's inventory overview is a QWeb card per operation type with labels chosen per kind; NOVI shows the same counts in its own card, each running the operation type's own Odoo method (P6.4.1, D-93)",
+  owner: "Inventory pilot (P6.4.1)",
+});
