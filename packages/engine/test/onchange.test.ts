@@ -174,6 +174,23 @@ describe("field changes (P2.6.2, P2.6.3)", () => {
     expect(r.dirtyFields().sort()).toEqual(["note", "partner_id", "pricelist_id"]); // onchange values are saved too
     expect(warnings).toEqual([{ title: "Careful", message: "Blocked customer", type: "dialog" }]);
   });
+
+  it("sends a named field even when it is back to the value read (Odoo reads it from the values)", async () => {
+    const odoo = fakeOdoo(() => ({ value: {} }));
+    const r = new OdooRecord(odoo.rpc, config(odoo.rpc), {
+      id: 9,
+      name: "SO9",
+      partner_id: { id: 7, display_name: "Acme" },
+      line_ids: [],
+    });
+    r.update({ partner_id: { id: 8, display_name: "Beta" } });
+    await r.idle();
+    r.update({ partner_id: { id: 7, display_name: "Acme" } }); // back to what was read
+    await r.idle();
+    expect(odoo.calls[1]).toMatchObject({
+      kwargs: { values: { partner_id: 7 }, field_names: ["partner_id"] },
+    });
+  });
 });
 
 describe("serialised onchanges (P2.6.4)", () => {

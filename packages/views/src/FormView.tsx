@@ -404,12 +404,26 @@ function FieldSlot({
   const form = useForm();
   const record = line ?? form.record;
   if (record.isInvisible(node)) return null;
-  // an L5 slot override replaces just this field of the form (registered, with a reason and owner)
+  // an L5 slot override replaces just this field of the form (registered, with a reason and owner),
+  // or adds around NOVI's own rendering of it (`children`)
   const Slot = line
     ? undefined
     : (overrideRegistry.slot({ model: record.config.model, view: "form", action: form.actionId }, node.name)
         ?.component as ComponentType<SlotOverrideProps> | undefined);
-  if (Slot) return <Slot record={record} node={node} readonly={form.readonly} />;
+  const own = <OwnField node={node} labelled={labelled} line={line} />;
+  return Slot ? (
+    <Slot record={record} node={node} readonly={form.readonly}>
+      {own}
+    </Slot>
+  ) : (
+    own
+  );
+}
+
+/** A field as NOVI renders it: its widget, or the lines of an x2many. */
+function OwnField({ node, labelled, line }: { node: FieldNode; labelled: boolean; line?: OdooRecord }) {
+  const form = useForm();
+  const record = line ?? form.record;
   const meta = record.fields[node.name];
   if (!meta) return null;
   if ((meta.type === "one2many" || meta.type === "many2many") && !asTags(node, meta.type))

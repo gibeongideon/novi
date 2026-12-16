@@ -20,6 +20,7 @@ export * from "./menus.js";
 export * from "./model/index.js";
 export * from "./pivot.js";
 export * from "./recordSearch.js";
+export * from "./scan.js";
 export * from "./search.js";
 export * from "./searchPanel.js";
 export * from "./session.js";

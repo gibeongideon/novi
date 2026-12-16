@@ -20,6 +20,8 @@ export const buttonVariants = cva(
         sm: "h-8 px-3 text-sm",
         md: "h-9 px-4 text-base",
         icon: "size-9",
+        /** Touch: at least 44px (UI-RULES), for screens used on handhelds (scanning). */
+        lg: "h-12 min-w-12 px-4 text-lg",
       },
     },
     defaultVariants: { variant: "secondary", size: "md" },

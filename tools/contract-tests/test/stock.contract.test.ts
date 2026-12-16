@@ -7,7 +7,7 @@
  * P6.1.3: a partial receipt goes through Odoo's backorder wizard, and a return through the
  * receipt's Return (Odoo 20 opens the return transfer itself) and its Return All.
  */
-import { OdooRecord } from "@novi/engine";
+import { applyScan, OdooRecord, resolveScan } from "@novi/engine";
 import type { FieldNode, FormSchema, ListSchema } from "@novi/odoo-meta";
 import { describe, expect, it } from "vitest";
 
@@ -41,6 +41,20 @@ async function setup() {
     product = { id, display_name: `[${code}] NOVI lot test` };
   }
   await t.call("product.product", "action_unarchive", { ids: [product.id] });
+  // a clean slate: stock an earlier, failed run left is counted to zero (Odoo's inventory adjustment)
+  const left = await t.call<number[]>("stock.quant", "search", {
+    kwargs: {
+      domain: [
+        ["product_id", "=", product.id],
+        ["location_id.usage", "=", "internal"],
+        ["quantity", "!=", 0],
+      ],
+    },
+  });
+  if (left.length) {
+    await t.call("stock.quant", "write", { ids: left, kwargs: { vals: { inventory_quantity: 0 } } });
+    await t.call("stock.quant", "action_apply_inventory", { ids: left });
+  }
   // a customer without a phone: Odoo asks once per company about delivery SMS for the others
   const [partner] = await t.call<{ id: number; display_name: string }[]>("res.partner", "search_read", {
     kwargs: {
@@ -142,7 +156,7 @@ async function setup() {
       await t.call("stock.picking", "action_cancel", { ids: [id] }).catch(() => undefined);
     await t.call("product.product", "action_archive", { ids: [product.id] });
   };
-  return { t, flow, made, onHand, press, transfer, newLot, cleanup };
+  return { t, flow, made, product, onHand, press, transfer, newLot, cleanup };
 }
 
 describe.runIf(odooUp)("P6.1 transfers with lots, live", () => {
@@ -231,6 +245,59 @@ describe.runIf(odooUp)("P6.1 transfers with lots, live", () => {
       expect(await onHand(lotId)).toBe(0);
       expect(await onHand()).toBe(start);
     } finally {
+      await cleanup();
+    }
+  });
+
+  it("scan mode: scanned products and lots fill the transfer (P6.1.4)", { timeout: 120_000 }, async () => {
+    const { t, flow, product, onHand, press, transfer, newLot, cleanup } = await setup();
+    const barcode = "NOVI-LOT-TEST-BC";
+    await t.call("product.product", "write", { ids: [product.id], kwargs: { vals: { barcode } } });
+    try {
+      const start = await onHand();
+      expect(await resolveScan(flow.rpc, "no-such-code-xyz")).toBeUndefined();
+      const scanned = await resolveScan(flow.rpc, barcode);
+      expect(scanned).toMatchObject({ kind: "product", id: product.id });
+
+      // a draft receipt with no lines: two scans make one line of 2
+      const receipt = await transfer("incoming", 1);
+      receipt.list("move_ids").remove(receipt.list("move_ids").records[0]!);
+      await receipt.idle();
+      for (let i = 0; i < 2; i++) expect((await applyScan(receipt, scanned)).ok).toBe(true);
+      expect(receipt.list("move_ids").records).toHaveLength(1);
+      expect(Number(receipt.list("move_ids").records[0]!.values.product_uom_qty)).toBe(2);
+      expect(await receipt.save()).toBe(true);
+      await press(receipt, "action_confirm");
+      const { lotId } = await newLot(receipt);
+      expect(await receipt.save()).toBe(true);
+      await press(receipt, "button_validate");
+      expect(await onHand(lotId)).toBe(2);
+
+      // the delivery is reserved; scanning the lot then the product counts what is handled
+      const delivery = await transfer("outgoing", 2);
+      await press(delivery, "action_confirm");
+      if (delivery.values.state !== "assigned") await press(delivery, "action_assign");
+      const lot = await resolveScan(
+        flow.rpc,
+        String(
+          (
+            await t.call<[{ name: string }]>("stock.lot", "read", {
+              ids: [lotId],
+              kwargs: { fields: ["name"] },
+            })
+          )[0].name,
+        ),
+      );
+      expect(lot).toMatchObject({ kind: "lot", id: lotId });
+      expect(await applyScan(delivery, lot)).toMatchObject({ ok: true, quantity: 1, demand: 2 });
+      expect(await applyScan(delivery, scanned)).toMatchObject({ ok: true, quantity: 2, demand: 2 });
+      expect(await delivery.save()).toBe(true);
+      await press(delivery, "button_validate");
+      expect(delivery.values.state).toBe("done");
+      expect(await onHand()).toBe(start);
+      expect(await applyScan(delivery, scanned)).toEqual({ ok: false, reason: "done" });
+    } finally {
+      await t.call("product.product", "write", { ids: [product.id], kwargs: { vals: { barcode: false } } });
       await cleanup();
     }
   });

@@ -11,7 +11,7 @@ import type { KanbanViewData, ListViewData, OdooRecord } from "@novi/engine";
 import type { PyValue } from "@novi/odoo-expr";
 import type { ButtonNode, FieldNode, ViewType } from "@novi/odoo-meta";
 import type { MessageKey } from "@novi/ui";
-import type { ComponentType } from "react";
+import type { ComponentType, ReactNode } from "react";
 
 /** What a whole list/kanban override receives: the loaded view (same data as the generic one). */
 export interface RecordsOverrideProps {
@@ -30,11 +30,15 @@ export interface FormOverrideProps {
   onSave(): void;
 }
 
-/** What a slot override receives: the record and the arch node it replaces (one field). */
+/**
+ * What a slot override receives: the record and the arch node it replaces (one field), and
+ * NOVI's own rendering of that field (`children`), for overrides that add around it.
+ */
 export interface SlotOverrideProps {
   record: OdooRecord;
   node: FieldNode;
   readonly: boolean;
+  children?: ReactNode;
 }
 
 export interface OverrideTarget {

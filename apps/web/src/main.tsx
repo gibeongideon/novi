@@ -1,6 +1,7 @@
 import "@novi/ui/styles.css";
 // NOVI's own pages register on import (D-66)
 import "@novi/app-accounting";
+import "@novi/app-inventory";
 import "@novi/app-sales";
 
 import { EngineProvider, gatewayAuth } from "@novi/engine";
