@@ -26,6 +26,7 @@ import type {
   FormNode,
   FormSchema,
   GraphSchema,
+  HierarchySchema,
   KanbanSchema,
   ListControl,
   ListSchema,
@@ -443,6 +444,7 @@ const ROLE_BY_WIDGET: Record<string, CardRole> = {
   many2one_avatar_employee: "avatar",
   image: "image",
   attachment_image: "image",
+  background_image: "image",
   priority: "priority",
   kanban_activity: "activity",
   kanban_color_picker: "color",
@@ -466,11 +468,11 @@ function anyOf(a: Modifier | undefined, b: Modifier | undefined): Modifier | und
 }
 
 /**
- * A QWeb `t-if` on record values (`record.amount.raw_value`, `record.partner_id.value and …`) as
- * the `invisible` expression it amounts to; undefined when it reads anything else (widget state,
+ * A QWeb condition on record values (`record.amount.raw_value`, `record.partner_id.value and …`)
+ * as the Python expression it amounts to; undefined when it reads anything else (widget state,
  * JS helpers), which NOVI can't know: then the content shows.
  */
-function qwebHidden(tIf: string | undefined): string | undefined {
+function qwebCondition(tIf: string | undefined): string | undefined {
   if (!tIf) return undefined;
   const fields = new Set<string>();
   const expr = tIf.replace(/\brecord\.(\w+)(?:\.(?:raw_value|value))?\b/g, (_, f: string) => {
@@ -481,10 +483,41 @@ function qwebHidden(tIf: string | undefined): string | undefined {
   try {
     // every name must be one of the record's values (not `widget.isMobile`, `luxon`, …)
     if (!referencedNames(expr).names.every((n) => fields.has(n))) return undefined;
-    return `not (${expr})`;
+    return expr;
   } catch {
     return undefined;
   }
+}
+
+/**
+ * What hides each element of a QWeb `t-if` / `t-elif` / `t-else` chain: a branch shows when its
+ * own condition holds and no earlier one did. Unknown when any condition reads something other
+ * than record values (then the branch shows, as before).
+ */
+function qwebChain() {
+  let chain: (string | undefined)[] | undefined;
+  return (attrs: Record<string, string>): string | undefined => {
+    const or = (cs: (string | undefined)[]) => cs.map((c) => `(${c})`).join(" or ");
+    if (attrs["t-if"] !== undefined) {
+      const c = qwebCondition(attrs["t-if"]);
+      chain = [c];
+      return c === undefined ? undefined : `not (${c})`;
+    }
+    if (attrs["t-elif"] !== undefined && chain) {
+      const c = qwebCondition(attrs["t-elif"]);
+      const known = c !== undefined && !chain.includes(undefined);
+      const hidden = known ? `${or(chain)} or not (${c})` : undefined;
+      chain = [...chain, c];
+      return hidden;
+    }
+    if (attrs["t-else"] !== undefined && chain) {
+      const hidden = chain.includes(undefined) ? undefined : or(chain);
+      chain = undefined;
+      return hidden;
+    }
+    chain = undefined;
+    return undefined;
+  };
 }
 
 function parseKanban(root: XmlElement, c: Ctx): KanbanSchema {
@@ -521,8 +554,11 @@ function parseKanban(root: XmlElement, c: Ctx): KanbanSchema {
   const card: KanbanSchema["card"] = { main: [], aside: [], footer: [] };
   const emphasised = new Set<FieldNode>();
   // a container's `invisible` (or a QWeb `t-if` on a record value) hides what it holds
-  const walk = (el: XmlElement, section: keyof typeof card, emphasis: boolean, hidden?: Modifier) => {
+  const walk = (el: XmlElement, section: keyof typeof card, emphasis: boolean, outer?: Modifier) => {
+    const branch = qwebChain();
     for (const x of elements(el)) {
+      const q = branch(x.attrs);
+      const hidden = q === undefined ? outer : anyOf(outer, q);
       const sec = x.tag === "footer" || x.tag === "aside" ? x.tag : section;
       const emph =
         emphasis ||
@@ -539,7 +575,7 @@ function parseKanban(root: XmlElement, c: Ctx): KanbanSchema {
       } else if (x.tag === "button") card[sec].push(add(buttonNode(x, c)));
       else if (x.tag === "widget") card[sec].push(add(widgetNode(x)));
       else {
-        const own = modifier(x.attrs.invisible) ?? qwebHidden(x.attrs["t-if"]);
+        const own = modifier(x.attrs.invisible);
         walk(x, sec, emph, own === undefined ? hidden : anyOf(hidden, own));
       }
     }
@@ -786,6 +822,18 @@ function parseRoot(root: XmlElement, c: Ctx): ViewSchema {
       return parseGraph(root, c);
     case "activity":
       return { viewType: "activity", ...base(root, c) } as ActivitySchema;
+    case "hierarchy":
+      return clean({
+        viewType: "hierarchy",
+        ...base(root, c),
+        parentField: root.attrs.parent_field ?? "parent_id",
+        childField: root.attrs.child_field,
+        avatarField: root.attrs.avatar_field,
+        lines: elements(root)
+          .filter((el) => el.tag === "field" && el.attrs.name)
+          .map((el) => el.attrs.name!),
+        label: root.attrs.label,
+      }) as HierarchySchema;
     default:
       throw new Error(`Unsupported view type <${root.tag}> (iframe fallback)`);
   }

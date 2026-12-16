@@ -391,5 +391,31 @@ export interface ActivitySchema extends ViewBase {
   viewType: "activity";
 }
 
+/**
+ * A hierarchy view (P6.5.1, an org chart): records as boxes, each above its children. Odoo's
+ * `hierarchy-box` template is not read (D-94): a box shows the avatar, the first field (the
+ * name) and the second (a job title), as NOVI draws them.
+ */
+export interface HierarchySchema extends ViewBase {
+  viewType: "hierarchy";
+  /** The field linking a record to its parent (`parent_field`, Odoo's default `parent_id`). */
+  parentField: string;
+  /** The field listing its children (`child_field`), when the view names one. */
+  childField?: string;
+  /** The image shown on each box (`avatar_field`). */
+  avatarField?: string;
+  /** The fields the view lists, in order (the box's lines). */
+  lines: string[];
+  /** What a box's children are called ("people"). */
+  label?: string;
+}
+
 export type ViewSchema =
-  FormSchema | ListSchema | KanbanSchema | SearchSchema | PivotSchema | GraphSchema | ActivitySchema;
+  | FormSchema
+  | ListSchema
+  | KanbanSchema
+  | SearchSchema
+  | PivotSchema
+  | GraphSchema
+  | ActivitySchema
+  | HierarchySchema;

@@ -21,6 +21,7 @@ import {
   findClientAction,
   findViewOverride,
   GraphView,
+  HierarchyView,
   ImportDialog,
   KanbanView,
   ListView,
@@ -46,8 +47,11 @@ import {
   Upload,
 } from "lucide-react";
 
-/** View types NOVI renders itself (P2.9 list, P2.11 kanban, P3.2 pivot, P3.3 graph, P3.4 activity); others stay in Odoo. */
-const NATIVE_VIEWS = ["list", "kanban", "pivot", "graph", "activity"] as const;
+/**
+ * View types NOVI renders itself (P2.9 list, P2.11 kanban, P3.2 pivot, P3.3 graph, P3.4 activity,
+ * P6.5.1 hierarchy); others stay in Odoo.
+ */
+const NATIVE_VIEWS = ["list", "kanban", "pivot", "graph", "activity", "hierarchy"] as const;
 type NativeView = (typeof NATIVE_VIEWS)[number];
 const isNative = (type: string): type is NativeView => (NATIVE_VIEWS as readonly string[]).includes(type);
 /** Every view an action can switch to; those NOVI doesn't render yet open as Odoo's own (P2.14). */
@@ -149,7 +153,8 @@ export function ActionPage({ actionId, trail }: { actionId: number | string | un
   const pivot = data && "pivot" in data ? data.pivot : undefined;
   const graph = data && "graph" in data ? data.graph : undefined;
   const activity = data && "activity" in data ? data.activity : undefined;
-  const runner = useActionRunner(() => (list ?? pivot ?? graph ?? activity)?.load());
+  const hierarchy = data && "hierarchy" in data ? data : undefined;
+  const runner = useActionRunner(() => (list ?? pivot ?? graph ?? activity ?? hierarchy?.hierarchy)?.load());
   const header = useButtonConfirm(
     (b) =>
       data &&
@@ -410,6 +415,13 @@ export function ActionPage({ actionId, trail }: { actionId: number | string | un
                     title={data && "schema" in data ? data.schema.string : undefined}
                     search={data?.search}
                     onOpen={openRecords}
+                    onError={(e) => void runner.guard(() => Promise.reject(e))}
+                  />
+                ) : hierarchy ? (
+                  <HierarchyView
+                    hierarchy={hierarchy.hierarchy}
+                    schema={hierarchy.schema}
+                    onOpenRecord={(id) => navigate(`${pathname}/${id}${search}`)}
                     onError={(e) => void runner.guard(() => Promise.reject(e))}
                   />
                 ) : activity ? (

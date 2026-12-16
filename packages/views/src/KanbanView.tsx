@@ -388,7 +388,9 @@ function Card({
     (n): n is FieldNode => n.type === "field" && !!schema.fields[n.name] && known(n),
   );
   const by = (roles: CardRole[]) => fields.filter((f) => roles.includes(f.role ?? "body"));
-  const body = fields.filter((f) => ![...TOP, ...CORNER, ...FOOT].includes(f.role ?? "body"));
+  const body = fields.filter((f) => ![...TOP, ...CORNER, ...FOOT, "image"].includes(f.role ?? "body"));
+  // the card's picture (an employee's photo, a product's image) stands beside its content
+  const [picture] = by(["image"]);
   const buttons = nodes.filter((n): n is ButtonNode => n.type === "button" && !!n.string);
   const value = (f: FieldNode, cls?: string) => {
     const meta = schema.fields[f.name]!;
@@ -418,15 +420,8 @@ function Card({
       </span>
     );
   };
-  return (
-    <article
-      tabIndex={0}
-      draggable={draggable}
-      onDragStart={(e) => e.dataTransfer.setData("text/x-novi-record", String(record.id))}
-      onClick={() => onOpen?.(record)}
-      onKeyDown={(e) => e.key === "Enter" && onOpen?.(record)}
-      className="grid min-w-0 cursor-pointer gap-2 overflow-hidden rounded-lg border border-border bg-surface p-3 text-sm shadow-sm hover:border-primary focus-visible:border-primary"
-    >
+  const details = (
+    <>
       <div className="flex items-start gap-2">
         <div className="grid min-w-0 flex-1">
           {by(["title"]).map((f) => value(f, "truncate font-semibold"))}
@@ -457,6 +452,27 @@ function Card({
           </span>
         </div>
       ) : null}
+    </>
+  );
+  return (
+    <article
+      tabIndex={0}
+      draggable={draggable}
+      onDragStart={(e) => e.dataTransfer.setData("text/x-novi-record", String(record.id))}
+      onClick={() => onOpen?.(record)}
+      onKeyDown={(e) => e.key === "Enter" && onOpen?.(record)}
+      className="grid min-w-0 cursor-pointer gap-2 overflow-hidden rounded-lg border border-border bg-surface p-3 text-sm shadow-sm hover:border-primary focus-visible:border-primary"
+    >
+      {picture ? (
+        <div className="flex gap-3">
+          <div className="size-20 shrink-0 overflow-hidden rounded-md [&_img]:size-full [&_img]:object-cover">
+            {value(picture)}
+          </div>
+          <div className="grid min-w-0 flex-1 content-start gap-2">{details}</div>
+        </div>
+      ) : (
+        details
+      )}
     </article>
   );
 }

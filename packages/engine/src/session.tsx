@@ -43,6 +43,7 @@ import type { ExportTransport } from "./export.js";
 import { createFormatter, type CurrencyInfo, type Formatter, type LangParameters } from "./format.js";
 import { type FormTarget, loadFormView } from "./formView.js";
 import { type GraphViewData, loadGraphView } from "./graph.js";
+import { type HierarchyViewData, loadHierarchyView } from "./hierarchy.js";
 import { type KanbanViewData, type ListViewData, loadKanbanView, loadListView } from "./listView.js";
 import { buildMenuTree, type MenuTree, type RawMenu } from "./menus.js";
 import { type ListConfig, RecordList } from "./model/lists.js";
@@ -513,9 +514,11 @@ const VIEW_LOADERS = {
   pivot: loadPivotView,
   graph: loadGraphView,
   activity: loadActivityView,
+  hierarchy: loadHierarchyView,
 } as const;
 export type ActionViewType = keyof typeof VIEW_LOADERS;
-export type ActionViewData = ListViewData | KanbanViewData | PivotViewData | GraphViewData | ActivityViewData;
+export type ActionViewData =
+  ListViewData | KanbanViewData | PivotViewData | GraphViewData | ActivityViewData | HierarchyViewData;
 
 /**
  * An action's list (P2.9), kanban (P2.11), pivot (P3.2) or graph (P3.3): resolved through the ActionManager,
@@ -558,7 +561,9 @@ export function useActionView(
           ? data.graph
           : "activity" in data
             ? data.activity
-            : data.list
+            : "hierarchy" in data
+              ? data.hierarchy
+              : data.list
       : undefined,
   );
   return query;

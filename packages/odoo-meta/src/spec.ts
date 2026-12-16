@@ -88,6 +88,10 @@ export function viewFields(s: ViewSchema): FieldNode[] {
     // declared at the kanban root or read by the card templates: used by the card, not hidden
     for (const name of [...s.extraFields, ...s.templateFields]) out.push({ type: "field", name });
     walk([...s.card.main, ...s.card.aside, ...s.card.footer]);
+  } else if (s.viewType === "hierarchy") {
+    // the box's lines, the parent, and the children (their count); the avatar is an image URL
+    const names = [...s.lines, s.parentField, ...(s.childField ? [s.childField] : [])];
+    for (const name of new Set(names)) out.push({ type: "field", name });
   }
   return out;
 }

@@ -2,8 +2,10 @@ import { describe, expect, it } from "vitest";
 
 import {
   type ButtonNode,
+  type FieldNode,
   type FormSchema,
   type GraphSchema,
+  type HierarchySchema,
   type KanbanSchema,
   type ListSchema,
   type ModelsInfo,
@@ -157,6 +159,32 @@ describe("form", () => {
       `<list><button name="undo" type="object" icon="undo" title="-" class="disabled opacity-0" invisible="manual"/></list>`,
     ) as ListSchema;
     expect(spacer.columns[0]).toMatchObject({ invisible: true });
+  });
+
+  it("shows one branch of a QWeb t-if / t-elif / t-else chain (P6.5.1)", () => {
+    const k = parse(`<kanban><templates><t t-name="card"><aside>
+        <t t-if="record.photo.raw_value"><field name="photo" widget="image"/></t>
+        <t t-elif="record.avatar.raw_value"><field name="avatar" widget="image"/></t>
+        <div t-else=""><field name="initials"/></div>
+      </aside><field name="name"/></t></templates></kanban>`) as KanbanSchema;
+    const [photo, avatar, initials] = k.card.aside as FieldNode[];
+    expect(photo!.invisible).toBe("not (photo)");
+    expect(avatar!.invisible).toBe("(photo) or not (avatar)");
+    expect(initials!.invisible).toBe("(photo) or (avatar)");
+  });
+
+  it("reads a hierarchy view: parent, children, avatar, lines (P6.5.1)", () => {
+    const h = parse(
+      `<hierarchy child_field="child_ids" avatar_field="image_128" label="people" draggable="1"><field name="name"/><field name="job_title"/><templates><t t-name="hierarchy-box"><div/></t></templates></hierarchy>`,
+    ) as HierarchySchema;
+    expect(h).toMatchObject({
+      viewType: "hierarchy",
+      parentField: "parent_id",
+      childField: "child_ids",
+      avatarField: "image_128",
+      lines: ["name", "job_title"],
+      label: "people",
+    });
   });
 
   it("reads a field's digits from the view (P5.5.2)", () => {

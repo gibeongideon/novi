@@ -78,6 +78,7 @@ fieldRegistry
   .register({ widget: "many2many_checkboxes", types: ["many2many"], component: CheckboxesField })
   .register({ widget: "image", types: ["binary", "image"], component: ImageField })
   .register({ widget: "contact_image", types: ["binary", "image"], component: ImageField })
+  .register({ widget: "background_image", types: ["binary", "image"], component: ImageField })
   .register({ widget: "image_with_media_dialog", types: ["binary", "image"], component: ImageField })
   .register({ widget: "monetary", types: ["float", "monetary", "integer"], component: NumberField })
   .register({ widget: "float", types: ["float"], component: NumberField })

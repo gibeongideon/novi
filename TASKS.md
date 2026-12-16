@@ -831,7 +831,7 @@ This is the complete, tickable list of everything that needs to be built. Each p
 **Done when:** dashboard counts match Odoo.
 
 ### P6.5 Employees
-- [ ] P6.5.1 Employee directory (cards, org chart)
+- [x] P6.5.1 Employee directory (cards, org chart) (Odoo's kanban with photos; generic hierarchy view; employees.contract.test.ts, D-94)
 - [ ] P6.5.2 Employee profile (work info, private info with access rules, documents)
 - [ ] P6.5.3 Departments and job positions
 
