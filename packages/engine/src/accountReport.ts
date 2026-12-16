@@ -12,8 +12,23 @@ export type ReportOptions = Record<string, unknown> & {
   report_id: number;
   columns: ReportColumn[];
   column_headers?: { name: string }[][];
-  date?: { string?: string; date_from?: string; date_to?: string };
+  date?: { string?: string; date_from?: string | null; date_to?: string; period_type?: string };
+  filter_date?: { range_mode: boolean; filters: Record<string, PeriodFilter> };
+  filters?: Record<string, unknown>;
+  comparison?: { filter: string; number_period: number };
+  journals?: { id: number | string; name: string; model?: string; selected?: boolean }[];
+  unfolded_lines?: string[];
+  all_entries?: boolean;
+  hide_0_lines?: boolean;
 };
+
+/** A period the report offers ("month", "quarter", "year", "today"), with Odoo's label. */
+export interface PeriodFilter {
+  key: string;
+  label: string;
+  sequence: number;
+  months_per_period?: number;
+}
 
 export interface ReportColumn {
   name: string;
@@ -93,4 +108,31 @@ export function isUnder(lines: readonly ReportLine[], line: ReportLine, ancestor
   for (let p = line.parent_id; p; p = lines.find((l) => l.id === p)?.parent_id)
     if (p === ancestor) return true;
   return false;
+}
+
+/**
+ * The report again with some options changed (a period, a comparison, journals…): Odoo rebuilds
+ * the options from the previous ones, so lines the user unfolded stay unfolded.
+ */
+export function refilterReport(
+  rpc: Rpc,
+  reportId: number,
+  options: ReportOptions,
+  changes: Record<string, unknown>,
+) {
+  return openReport(rpc, reportId, { ...options, ...changes });
+}
+
+/**
+ * The period before or after the shown one: a date one period away, with the period type —
+ * Odoo builds the period around it (fiscal years included). Undefined when the period has no
+ * length (today, custom).
+ */
+export function shiftPeriod(options: ReportOptions, step: 1 | -1) {
+  const type = options.date?.period_type;
+  const months = type ? options.filter_date?.filters[type]?.months_per_period : undefined;
+  if (!type || !months || !options.date?.date_to) return undefined;
+  const [y, m] = options.date.date_to.split("-").map(Number) as [number, number];
+  const d = new Date(Date.UTC(y, m - 1 + step * months, 1));
+  return { period_type: type, date_to: d.toISOString().slice(0, 10) };
 }

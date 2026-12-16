@@ -3,7 +3,14 @@
  * cash flow, general ledger, trial balance, aged balances, tax return…) loads through Odoo's own
  * report methods, forwarding to its variant; a section unfolds into lines that add up to it.
  */
-import { expandReportLine, openReport, type ReportLine, type Rpc } from "@novi/engine";
+import {
+  expandReportLine,
+  openReport,
+  refilterReport,
+  type ReportLine,
+  type Rpc,
+  shiftPeriod,
+} from "@novi/engine";
 import { describe, expect, it } from "vitest";
 
 import { odooUp, session } from "./helpers.js";
@@ -59,4 +66,51 @@ describe.runIf(odooUp)("P5.4 accounting reports, live", () => {
     const sum = accounts.reduce((s, c) => s + Number(c.columns[0]!.no_format), 0);
     expect(sum).toBeCloseTo(Number(section.columns[0]!.no_format), 2);
   });
+
+  it(
+    "filters: periods back and forth, a custom range, comparison, drafts, zero lines",
+    { timeout: 60_000 },
+    async () => {
+      const t = await session("admin");
+      const rpc = ((model, method, call) => t.call(model, method, call)) as Rpc;
+      const [pl] = await t.call<{ id: number }[]>("account.report", "search_read", {
+        kwargs: {
+          domain: [
+            ["name", "=", "Profit and Loss"],
+            ["root_report_id", "=", false],
+          ],
+          fields: ["id"],
+        },
+      });
+      let r = await refilterReport(rpc, pl!.id, (await openReport(rpc, pl!.id)).options, {
+        date: { period_type: "quarter", date_to: "2026-08-15" },
+      });
+      expect([r.options.date!.date_from, r.options.date!.date_to]).toEqual(["2026-07-01", "2026-09-30"]);
+      r = await refilterReport(rpc, pl!.id, r.options, { date: shiftPeriod(r.options, -1) });
+      expect([r.options.date!.date_from, r.options.date!.date_to]).toEqual(["2026-04-01", "2026-06-30"]);
+      r = await refilterReport(rpc, pl!.id, r.options, { date: shiftPeriod(r.options, 1) });
+      expect(r.options.date!.date_from).toBe("2026-07-01");
+      r = await refilterReport(rpc, pl!.id, r.options, {
+        date: { period_type: "custom", date_from: "2026-02-03", date_to: "2026-11-20" },
+      });
+      expect([r.options.date!.date_from, r.options.date!.date_to]).toEqual(["2026-02-03", "2026-11-20"]);
+      // comparison: one more column per earlier period
+      r = await refilterReport(rpc, pl!.id, r.options, {
+        comparison: { filter: "previous_period", number_period: 2 },
+      });
+      expect(r.options.columns.length).toBe(3);
+      expect(r.lines[0]!.columns.length).toBe(3);
+      r = await refilterReport(rpc, pl!.id, r.options, {
+        comparison: { filter: "no_comparison", number_period: 1 },
+      });
+      expect(r.options.columns.length).toBe(1);
+      // drafts and zero lines are Odoo's options, kept
+      r = await refilterReport(rpc, pl!.id, r.options, { all_entries: true, hide_0_lines: true });
+      expect([r.options.all_entries, r.options.hide_0_lines]).toEqual([true, true]);
+      // an unfolded line stays unfolded through a filter change
+      const section = r.lines.find((l) => l.unfoldable)!;
+      r = await refilterReport(rpc, pl!.id, r.options, { unfolded_lines: [section.id], hide_0_lines: false });
+      expect(r.lines.some((l) => l.parent_id === section.id && !l.id.endsWith("total~~"))).toBe(true);
+    },
+  );
 });

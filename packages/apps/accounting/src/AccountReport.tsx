@@ -2,12 +2,16 @@
  * Any Odoo accounting report (P5.4, D-74), for the `account_report` client action: balance
  * sheet, P&L, ledgers, aged balances, tax… Odoo computes and formats every figure; NOVI lays the
  * lines out in its own table and unfolds a line into its children (sections → accounts →
- * entries) on demand.
+ * entries) on demand. The filters are the ones the report offers, as Odoo describes them: its
+ * periods (stepped back and forth, Odoo builds each one) or a custom range, a comparison with
+ * earlier periods, draft entries, zero lines, journals. Every change reopens the report from the
+ * changed options; unfolded lines stay unfolded.
  */
 import {
   expandReportLine,
   isUnder,
   openReport,
+  refilterReport,
   type ReportData,
   type ReportLine,
   useFileTransport,
@@ -16,6 +20,8 @@ import { cn, Skeleton, useT } from "@novi/ui";
 import type { ClientActionProps } from "@novi/views";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { useEffect, useState } from "react";
+
+import { ReportFilters } from "./ReportFilters.js";
 
 /** Indentation per line level (Tailwind needs the class names written out). */
 const INDENT = ["pl-3", "pl-6", "pl-9", "pl-12", "pl-16", "pl-20"];
@@ -40,11 +46,23 @@ export function AccountReport({ context, onError }: ClientActionProps) {
 
   if (!report) return <Skeleton className="h-96" />;
   const { options, lines } = report;
+  const unfolded = new Set(options.unfolded_lines ?? []);
+
+  /** Reopens the report with changed options (the user's filter). */
+  const refilter = (changes: Record<string, unknown>) => {
+    setBusy("filters");
+    refilterReport(rpc, reportId, options, changes)
+      .then(setReport)
+      .catch(onError)
+      .finally(() => setBusy(undefined));
+  };
 
   const toggle = (line: ReportLine) => {
     if (line.unfolded) {
+      unfolded.delete(line.id);
       setReport({
         ...report,
+        options: { ...options, unfolded_lines: [...unfolded] },
         lines: lines
           .filter((l) => !isUnder(lines, l, line.id))
           .map((l) => (l.id === line.id ? { ...l, unfolded: false } : l)),
@@ -61,7 +79,8 @@ export function AccountReport({ context, onError }: ClientActionProps) {
         const next = [...lines];
         next.splice(at + 1, 0, ...children.filter((c) => !shown.has(c.id)));
         next[at] = { ...line, unfolded: true };
-        setReport({ ...report, lines: next });
+        unfolded.add(line.id);
+        setReport({ ...report, options: { ...options, unfolded_lines: [...unfolded] }, lines: next });
       })
       .catch(onError)
       .finally(() => setBusy(undefined));
@@ -69,11 +88,14 @@ export function AccountReport({ context, onError }: ClientActionProps) {
 
   return (
     <div className="flex flex-col gap-3">
-      {options.date?.string && <p className="text-sm text-text-muted">{options.date.string}</p>}
+      <ReportFilters options={options} busy={busy === "filters"} onChange={refilter} />
       <div className="overflow-auto rounded-md border border-border bg-surface">
         <table className="w-full text-sm">
           <thead className="sticky top-0 bg-surface-sunken">
-            {options.column_headers?.slice(0, -1).map((level, i) => (
+            {(options.column_headers?.length === 1 && options.column_headers[0]!.length === 1
+              ? []
+              : (options.column_headers ?? [])
+            ).map((level, i) => (
               <tr key={i}>
                 <th />
                 {level.map((h, j) => (
