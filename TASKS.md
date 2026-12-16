@@ -783,8 +783,8 @@ This is the complete, tickable list of everything that needs to be built. Each p
 **Done when:** a follow-up email/letter can be sent from NOVI.
 
 ### P5.9 Multi-currency & multi-company checks
-- [ ] P5.9.1 Test invoices and payments in a foreign currency, exchange differences
-- [ ] P5.9.2 Inter-company visibility respects company context
+- [x] P5.9.1 Test invoices and payments in a foreign currency, exchange differences (currency.contract.test.ts; D-83)
+- [x] P5.9.2 Inter-company visibility respects company context (interco.contract.test.ts; D-83)
 
 **Done when:** foreign-currency tests pass.
 

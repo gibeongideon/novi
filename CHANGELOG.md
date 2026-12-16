@@ -7,6 +7,8 @@ Format: `- [TaskID] Short description (author)` under a dated heading. Group ent
 ## Unreleased
 
 ### 2026-12-16
+- [P5.9.2] Checked: invoices, journals, reports and dashboard figures follow the company switcher; with several companies, reports consolidate them.
+- [P5.9.1] Checked: invoices and payments in a foreign currency use Odoo's rates, and settling at another rate books the exchange difference.
 - [P5.8.1] Payment reminders: select overdue invoices and press Send Reminder to email the customer Odoo's reminder with the invoices attached. The customer statement opens in NOVI and downloads as a PDF. Lists now show their own buttons (Send, Pay, Download…) when rows are selected.
 - [P5.7] Accounting dashboard: cash, receivables, payables, overdue and this month's profit (equal to Odoo's reports), and a card per journal with Odoo's figures; every figure opens its records. Actions opened from a figure now keep Odoo's filters.
 - [P5.6.1] Lock dates from Accounting › Closing open Odoo's Lock Dates wizard as a dialog. Locked periods are enforced, and Tax Returns shows Odoo's returns. Wizards opened from a menu are dialogs now, and unlabeled dialog buttons read Save and Discard.
