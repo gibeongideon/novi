@@ -368,7 +368,7 @@ export class InvalidRecordError extends Error {
 }
 
 /** A context as Odoo writes it (Python dict text or a dict), evaluated; {} when it can't be. */
-function asContext(value: unknown, ctx: EvalContext): OdooContext {
+export function asContext(value: unknown, ctx: EvalContext = {}): OdooContext {
   if (value && typeof value === "object") return value as OdooContext;
   if (typeof value !== "string" || !value.trim()) return {};
   try {

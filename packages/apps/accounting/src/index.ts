@@ -1,6 +1,7 @@
 /** @novi/app-accounting: Bespoke Accounting screens (L5), registered on import. */
-import { registerPage } from "@novi/views";
+import { registerClientAction, registerPage } from "@novi/views";
 
+import { AccountReport } from "./AccountReport.js";
 import { BankReconciliation } from "./BankReconciliation.js";
 
 export const PACKAGE_NAME = "@novi/app-accounting";
@@ -16,3 +17,13 @@ registerPage({
 });
 
 export { BankReconciliation };
+
+registerClientAction({
+  tag: "account_report",
+  component: AccountReport,
+  reason:
+    "Odoo's accounting reports are a JavaScript screen over account.report's methods, not a view; NOVI renders any of them from those methods (D-74)",
+  owner: "Product (P5.4)",
+});
+
+export { AccountReport };

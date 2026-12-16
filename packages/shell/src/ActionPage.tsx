@@ -1,5 +1,6 @@
 import {
   allowed,
+  asContext,
   type CustomFilter,
   EMPTY_SEARCH,
   type OdooRecord,
@@ -17,6 +18,7 @@ import { Badge, Button, cn, Pager, Skeleton, toast, useT } from "@novi/ui";
 import {
   ActivityView,
   ExportDialog,
+  findClientAction,
   findViewOverride,
   GraphView,
   ImportDialog,
@@ -179,6 +181,20 @@ export function ActionPage({ actionId, trail }: { actionId: number | string | un
   // screens Odoo implements in JavaScript (Discuss, dashboards…): Odoo's own screen, embedded and
   // labelled, until NOVI has its own (client action registry, P2.8.5; iframe host, P2.14)
   if (a.type === "ir.actions.client") {
+    const native = findClientAction(a.tag);
+    if (native) {
+      const Screen = native.component;
+      return (
+        <div className="grid gap-4 p-6">
+          <PageTitle trail={trail} title={a.name} />
+          <Screen
+            action={a}
+            context={asContext(a.context)}
+            onError={(e) => void runner.guard(() => Promise.reject(e))}
+          />
+        </div>
+      );
+    }
     return (
       <div className="grid h-full grid-rows-[auto_1fr] gap-2 p-4">
         <PageTitle trail={trail} title={a.name} />

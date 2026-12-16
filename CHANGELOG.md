@@ -6,6 +6,9 @@ Format: `- [TaskID] Short description (author)` under a dated heading. Group ent
 
 ## Unreleased
 
+### 2026-12-16
+- [P5.4.1] Accounting reports in NOVI's own screen: balance sheet, profit and loss, cash flow, general and partner ledgers, trial balance, aged receivable and payable, tax return, with Odoo's figures; sections unfold into accounts and entries.
+
 ### 2026-12-15
 - [P5.3.4] Import a bank statement file (CSV or spreadsheet) straight into the chosen bank account from the reconciliation page.
 - [P5.3] Bank reconciliation page: a bank account's statement lines; match a line with open invoices, bills or payments, set its partner, put it on receivable or payable or any account, apply the company's rules, undo, mark reviewed — all by Odoo's own methods.

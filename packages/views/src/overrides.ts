@@ -146,3 +146,34 @@ export const findPage = (name: string): PageDefinition | undefined => pages.get(
 /** The pages an app's sidebar lists (by its root menu's xml id). */
 export const pagesFor = (appXmlid: string): PageDefinition[] =>
   [...pages.values()].filter((p) => p.apps.includes(appXmlid));
+
+/**
+ * What NOVI's screen for an Odoo client action receives (P5.4): the action as Odoo loaded it
+ * (its `context` and `params` say what to show), its evaluated context, and the error handler.
+ */
+export interface ClientActionProps {
+  action: Record<string, unknown> & { id: number; name: string };
+  context: Record<string, unknown>;
+  onError(error: unknown): void;
+}
+
+export interface ClientActionDefinition {
+  /** The action's `tag` ("account_report"). */
+  tag: string;
+  component: ComponentType<ClientActionProps>;
+  reason: string;
+  owner: string;
+}
+
+const clientActions = new Map<string, ClientActionDefinition>();
+
+/** NOVI's own screen for a client action tag; without one, Odoo's screen is embedded. */
+export function registerClientAction(def: ClientActionDefinition): void {
+  if (!def.reason?.trim() || !def.owner?.trim())
+    throw new Error(`Client action ${def.tag} needs a reason and an owner`);
+  if (clientActions.has(def.tag)) throw new Error(`Client action already registered: ${def.tag}`);
+  clientActions.set(def.tag, def);
+}
+
+export const findClientAction = (tag: unknown): ClientActionDefinition | undefined =>
+  typeof tag === "string" ? clientActions.get(tag) : undefined;

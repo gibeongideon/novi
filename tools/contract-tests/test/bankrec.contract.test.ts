@@ -180,6 +180,13 @@ describe.runIf(odooUp)("P5.3 bank reconciliation, live", () => {
         expect(await residual()).toBe(250);
       } finally {
         for (const id of made.lines) {
+          // Odoo's undo deletes the partner bank account it linked, which a payment may use
+          await t
+            .call("account.bank.statement.line", "write", {
+              ids: [id],
+              kwargs: { vals: { partner_bank_id: false } },
+            })
+            .catch(() => undefined);
           await t
             .call("account.bank.statement.line", "action_undo_reconciliation", { ids: [id] })
             .catch(() => undefined);
