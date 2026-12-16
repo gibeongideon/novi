@@ -154,6 +154,8 @@ export const pagesFor = (appXmlid: string): PageDefinition[] =>
 export interface ClientActionProps {
   action: Record<string, unknown> & { id: number; name: string };
   context: Record<string, unknown>;
+  /** Runs an Odoo action the screen got (a drill-down opens its records, P5.4.5). */
+  onAction(action: Record<string, unknown>): void;
   onError(error: unknown): void;
 }
 

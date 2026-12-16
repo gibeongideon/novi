@@ -755,7 +755,7 @@ This is the complete, tickable list of everything that needs to be built. Each p
 - [x] P5.4.2 Balance sheet, P&L, cash flow, general ledger, trial balance, aged receivable/payable, tax report
 - [x] P5.4.3 Filters: dates, comparison, journals, analytic, multi-company (analytic split out to P5.4.6; companies follow the company switcher)
 - [x] P5.4.4 Export PDF/XLSX via Odoo's report export methods
-- [ ] P5.4.5 Drill-down to journal items
+- [x] P5.4.5 Drill-down to journal items
 - [ ] P5.4.6 Analytic accounts filter (reports that show it)
 
 **Done when:** every report's figures match Odoo to the cent.

@@ -46,12 +46,24 @@ export interface ReportColumn {
   figure_type: string;
 }
 
+/** One entry of a line's menu: "General Ledger", "View Journal Entry"… (Odoo's names). */
+export interface CaretOption {
+  name: string;
+  action: string;
+  action_param?: string;
+}
+
 export interface ReportCell {
   /** The figure as Odoo formatted it ("106,194.00"); "" when blank. */
   name: string;
   no_format: unknown;
   figure_type: string;
   is_zero?: boolean;
+  /** The figure can be opened as the journal items behind it. */
+  auditable?: boolean;
+  report_line_id?: number;
+  expression_label?: string;
+  column_group_index?: number;
 }
 
 export interface ReportLine {
@@ -65,6 +77,8 @@ export interface ReportLine {
   expand_function?: string | null;
   groupby?: string | null;
   horizontal_split_side?: string | null;
+  /** The model whose menu the line offers (`caret_options` of the report), e.g. "account.account". */
+  caret_options?: string;
   /** Odoo marks totals with its own classes; NOVI reads only "total". */
   class?: string;
 }
@@ -73,6 +87,8 @@ export interface ReportData {
   name: string;
   options: ReportOptions;
   lines: ReportLine[];
+  /** Each line model's menu entries. */
+  caretOptions: Record<string, CaretOption[]>;
 }
 
 /** Odoo's options for the report, from the previous ones (filters the user changed). */
@@ -85,12 +101,12 @@ export function reportOptions(rpc: Rpc, reportId: number, previous: Record<strin
 
 /** The report's lines for those options (from the variant the options name). */
 export async function loadReport(rpc: Rpc, options: ReportOptions): Promise<ReportData> {
-  const info = await rpc<{ lines: ReportLine[]; report: { name: string } }>(
-    "account.report",
-    "get_report_information",
-    { ids: [options.report_id], kwargs: { options } },
-  );
-  return { name: info.report.name, options, lines: info.lines };
+  const info = await rpc<{
+    lines: ReportLine[];
+    report: { name: string };
+    caret_options: Record<string, CaretOption[]>;
+  }>("account.report", "get_report_information", { ids: [options.report_id], kwargs: { options } });
+  return { name: info.report.name, options, lines: info.lines, caretOptions: info.caret_options ?? {} };
 }
 
 /** Opens a report: its options, then its lines. */
@@ -166,4 +182,25 @@ export async function downloadAccountReport(
   });
   if (!res.ok) throw new Error((await res.text()).slice(0, 500) || `${res.status}`);
   return fileFrom(res, `${button.name}.${(button.file_export_type ?? "pdf").toLowerCase()}`);
+}
+
+const dispatch = (rpc: Rpc, options: ReportOptions, action: string, param: Record<string, unknown>) =>
+  rpc<Record<string, unknown>>("account.report", "dispatch_report_action", {
+    ids: [options.report_id],
+    kwargs: { options, action, action_param: param },
+  });
+
+/** The journal items behind a figure (P5.4.5): Odoo's action for them. */
+export function auditCell(rpc: Rpc, options: ReportOptions, line: ReportLine, cell: ReportCell) {
+  return dispatch(rpc, options, "action_audit_cell", {
+    report_line_id: cell.report_line_id,
+    expression_label: cell.expression_label,
+    calling_line_dict_id: line.id,
+    column_group_index: cell.column_group_index,
+  });
+}
+
+/** A line's menu entry (the account's general ledger, the journal entry…): Odoo's action. */
+export function caretAction(rpc: Rpc, options: ReportOptions, line: ReportLine, option: CaretOption) {
+  return dispatch(rpc, options, option.action, { line_id: line.id, action_param: option.action_param });
 }

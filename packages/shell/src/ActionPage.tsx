@@ -190,6 +190,7 @@ export function ActionPage({ actionId, trail }: { actionId: number | string | un
           <Screen
             action={a}
             context={asContext(a.context)}
+            onAction={(raw) => void runner.guard(() => am.resolve(raw as Parameters<typeof am.resolve>[0]))}
             onError={(e) => void runner.guard(() => Promise.reject(e))}
           />
         </div>

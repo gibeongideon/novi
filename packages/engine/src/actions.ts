@@ -64,7 +64,14 @@ export type ActionDescriptor =
       /** The user's context (language, companies) the report is rendered with. */
       context: OdooContext;
     }
-  | { kind: "client"; tag: string; params: Record<string, unknown>; fallbackUrl?: string }
+  | {
+      kind: "client";
+      tag: string;
+      params: Record<string, unknown>;
+      /** Where its screen opens: its id, or a stash key when Odoo gave it params (P5.4.5). */
+      ref?: number | string;
+      fallbackUrl?: string;
+    }
   | {
       kind: "notification";
       title?: string;
@@ -343,6 +350,8 @@ export class ActionManager {
       kind: "client",
       tag,
       params,
+      // params are the screen's state (a report's options): kept with the action, as Odoo's client does
+      ref: Object.keys(params).length ? stashAction(raw) : typeof raw.id === "number" ? raw.id : undefined,
       fallbackUrl: typeof raw.id === "number" ? `/odoo/action-${raw.id}` : undefined,
     };
   }

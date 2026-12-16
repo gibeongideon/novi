@@ -150,6 +150,8 @@ describe("ActionManager.resolve (P2.8.1–P2.8.6)", () => {
       kind: "client",
       tag: "mail.action_discuss",
       params: { a: 1 },
+      // its params are its screen's state: kept with the action under a stash key
+      ref: expect.stringMatching(/^~/),
       fallbackUrl: "/odoo/action-44",
     });
     expect(await am.resolve("reload")).toEqual({ kind: "reload" });

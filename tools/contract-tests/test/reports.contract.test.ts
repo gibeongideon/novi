@@ -4,6 +4,8 @@
  * report methods, forwarding to its variant; a section unfolds into lines that add up to it.
  */
 import {
+  auditCell,
+  caretAction,
   downloadAccountReport,
   expandReportLine,
   openReport,
@@ -139,4 +141,58 @@ describe.runIf(odooUp)("P5.4 accounting reports, live", () => {
       expect(filename.toLowerCase().endsWith(b.file_export_type!.toLowerCase())).toBe(true);
     }
   });
+
+  it(
+    "drills down: a figure opens its journal items; a line's menu opens Odoo's ledger or entry",
+    { timeout: 120_000 },
+    async () => {
+      const t = await session("admin");
+      const rpc = ((model, method, call) => t.call(model, method, call)) as Rpc;
+      const [pl] = await t.call<{ id: number }[]>("account.report", "search_read", {
+        kwargs: {
+          domain: [
+            ["name", "=", "Profit and Loss"],
+            ["root_report_id", "=", false],
+          ],
+          fields: ["id"],
+        },
+      });
+      const report = await openReport(rpc, pl!.id);
+      const section = report.lines.find((l) => l.unfoldable && Number(l.columns[0]!.no_format) !== 0)!;
+      const cell = section.columns[0]!;
+      expect(cell.auditable).toBe(true);
+      const action = await auditCell(rpc, report.options, section, cell);
+      expect([action.type, action.res_model]).toEqual(["ir.actions.act_window", "account.move.line"]);
+      const items = await t.call<{ balance: number }[]>("account.move.line", "search_read", {
+        kwargs: { domain: action.domain, fields: ["balance"], context: action.context },
+      });
+      const total = items.reduce((s, i) => s + i.balance, 0);
+      expect(Math.abs(total)).toBeCloseTo(Math.abs(Number(cell.no_format)), 2);
+
+      // an account under the section: its menu opens the general ledger
+      // unfold (account code group → account) until a line offers a menu
+      let level = [section];
+      let account: ReportLine | undefined;
+      for (let depth = 0; depth < 3 && !account; depth++) {
+        const next = (
+          await Promise.all(
+            level.filter((l) => l.unfoldable).map((l) => expandReportLine(rpc, report.options, l)),
+          )
+        ).flat();
+        account = next.find((l) => l.caret_options === "account.account");
+        level = next;
+      }
+      expect(account).toBeTruthy();
+      const options = report.caretOptions[account!.caret_options!]!;
+      expect(options.map((o) => o.name)).toContain("General Ledger");
+      const ledger = await caretAction(
+        rpc,
+        report.options,
+        account!,
+        options.find((o) => o.name === "General Ledger")!,
+      );
+      expect(ledger.type).toBe("ir.actions.client");
+      expect(ledger.tag).toBe("account_report");
+    },
+  );
 });

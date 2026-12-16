@@ -333,6 +333,8 @@ export const en = {
   "report.options": "Options",
   "report.drafts": "Include draft entries",
   "report.hideZero": "Hide lines at zero",
+  "report.audit": "Open the journal items behind this figure",
+  "report.lineActions": "Actions for {name}",
   "pivot.breakDown": "Break down by",
   "pivot.collapse": "Collapse {name}",
   "pivot.expand": "Expand {name}",

@@ -58,11 +58,10 @@ export function useActionRunner(refresh: () => unknown): {
             saveFile(blob, filename);
           }
           return;
-        case "client": {
-          const id = d.fallbackUrl?.match(/action-(\d+)/)?.[1];
-          if (id) navigate(`/action/${id}`);
+        case "client":
+          // on top of the current screen, like a window action (breadcrumbs lead back)
+          if (d.ref) navigate(`${stack}${encodeStack([{ action: d.ref }])}${search}`);
           return;
-        }
         case "notification": {
           const show =
             d.type === "danger"

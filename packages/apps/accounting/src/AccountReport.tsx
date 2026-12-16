@@ -5,9 +5,12 @@
  * entries) on demand. The filters are the ones the report offers, as Odoo describes them: its
  * periods (stepped back and forth, Odoo builds each one) or a custom range, a comparison with
  * earlier periods, draft entries, zero lines, journals. Every change reopens the report from the
- * changed options; unfolded lines stay unfolded. Its PDF and XLSX are Odoo's own files.
+ * changed options; unfolded lines stay unfolded. Its PDF and XLSX are Odoo's own files. A figure
+ * opens the journal items behind it, a line's menu Odoo's ledger or entry (P5.4.5).
  */
 import {
+  auditCell,
+  caretAction,
   downloadAccountReport,
   expandReportLine,
   isUnder,
@@ -18,9 +21,19 @@ import {
   type ReportLine,
   useFileTransport,
 } from "@novi/engine";
-import { Button, cn, saveFile, Skeleton, useT } from "@novi/ui";
+import {
+  Button,
+  cn,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+  saveFile,
+  Skeleton,
+  useT,
+} from "@novi/ui";
 import type { ClientActionProps } from "@novi/views";
-import { ChevronDown, ChevronRight, Download } from "lucide-react";
+import { ChevronDown, ChevronRight, Download, Ellipsis } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { ReportFilters } from "./ReportFilters.js";
@@ -34,7 +47,7 @@ const align = (figureType: string) => (NUMERIC.has(figureType) ? "text-right" : 
 
 const isTotal = (l: ReportLine) => l.id.endsWith("total~~") || !!l.class?.includes("total");
 
-export function AccountReport({ context, onError }: ClientActionProps) {
+export function AccountReport({ action, context, onAction, onError }: ClientActionProps) {
   const t = useT();
   const io = useFileTransport();
   const { rpc } = io;
@@ -44,12 +57,19 @@ export function AccountReport({ context, onError }: ClientActionProps) {
 
   useEffect(() => {
     if (!reportId) return;
-    openReport(rpc, reportId).then(setReport).catch(onError);
-  }, [rpc, reportId, onError]);
+    // a drill-down (the ledger of an account) brings the options to open with
+    const given = (action.params as { options?: Record<string, unknown> } | undefined)?.options;
+    openReport(rpc, reportId, given ?? {})
+      .then(setReport)
+      .catch(onError);
+  }, [rpc, reportId, action.params, onError]);
 
   if (!report) return <Skeleton className="h-96" />;
   const { options, lines } = report;
   const unfolded = new Set(options.unfolded_lines ?? []);
+
+  /** Opens what Odoo answers for a drill-down (journal items, a ledger, an entry). */
+  const open = (step: () => Promise<Record<string, unknown>>) => step().then(onAction).catch(onError);
 
   /** Reopens the report with changed options (the user's filter). */
   const refilter = (changes: Record<string, unknown>) => {
@@ -172,6 +192,29 @@ export function AccountReport({ context, onError }: ClientActionProps) {
                   ) : (
                     <span className={cn(!line.unfoldable && line.level > 0 && "pl-5")}>{line.name}</span>
                   )}
+                  {line.caret_options && report.caretOptions[line.caret_options]?.length ? (
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <button
+                          type="button"
+                          aria-label={t("report.lineActions", { name: line.name })}
+                          className="ml-1 inline-flex rounded align-middle text-text-muted hover:text-primary"
+                        >
+                          <Ellipsis className="size-4" />
+                        </button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent>
+                        {report.caretOptions[line.caret_options]!.map((o) => (
+                          <DropdownMenuItem
+                            key={o.action + (o.action_param ?? "")}
+                            onSelect={() => open(() => caretAction(rpc, options, line, o))}
+                          >
+                            {o.name}
+                          </DropdownMenuItem>
+                        ))}
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  ) : null}
                 </td>
                 {line.columns.map((c, i) => (
                   <td
@@ -182,7 +225,18 @@ export function AccountReport({ context, onError }: ClientActionProps) {
                       c.is_zero && "text-text-muted",
                     )}
                   >
-                    {c.name}
+                    {c.auditable && !c.is_zero ? (
+                      <button
+                        type="button"
+                        className="tabular-nums hover:text-primary hover:underline"
+                        title={t("report.audit")}
+                        onClick={() => open(() => auditCell(rpc, options, line, c))}
+                      >
+                        {c.name}
+                      </button>
+                    ) : (
+                      c.name
+                    )}
                   </td>
                 ))}
               </tr>
