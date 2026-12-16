@@ -164,6 +164,8 @@ export function ReadCell({
       required={false}
       context={context}
       decoration={decorationTone(node.decorations, context)}
+      values={record.values}
+      owner={{ model: record.config.model, id: record.id }}
       onChange={() => undefined}
     />
   );

@@ -42,6 +42,8 @@ export interface FieldNode extends Modifiers {
   /** Changing this field asks Odoo for an onchange (`on_change="1"` from get_views). */
   onChange?: boolean;
   /** Relational access computed by get_views for the current user. */
+  /** Relational widgets: may a record be created from it (`create="expr"`; default yes). */
+  create?: string;
   canCreate?: boolean;
   canWrite?: boolean;
   forceSave?: boolean;

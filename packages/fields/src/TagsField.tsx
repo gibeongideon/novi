@@ -1,10 +1,12 @@
 /**
  * many2many_tags (P2.13.7): the linked records as tags; in edit mode, remove one with its ×,
- * add one by searching (`web_name_search` in the field's domain, minus the tags already there).
+ * add one by searching (`web_name_search` in the field's domain, minus the tags already there),
+ * or create one from the typed name with the field's context (`name_create`), unless the arch
+ * forbids it (`no_create`, `no_quick_create`, `create="…"`), as in Odoo.
  * The view turns the new list into the x2many's commands.
  */
-import { useNameSearch, useRelatedRecords } from "@novi/engine";
-import { Badge, Combobox, useT } from "@novi/ui";
+import { useNameCreate, useNameSearch, useRelatedRecords } from "@novi/engine";
+import { Badge, Combobox, type ComboboxAction, useT } from "@novi/ui";
 import { X } from "lucide-react";
 import { useState } from "react";
 
@@ -21,6 +23,23 @@ export function TagsField(props: FieldProps<Tag[]>) {
   const tags = (Array.isArray(props.value) ? props.value : []).filter((v) => v && typeof v.id === "number");
   const editing = mode === "edit" && !readonly;
   const [text, setText] = useState<string | null>(null);
+  const nameCreate = useNameCreate();
+  const model = meta.relation as string | undefined;
+  const typed = (text ?? "").trim();
+  const actions: ComboboxAction[] =
+    model && typed && !options.no_create && !options.no_quick_create
+      ? [
+          {
+            key: "create",
+            label: t("createNamed", { name: typed }),
+            run: (named) =>
+              void nameCreate(model, named.trim(), { ...props.fieldContext }).then(
+                (tag) => onChange([...tags, tag]),
+                (e: Error) => props.onInvalid?.(e.message),
+              ),
+          },
+        ]
+      : [];
   const search = useNameSearch(
     meta.relation as string | undefined,
     text ?? "",
@@ -59,6 +78,7 @@ export function TagsField(props: FieldProps<Tag[]>) {
             loading={search.isFetching}
             onSearch={setText}
             onSelect={(o) => o && onChange([...tags, { id: Number(o.id), display_name: o.label }])}
+            actions={actions}
           />
         </div>
       ) : null}

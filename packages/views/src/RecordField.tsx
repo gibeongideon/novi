@@ -49,9 +49,14 @@ export function RecordField({
   const meta = node.digits ? { ...fieldMeta, digits: node.digits } : fieldMeta;
   const isX2m = meta.type === "one2many" || meta.type === "many2many";
   const ctx = record.evalContext();
-  const options = node.optionsExpr
+  const parsed = node.optionsExpr
     ? (safeEvaluate(node.optionsExpr, ctx, {}) as Record<string, unknown>)
     : (node.options ?? {});
+  // `create="expr"` that doesn't hold: no creating from the widget, as Odoo's `no_create`
+  const options =
+    node.create !== undefined && !safeEvaluate(node.create, ctx, true)
+      ? { ...parsed, no_create: true }
+      : parsed;
   const W = fieldRegistry.resolve(meta.type, node.widget).component;
   const relational = ["many2one", "many2many", "one2many"].includes(meta.type);
   return (
@@ -66,8 +71,10 @@ export function RecordField({
       invalid={record.fieldError(node.name) ?? (invalid ? t("requiredField") : undefined)}
       context={ctx}
       domain={relational ? record.fieldDomain(node) : undefined}
+      fieldContext={relational ? record.fieldContext(node) : undefined}
       placeholder={node.placeholder}
       decoration={decorationTone(node.decorations, ctx)}
+      values={record.values}
       label={labelled ? undefined : (node.string ?? meta.string)}
       onChange={(v) =>
         isX2m

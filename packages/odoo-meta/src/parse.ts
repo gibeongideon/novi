@@ -145,6 +145,7 @@ function fieldNode(el: XmlElement, c: Ctx): FieldNode {
     colspan: num(a.colspan),
     onChange: flag(a.on_change),
     canCreate: flag(a.can_create),
+    create: a.create,
     canWrite: flag(a.can_write),
     forceSave: flag(a.force_save),
     decorations: decorations(a),

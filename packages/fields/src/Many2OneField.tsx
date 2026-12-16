@@ -58,7 +58,9 @@ export function Many2OneField(props: FieldProps<M2O>) {
       key: "create",
       label: t("createNamed", { name: typed }),
       run: (name) =>
-        void nameCreate(model, name.trim()).then(onChange, (e: Error) => props.onInvalid?.(e.message)),
+        void nameCreate(model, name.trim(), { ...props.fieldContext }).then(onChange, (e: Error) =>
+          props.onInvalid?.(e.message),
+        ),
     });
   if (model && relational && !options.no_create && !options.no_create_edit)
     actions.push({
@@ -68,7 +70,7 @@ export function Many2OneField(props: FieldProps<M2O>) {
         void relational
           .createAndEdit(
             model,
-            name.trim() ? { default_name: name.trim() } : {},
+            { ...props.fieldContext, ...(name.trim() ? { default_name: name.trim() } : {}) },
             props.label ?? String(meta.string ?? ""),
           )
           .then((r) => r && onChange(r)),

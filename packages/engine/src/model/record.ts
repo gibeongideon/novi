@@ -470,11 +470,17 @@ export class OdooRecord extends Observable {
     const base = this.config.context ?? {};
     if (fieldNames.length !== 1) return base;
     const node = this.nodes().find((n) => n.name === fieldNames[0] && n.context);
-    if (!node?.context) return base;
+    return node ? { ...base, ...this.fieldContext(node) } : base;
+  }
+
+  /**
+   * A field's own `context` attribute, evaluated on this record: Odoo sends it when the field's
+   * widget creates or searches a related record (a lot gets its product: `default_product_id`).
+   */
+  fieldContext(node: FieldNode): OdooContext {
+    if (!node.context) return {};
     const extra = safeEvaluate(node.context, this.evalContext(), {}, () => undefined);
-    return extra && typeof extra === "object" && !Array.isArray(extra)
-      ? { ...base, ...(extra as OdooContext) }
-      : base;
+    return extra && typeof extra === "object" && !Array.isArray(extra) ? (extra as OdooContext) : {};
   }
 
   /** Makes `row` the saved state: plain values, and x2many lists built from their rows. */

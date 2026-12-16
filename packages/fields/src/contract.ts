@@ -28,6 +28,11 @@ export interface FieldProps<V = unknown> {
   invalid?: string;
   /** Record values + user context, for domains/defaults of relational widgets. */
   context: Readonly<OdooContext>;
+  /**
+   * The record's values as read (relational ones with their names), for widgets that show one
+   * field against another (a description that only repeats the product is hidden).
+   */
+  values?: Readonly<Record<string, unknown>>;
   /** The record holding the value (images and avatars are served by Odoo per record). */
   owner?: { model: string; id?: number };
   /** Dense places (kanban cards): the widget's shortest form, e.g. a person's picture without the name. */
@@ -47,6 +52,8 @@ export interface FieldProps<V = unknown> {
   decoration?: Decoration;
   /** Arch `placeholder`. */
   placeholder?: string;
+  /** Relational widgets: the field's own `context` attribute, evaluated; sent when creating. */
+  fieldContext?: Readonly<OdooContext>;
   /** Relational widgets: the evaluated domain to search in (arch `domain` or the field's own). */
   domain?: readonly unknown[];
   /**

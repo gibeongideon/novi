@@ -17,6 +17,7 @@ import { fieldRegistry } from "./registry.js";
 import { RelativeDateField } from "./RelativeDateField.js";
 import { BadgeField, PriorityField, RadioField, SelectionField } from "./SelectionField.js";
 import { ActivityExceptionField, ReschedulingField } from "./StatusIconField.js";
+import { DescriptionPickingField, ForecastField } from "./StockMoveFields.js";
 import { CheckboxesField, TagsField } from "./TagsField.js";
 import { TaxTotalsField } from "./TaxTotalsField.js";
 import { EmailField, MultilineField, PhoneField, TextField, UrlField } from "./TextField.js";
@@ -91,6 +92,12 @@ fieldRegistry
     types: ["selection"],
     component: ActivityExceptionField,
     noLabel: true,
+  })
+  .register({ widget: "forecast_widget", types: ["float"], component: ForecastField, noLabel: true })
+  .register({
+    widget: "description_picking_text",
+    types: ["text", "char"],
+    component: DescriptionPickingField,
   })
   .register({
     widget: "stock_rescheduling_popover",
