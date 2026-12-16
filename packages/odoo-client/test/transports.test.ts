@@ -90,13 +90,15 @@ describe("JsonRpcTransport", () => {
 
   it("exposes RedirectWarning action and button text", async () => {
     const { fetch } = mockFetch(() =>
-      rpcError("odoo.exceptions.RedirectWarning", "Configure first", {
+      // Odoo's `message` is every argument joined; the text is the first
+      rpcError("odoo.exceptions.RedirectWarning", "Configure first\n42\nOpen settings\nNone", {
         arguments: ["Configure first", 42, "Open settings", { active_id: 1 }],
       }),
     );
     const t = new JsonRpcTransport({ baseUrl: "http://o", fetch });
     const err = (await t.call("x", "action_post", { ids: [1] }).catch((e: unknown) => e)) as RedirectWarning;
     expect(err).toBeInstanceOf(RedirectWarning);
+    expect(err.message).toBe("Configure first");
     expect(err.action).toBe(42);
     expect(err.buttonText).toBe("Open settings");
     expect(err.additionalContext).toEqual({ active_id: 1 });

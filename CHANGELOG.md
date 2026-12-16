@@ -7,6 +7,7 @@ Format: `- [TaskID] Short description (author)` under a dated heading. Group ent
 ## Unreleased
 
 ### 2026-12-16
+- [P6.5.2] Employee profile: HR staff see the full employee form, including personal details; everyone else gets the public profile, as Odoo allows. A screen Odoo refuses now offers the screen Odoo suggests instead. The Documents button opens the employee's documents, with folders shown as a tree.
 - [P6.5.1] Employees: a directory of cards with photos, and an org chart that opens at the top or at an employee and unfolds into each person's team. Any Odoo hierarchy view (departments, contacts…) now opens in NOVI. Kanban cards show their picture beside the details.
 - [P6.4.1] Inventory overview: a card per operation type with what is ready, waiting, late and backordered, each opening those transfers. The Stock report shows on hand, unit cost and total value per product; each figure opens what it adds up. Link-style buttons in lists now look like links.
 - [P6.3.1] Replenishment: add reordering rules (min/max) on the Replenishment list, and order what they propose as a request for quotation, once or automatically. Buttons that are only an icon in Odoo now show as icons with a tooltip, in every list.

@@ -115,20 +115,26 @@ export async function loadSearchPanel(
   const sections: PanelSectionData[] = categories.map((c, i) => {
     const r = catResults[i]!;
     const parentField = r.parent_field ?? false;
+    const raw = r.values ?? [];
+    // the parent is a many2one pair, an id, or (Documents' folders) an id written as text: always
+    // the id of the value it names
+    const byKey = new Map(raw.map((v) => [String(v.id), v.id]));
+    const parentOf = (v: RawValue): PanelValueId | undefined => {
+      if (!parentField) return undefined;
+      const p = v[parentField];
+      const id = (Array.isArray(p) ? (p as [PanelValueId])[0] : (p as PanelValueId | undefined)) || undefined;
+      return id === undefined ? undefined : (byKey.get(String(id)) ?? id);
+    };
     return {
       section: c,
       label: c.string ?? fields[c.name]?.string ?? c.name,
       parentField,
       error: r.error_msg,
-      values: (r.values ?? []).map((v) => ({
+      values: raw.map((v) => ({
         id: v.id,
         label: String(v.display_name ?? v.name ?? v.id),
         count: typeof v.__count === "number" ? v.__count : undefined,
-        parentId: parentField
-          ? (Array.isArray(v[parentField])
-              ? (v[parentField] as [PanelValueId])[0]
-              : (v[parentField] as PanelValueId | undefined)) || undefined
-          : undefined,
+        parentId: parentOf(v),
       })),
     };
   });

@@ -140,6 +140,14 @@ export async function loadRawAction<T = RawAction>(
   return raw as T;
 }
 
+/** Client action tags that only open a window action (with the extra context Odoo's client adds). */
+const FORWARDING_TAGS: Record<string, { action: string; context: OdooContext }> = {
+  document_action_preference: {
+    action: "documents.document_action",
+    context: { skip_res_field_check: true },
+  },
+};
+
 export class ActionManager {
   constructor(
     private readonly transport: ActionTransport,
@@ -368,6 +376,20 @@ export class ActionManager {
       };
     }
     if (tag === "soft_reload") return { kind: "reload" };
+    // a client action that only forwards to a window action with the caller's domain and context
+    // (Odoo's client does the same in JavaScript): an employee's Documents button
+    const forward = FORWARDING_TAGS[tag];
+    if (forward) {
+      const next = await loadRawAction(this.transport, forward.action, this.contextFor(opts));
+      return this.resolve(
+        {
+          ...next,
+          context: { ...asContext(raw.context, this.evalContext(this.contextFor(opts))), ...forward.context },
+          ...(raw.domain ? { domain: raw.domain } : {}),
+        },
+        opts,
+      );
+    }
     // the user's language or companies changed: the whole app starts again (Odoo's client too)
     if (tag === "reload" || tag === "reload_context") return { kind: "reload", full: true };
     // opened from a record (a product's Forecasted button): its screen gets the record in its

@@ -133,7 +133,11 @@ export function errorFromOdoo(data: OdooErrorData, opts: Omit<OdooErrorOptions, 
     else if (opts.code === 404 || opts.status === 404) Ctor = NotFoundError;
     else Ctor = OdooError;
   }
-  return new Ctor(data.message || data.name || "Odoo error", { ...opts, data });
+  // a RedirectWarning's `message` is all its arguments joined (action id, button text…): its text
+  // is the first one
+  const first = data.arguments?.[0];
+  const message = Ctor === RedirectWarning && typeof first === "string" ? first : data.message;
+  return new Ctor(message || data.name || "Odoo error", { ...opts, data });
 }
 
 export function isOdooErrorData(v: unknown): v is OdooErrorData {
