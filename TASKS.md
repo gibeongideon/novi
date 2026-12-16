@@ -816,7 +816,7 @@ This is the complete, tickable list of everything that needs to be built. Each p
 ### P6.2 Products & stock
 - [x] P6.2.1 Product form polish (variants, UoM, routes, inventory tab) (Odoo's form; favourite, confirm-toggle and five more widgets; product.contract.test.ts, D-89)
 - [x] P6.2.2 Stock on hand, forecast and moves history (On Hand and In/Out on the generic list; Forecasted as a NOVI client-action screen; forecast.contract.test.ts, D-90)
-- [ ] P6.2.3 Inventory adjustments (physical count) flow
+- [x] P6.2.3 Inventory adjustments (physical count) flow (Odoo's Physical Inventory list; counted-quantity widget; inventoryCount.contract.test.ts, D-91)
 
 **Done when:** stock quantities match Odoo after adjustments.
 

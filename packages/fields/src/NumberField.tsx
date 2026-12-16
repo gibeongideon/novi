@@ -88,3 +88,24 @@ export const PercentageField = numberKind("percentage");
 /** Odoo's tax distribution factor: a float without its trailing zeros. */
 export const TrimmedFloatField = numberKind("trimmed");
 export const FloatTimeField = numberKind("float_time");
+
+/**
+ * Odoo's `counted_quantity_widget` (stock's physical count): blank until a count is entered
+ * (0 counted is not "not counted"), and entering one marks the line counted
+ * (`inventory_quantity_set`) with the same change, as Odoo's count list does.
+ */
+export function CountedQuantityField(props: FieldProps<number | false>) {
+  const set = !!props.values?.inventory_quantity_set;
+  return (
+    <NumberInput
+      {...props}
+      kind="number"
+      value={set || props.value ? props.value : false}
+      onChange={(n) =>
+        props.onChangeValues
+          ? props.onChangeValues({ [props.name]: n, inventory_quantity_set: true })
+          : props.onChange(n)
+      }
+    />
+  );
+}

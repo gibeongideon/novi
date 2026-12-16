@@ -7,6 +7,7 @@ Format: `- [TaskID] Short description (author)` under a dated heading. Group ent
 ## Unreleased
 
 ### 2026-12-16
+- [P6.2.3] Physical inventory: count products on the Physical Inventory list and apply the counts, one row or the selection (with the adjustment's reference). The Counted column stays empty until a count is entered.
 - [P6.2.2] Product stock: the product's Forecasted button opens NOVI's forecast with Odoo's figures (on hand, forecasted, free, incoming, outgoing, and what covers each delivery). On Hand opens the stock by location, and In/Out the moves history. Links on forms that run an action (such as the on-hand quantity) now work.
 - [P6.2.1] Products: create products with variants and lot or serial tracking on the product form. Favourite stars, valuation toggles that ask before changing, units of measure and coloured tags now show as in Odoo on every form.
 - [P6.1.4] Scan on transfers: a scan box above a transfer's operations takes product and lot barcodes from a handheld scanner and counts them, with big buttons to correct the count.
