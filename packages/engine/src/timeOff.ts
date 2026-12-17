@@ -31,11 +31,15 @@ export interface TimeOffSummary {
   balances: TimeOffBalance[];
   /** Allocation requests waiting for approval. */
   pendingAllocations: number;
+  /** Some allocation accrues or starts later: the balance on a later day differs (P6.6.3). */
+  changesLater: boolean;
 }
 
 interface Raw {
   allocation_data: [string, Record<string, unknown>, boolean, number][] | Record<string, never>;
   allocations_number?: number;
+  has_accrual_allocation?: boolean;
+  has_future_allocation?: boolean;
 }
 
 /** The balances of the signed-in user (or the employee in `context.employee_id`) on `date`. */
@@ -50,6 +54,7 @@ export async function loadTimeOffSummary(
   const rows = Array.isArray(raw.allocation_data) ? raw.allocation_data : [];
   return {
     pendingAllocations: Number(raw.allocations_number ?? 0),
+    changesLater: !!raw.has_accrual_allocation || !!raw.has_future_allocation,
     balances: rows.map(([name, d, requiresAllocation, typeId]) => ({
       typeId,
       name,

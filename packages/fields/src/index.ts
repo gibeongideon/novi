@@ -1,4 +1,5 @@
 /** @novi/fields: field widget contract, registry and widgets (L3). */
+import { AccrualLevelsField } from "./AccrualLevelsField.js";
 import { ActivityField } from "./ActivityField.js";
 import { BinaryField } from "./BinaryField.js";
 import { BooleanField, ConfirmToggleField, FavoriteField, ToggleField } from "./BooleanField.js";
@@ -21,7 +22,13 @@ import { ProgressBarField } from "./ProgressBarField.js";
 import { ReferenceField } from "./ReferenceField.js";
 import { fieldRegistry } from "./registry.js";
 import { RelativeDateField } from "./RelativeDateField.js";
-import { BadgeField, PriorityField, RadioField, SelectionField } from "./SelectionField.js";
+import {
+  BadgeField,
+  BooleanRadioField,
+  PriorityField,
+  RadioField,
+  SelectionField,
+} from "./SelectionField.js";
 import { ActivityExceptionField, ReschedulingField } from "./StatusIconField.js";
 import { StockActionField } from "./StockActionField.js";
 import { DescriptionPickingField, ForecastField } from "./StockMoveFields.js";
@@ -69,6 +76,12 @@ fieldRegistry
   })
   .register({ widget: "boolean_toggle", types: ["boolean"], component: ToggleField })
   .register({ widget: "radio", types: ["selection"], component: RadioField })
+  // the element Odoo moves next to an option (a custom date) is drawn by the form after the options
+  .register({ widget: "radio_followed_by_element", types: ["selection"], component: RadioField })
+  .register({ widget: "boolean_radio", types: ["boolean"], component: BooleanRadioField })
+  // a day of the month: the field's own options (1–31) in a select
+  .register({ widget: "day_selection", types: ["selection"], component: SelectionField })
+  .register({ widget: "accrual_levels", types: ["one2many"], component: AccrualLevelsField })
   .register({ widget: "badge", types: ["selection", "many2one", "char"], component: BadgeField })
   .register({ widget: "priority", types: ["selection"], component: PriorityField })
   .register({ widget: "many2one_avatar", types: ["many2one"], component: Many2OneAvatarField })

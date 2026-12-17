@@ -60,6 +60,31 @@ export function RadioField(props: FieldProps<string | false>) {
   );
 }
 
+/**
+ * `boolean_radio` (P6.6.3): a yes/no question as two radio options, labelled by the arch's
+ * templates (`yes_label` / `no_label`, resolved by the parser) or plain Yes / No.
+ */
+export function BooleanRadioField(props: FieldProps<boolean>) {
+  const t = useT();
+  const { options, value, onChange } = props;
+  const label = (k: "yes" | "no") =>
+    typeof options[`${k}_label`] === "string" ? String(options[`${k}_label`]) : t(k);
+  return (
+    <RadioField
+      {...(props as unknown as FieldProps<string | false>)}
+      value={value ? "yes" : "no"}
+      meta={{
+        ...props.meta,
+        selection: [
+          ["yes", label("yes")],
+          ["no", label("no")],
+        ],
+      }}
+      onChange={(v) => onChange(v === "yes")}
+    />
+  );
+}
+
 /** The value as a badge (states, kinds); edited as a plain selection. */
 /** Odoo's decorations → NOVI's badge tones (meaning kept, look ours). */
 const TONE: Record<Decoration, "neutral" | "info" | "success" | "warning" | "danger"> = {

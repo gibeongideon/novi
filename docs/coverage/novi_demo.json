@@ -1,7 +1,7 @@
 {
   "db": "novi_demo",
   "odooVersion": "20.0+e-20261111",
-  "generatedAt": "2026-12-16 18:13 UTC",
+  "generatedAt": "2026-12-17 06:20 UTC",
   "counts": {
     "windowActions": 610,
     "clientActions": 51,
@@ -45,9 +45,9 @@
     },
     {
       "label": "Widgets",
-      "supported": 6169,
+      "supported": 6191,
       "total": 8436,
-      "pct": 73.1,
+      "pct": 73.4,
       "missing": [
         [
           "<widget>iap_buy_more_credits",
@@ -195,10 +195,6 @@
         ],
         [
           "badges_selection",
-          18
-        ],
-        [
-          "radio_followed_by_element",
           18
         ],
         [
@@ -602,10 +598,6 @@
           3
         ],
         [
-          "boolean_radio",
-          2
-        ],
-        [
           "correct_employee_button",
           2
         ],
@@ -739,14 +731,6 @@
         ],
         [
           "account_report_lines_list_x2many",
-          1
-        ],
-        [
-          "day_selection",
-          1
-        ],
-        [
-          "accrual_levels",
           1
         ],
         [

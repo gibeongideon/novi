@@ -13,7 +13,7 @@ import {
   useFormat,
 } from "@novi/engine";
 import { colorHue } from "@novi/fields";
-import { cn, Skeleton, useT } from "@novi/ui";
+import { cn, Input, Skeleton, useT } from "@novi/ui";
 import type { HeaderSlotProps } from "@novi/views";
 import { useEffect, useState } from "react";
 
@@ -27,9 +27,11 @@ export function TimeOffBalances({ version, onError }: HeaderSlotProps) {
   const format = useFormat();
   const { rpc } = useFileTransport();
   const [summary, setSummary] = useState<TimeOffSummary | undefined>();
+  // the day the balances are on: today, or a later day when allocations accrue (P6.6.3)
+  const [on, setOn] = useState(today);
   useEffect(() => {
-    loadTimeOffSummary(rpc, today()).then(setSummary, onError);
-  }, [rpc, version, onError]);
+    loadTimeOffSummary(rpc, on).then(setSummary, onError);
+  }, [rpc, version, on, onError]);
 
   if (!summary) return <Skeleton className="h-20" />;
   if (!summary.balances.length) return null;
@@ -69,6 +71,12 @@ export function TimeOffBalances({ version, onError }: HeaderSlotProps) {
           </span>
         </article>
       ))}
+      {summary.changesLater ? (
+        <label className="grid shrink-0 content-center gap-1 text-sm text-text-muted">
+          {t("timeOff.balanceOn")}
+          <Input type="date" min={today()} value={on} onChange={(e) => setOn(e.target.value || today())} />
+        </label>
+      ) : null}
       {summary.pendingAllocations ? (
         <p className="self-center text-sm text-text-muted">
           {t("timeOff.pendingAllocations", { n: summary.pendingAllocations })}

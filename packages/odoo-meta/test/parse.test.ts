@@ -387,6 +387,25 @@ describe("activity", () => {
   });
 });
 
+describe("templates (P6.6.3)", () => {
+  it("are label text for the widgets that name them, never content", () => {
+    const f = parse(`<form><span>
+        <field name="state" widget="boolean_radio" options="{'yes_label_element_id': 'y', 'no_label_element_id': 'n'}"/>
+        <template id="y">Yes, carry it
+          over.</template>
+        <template id="n">No, lose it.</template>
+      </span></form>`) as FormSchema;
+    const span = f.children[0] as { children: unknown[] };
+    expect(span.children).toHaveLength(1);
+    expect((span.children[0] as FieldNode).options).toEqual({
+      yes_label_element_id: "y",
+      no_label_element_id: "n",
+      yes_label: "Yes, carry it over.",
+      no_label: "No, lose it.",
+    });
+  });
+});
+
 describe("calendar (P3.1)", () => {
   it("reads the dates, colour, scales, summary fields and filters, with Odoo's defaults", () => {
     const s = parse(`<calendar string="Time Off" js_class="time_off_calendar_dashboard" date_start="date"

@@ -11,8 +11,8 @@ export interface RelatedRecord {
 }
 
 export interface RelationalActions {
-  /** Shows the related record (its form, in a dialog titled `title`). */
-  open(model: string, id: number, title: string): void;
+  /** Shows the related record (its form, in a dialog titled `title`); settles once it closes. */
+  open(model: string, id: number, title: string): Promise<RelatedRecord | undefined> | void;
   /** The related model's form for a new record; resolves with it once saved, undefined if dropped. */
   createAndEdit(
     model: string,

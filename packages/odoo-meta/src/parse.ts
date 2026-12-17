@@ -129,6 +129,8 @@ function access(a: Record<string, string>): ViewAccess {
 interface Ctx {
   model: string;
   models: ModelsInfo;
+  /** The text of the arch's `<template id>` elements: labels widgets name by id (`boolean_radio`). */
+  templates?: Record<string, string>;
 }
 const fieldsOf = (c: Ctx) => c.models[c.model]?.fields ?? {};
 
@@ -162,11 +164,15 @@ function fieldNode(el: XmlElement, c: Ctx): FieldNode {
     filename: a.filename,
     ...modifiers(a),
   } as FieldNode);
+  // options naming a template by id (`yes_label_element_id`) also get its text (`yes_label`)
+  for (const [k, v] of Object.entries(node.options ?? {}))
+    if (k.endsWith("_label_element_id") && typeof v === "string" && c.templates?.[v])
+      node.options = { ...node.options, [k.slice(0, -"_element_id".length)]: c.templates[v] };
   // x2many inline sub-views are parsed against the related model
   const sub = elements(el).filter((x) => x.tag === "list" || x.tag === "form" || x.tag === "kanban");
   const relation = fieldsOf(c)[node.name]?.relation;
   if (sub.length && relation) {
-    const subCtx = { model: relation, models: c.models };
+    const subCtx = { model: relation, models: c.models, templates: c.templates };
     node.views = Object.fromEntries(sub.map((x) => [x.tag, parseRoot(x, subCtx)]));
   }
   return node;
@@ -325,6 +331,8 @@ function parseForm(nodes: XmlElement["children"], c: Ctx): FormNode[] {
             ...modifiers(a),
           } as FormNode),
         );
+        break;
+      case "template": // label text for widgets (Ctx.templates), not content
         break;
       case "t": // QWeb grouping inside forms: transparent
         out.push(...kids());
@@ -888,5 +896,12 @@ function parseRoot(root: XmlElement, c: Ctx): ViewSchema {
 
 /** Parses one view as returned by `get_views` into NOVI's ViewSchema. */
 export function parseView({ arch, model, models }: ParseOptions): ViewSchema {
-  return parseRoot(parseXml(arch), { model, models });
+  const root = parseXml(arch);
+  const templates: Record<string, string> = {};
+  const collect = (el: XmlElement): void => {
+    if (el.tag === "template" && el.attrs.id) templates[el.attrs.id] = textOf(el).replace(/\s+/g, " ").trim();
+    else elements(el).forEach(collect);
+  };
+  collect(root);
+  return parseRoot(root, { model, models, templates });
 }

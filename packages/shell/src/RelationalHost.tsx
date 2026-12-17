@@ -33,7 +33,8 @@ export function RelationalHost({ children }: { children: ReactNode }) {
   } | null>(null);
   const actions = useMemo<RelationalActions>(
     () => ({
-      open: (model, id, title) => setDialog({ action: recordForm(model, title, id) }),
+      open: (model, id, title) =>
+        new Promise((resolve) => setDialog({ action: recordForm(model, title, id), resolve })),
       createAndEdit: (model, context, title) =>
         new Promise((resolve) =>
           setDialog({ action: recordForm(model, title, undefined, context), resolve }),

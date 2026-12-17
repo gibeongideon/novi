@@ -1,13 +1,13 @@
 # Coverage report: novi_demo
 
-Odoo 20.0+e-20261111 · generated 2026-12-16 18:13 UTC · `pnpm scan`
+Odoo 20.0+e-20261111 · generated 2026-12-17 06:20 UTC · `pnpm scan`
 
 Scanned **610** window actions (**2153** views), 51 client actions, 216 server actions, 46 reports.
 
 | Area | Native | Occurrences | Coverage |
 |---|---|---|---|
 | View types | 2059 | 2153 | **95.6%** |
-| Widgets | 6169 | 8436 | **73.1%** |
+| Widgets | 6191 | 8436 | **73.4%** |
 | Field types (default widget) | 30028 | 31392 | **95.7%** |
 | Client actions | 0 | 51 | **0%** |
 
@@ -63,10 +63,10 @@ Scanned **610** window actions (**2153** views), 51 client actions, 216 server a
 | `rotting` | 19 | project.task:list, crm.lead:list |
 | `project_is_favorite` | 19 | project.project:form, project.project:calendar, project.project:list |
 | `badges_selection` | 18 | res.users.apikeys.description:form, account.return.check.template:form, base.document.layout:form |
-| `radio_followed_by_element` | 18 | hr.leave.accrual.plan:form, res.config.settings:form |
 | `domain` | 18 | hr.time.rule:form, base.automation:form, account.return.check.template:form |
 | `text_scheduled_date` | 18 | mail.compose.message:form, sms.composer:form |
-| … 188 more | | |
+| `mail_composer_template_selector` | 18 | mail.compose.message:form, sms.composer:form |
+| … 184 more | | |
 
 ## Missing field types (default widget) (by usage)
 
