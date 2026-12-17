@@ -25,7 +25,8 @@
     "@novi/engine": "workspace:*",
     "@novi/fields": "workspace:*",
     "@novi/ui": "workspace:*",
-    "@novi/views": "workspace:*"
+    "@novi/views": "workspace:*",
+    "lucide-react": "^0.468.0"
   },
   "peerDependencies": {
     "react": "^18.3.1"

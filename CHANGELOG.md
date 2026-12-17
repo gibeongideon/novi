@@ -7,6 +7,7 @@ Format: `- [TaskID] Short description (author)` under a dated heading. Group ent
 ## Unreleased
 
 ### 2026-12-17
+- [P6.7.1] Check in and out: a button above My Attendances with who you are, since when and hours today, and a "Check in / out" page with one large button for a shared tablet or phone. Attendances are recorded in Odoo with its own rules.
 - [P6.6.3] Allocations and accruals: accrual plans show their milestones as cards and their questions as clear choices; with an accruing allocation, the time-off balances can be read on a later day.
 - [P6.6.2] Time-off approvals: managers see the requests waiting for them and approve or refuse them, one row or the selection; the employee's balance follows.
 

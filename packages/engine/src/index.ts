@@ -5,6 +5,7 @@ export * from "./accountReport.js";
 export * from "./actions.js";
 export * from "./activity.js";
 export * from "./attachments.js";
+export * from "./attendance.js";
 export * from "./auth.js";
 export * from "./bankRec.js";
 export * from "./calendar.js";

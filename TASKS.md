@@ -847,7 +847,7 @@ This is the complete, tickable list of everything that needs to be built. Each p
 **Done when:** request → approve updates balances correctly.
 
 ### P6.7 Attendance
-- [ ] P6.7.1 Check-in/check-out widget, kiosk-friendly mode
+- [x] P6.7.1 Check-in/check-out widget, kiosk-friendly mode (strip above My Attendances, large-button Check in / out page; Odoo's own check-in routes; attendance.contract.test.ts, D-100)
 - [ ] P6.7.2 Attendance list and overtime display
 
 **Done when:** check-in/out records appear in Odoo.

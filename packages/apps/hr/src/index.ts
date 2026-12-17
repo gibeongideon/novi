@@ -1,6 +1,7 @@
 /** @novi/app-hr: Bespoke HR screens (L5), registered on import. */
-import { registerOverride } from "@novi/views";
+import { registerOverride, registerPage } from "@novi/views";
 
+import { CheckInOutPage, CheckInOutStrip } from "./CheckInOut.js";
 import { TimeOffBalances } from "./TimeOffBalances.js";
 
 export const PACKAGE_NAME = "@novi/app-hr";
@@ -17,3 +18,26 @@ registerOverride({
 });
 
 export { TimeOffBalances };
+
+registerOverride({
+  model: "hr.attendance",
+  view: "calendar",
+  action: "hr_attendance.hr_attendance_my_action",
+  slot: "header",
+  component: CheckInOutStrip,
+  reason:
+    "Odoo's check in/out is a JavaScript systray widget over its check-in routes, not a view; NOVI shows it above My Attendances, over the same routes (D-100)",
+  owner: "Product (P6.7)",
+});
+
+registerPage({
+  name: "check-in",
+  label: "attendance.title",
+  apps: ["hr_attendance.menu_hr_attendance_root"],
+  component: CheckInOutPage,
+  reason:
+    "A kiosk-friendly check in/out (P6.7.1): Odoo's kiosk is a public, token and PIN screen outside NOVI's endpoints; this is the signed-in user's own check-in with a large button (D-100)",
+  owner: "Product (P6.7)",
+});
+
+export { CheckInOutPage, CheckInOutStrip };

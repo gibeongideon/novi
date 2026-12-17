@@ -37,6 +37,7 @@ The workspace currently contains only `odoo_20.0+e.20261111.tar.gz`, which is us
 | Files | `/web/image/...`, `/web/content/...`, `/web/binary/upload_attachment`, `/report/download`, `/report/<converter>/<name>/<ids>` |
 | Export | `/web/export/get_fields`, `/web/export/csv`, `/web/export/xlsx`, `/web/pivot/export_xlsx` (D-65), `/account_reports` (accounting report PDF/XLSX, D-75) |
 | Chatter | `/mail/store` (thread data), `/mail/message/post`, `/mail/message/update_content`, `/mail/message/reaction`, `/mail/thread/subscribe`, `/mail/attachment/upload`, `/mail/attachment/delete` (D-57) |
+| Attendance | `/hr_attendance/attendance_user_data`, `/hr_attendance/systray_check_in_out` (the user's own check in/out, D-100) |
 | Real-time | `/websocket?version=…` (`{event_name:"subscribe", data:{channels,last}}`); fallback `/websocket/peek_notifications` |
 | Introspection (dev tooling) | `api_doc`: `/doc-bearer/index.json`, `/doc-bearer/<model>.json` |
 
