@@ -7,7 +7,13 @@
  *   button box  → stat chips     title → large name       avatar   → round image
  * Modifiers (invisible / readonly / required) are re-evaluated on every change by the record.
  */
-import { type OdooRecord, useModel, useRelatedRecords } from "@novi/engine";
+import {
+  type OdooRecord,
+  uploadAttachment,
+  useFileTransport,
+  useModel,
+  useRelatedRecords,
+} from "@novi/engine";
 import { binaryStamp, type BinaryValue, fieldRegistry } from "@novi/fields";
 import { safeEvaluate, truthy } from "@novi/odoo-expr";
 import type {
@@ -20,6 +26,7 @@ import type {
   ListSchema,
   MarkupNode,
   SettingsNode,
+  WidgetNode,
 } from "@novi/odoo-meta";
 import {
   Avatar,
@@ -35,7 +42,7 @@ import {
   Tabs,
   useT,
 } from "@novi/ui";
-import { GripVertical, Plus, Trash2 } from "lucide-react";
+import { GripVertical, Paperclip, Plus, Trash2 } from "lucide-react";
 import {
   type ComponentType,
   createContext,
@@ -224,7 +231,8 @@ function NodeContent({ node }: { node: FormNode }): ReactNode {
         <hr className="border-border" />
       );
     case "widget":
-      // the ribbon ("Paid", "Archived") is the one view widget with meaning in a generic form
+      if (node.name === "attach_document") return <AttachDocument node={node} />;
+      // the ribbon ("Paid", "Archived") is the other view widget with meaning in a generic form
       return node.name === "web_ribbon" && node.attrs.title ? (
         <Badge tone="info" className="absolute end-4 top-4">
           {node.attrs.title}
@@ -240,6 +248,57 @@ function NodeContent({ node }: { node: FormNode }): ReactNode {
     case "markup":
       return <Markup node={node} />;
   }
+}
+
+/**
+ * Odoo's `attach_document` widget (an expense's "Attach Receipt"): the record is saved, the chosen
+ * files are added to it, and the record's method named by `action` gets their ids
+ * (`attachment_ids`), as Odoo's widget does; the screen then reloads the record and its discussion.
+ * On a phone the file picker offers the camera.
+ */
+function AttachDocument({ node }: { node: WidgetNode }) {
+  const { record, onCall, onError, readonly } = useForm();
+  const io = useFileTransport();
+  const input = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState(false);
+  if (readonly) return null;
+  const attach = async (files: File[]) => {
+    if (!files.length || !(await record.save())) return;
+    setBusy(true);
+    try {
+      const added = [];
+      for (const f of files) added.push(await uploadAttachment(io, record.config.model, record.id!, f));
+      if (node.attrs.action) onCall?.(node.attrs.action, { attachment_ids: added.map((a) => a.id) });
+    } catch (e) {
+      onError?.(e);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <>
+      <Button
+        type="button"
+        size="sm"
+        variant={node.attrs.highlight ? "primary" : "secondary"}
+        disabled={busy}
+        onClick={() => input.current?.click()}
+      >
+        <Paperclip className="size-4" aria-hidden />
+        {node.attrs.string}
+      </Button>
+      <input
+        ref={input}
+        type="file"
+        multiple
+        hidden
+        onChange={(e) => {
+          void attach([...(e.target.files ?? [])]);
+          e.target.value = "";
+        }}
+      />
+    </>
+  );
 }
 
 /** Status bar(s) and the record's actions. */

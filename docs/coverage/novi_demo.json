@@ -1,7 +1,7 @@
 {
   "db": "novi_demo",
   "odooVersion": "20.0+e-20261111",
-  "generatedAt": "2026-12-17 06:20 UTC",
+  "generatedAt": "2026-12-17 07:37 UTC",
   "counts": {
     "windowActions": 610,
     "clientActions": 51,
@@ -45,9 +45,9 @@
     },
     {
       "label": "Widgets",
-      "supported": 6191,
+      "supported": 6197,
       "total": 8436,
-      "pct": 73.4,
+      "pct": 73.5,
       "missing": [
         [
           "<widget>iap_buy_more_credits",
@@ -467,10 +467,6 @@
         ],
         [
           "document_favorite",
-          6
-        ],
-        [
-          "nb_attachment",
           6
         ],
         [

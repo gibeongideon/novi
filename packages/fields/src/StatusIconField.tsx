@@ -4,9 +4,11 @@
  *  - `activity_exception`: the record's activity needs attention (`warning` / `danger`).
  *  - `stock_rescheduling_popover`: a transfer is late because the documents it waits for are
  *    (Odoo's JSON lists them in `late_elements`).
+ *  - `nb_attachment`: the record's files (an expense's receipts), as a paperclip and the count;
+ *    nothing without any.
  */
 import { cn, Tooltip, useT } from "@novi/ui";
-import { TriangleAlert } from "lucide-react";
+import { Paperclip, TriangleAlert } from "lucide-react";
 
 import type { FieldProps } from "./contract.js";
 
@@ -44,4 +46,19 @@ export function ReschedulingField({ value }: FieldProps<string | false>) {
     .filter(Boolean)
     .join(", ");
   return <StatusIcon label={t("fields.lateBecause", { names })} tone="danger" />;
+}
+
+export function AttachmentCountField({ value }: FieldProps<number | false>) {
+  const t = useT();
+  if (!value) return null;
+  return (
+    <span
+      role="img"
+      aria-label={t("fields.attachments", { count: value })}
+      className="inline-flex items-center gap-1 text-text-muted tabular-nums"
+    >
+      <Paperclip aria-hidden className="size-4" />
+      {value}
+    </span>
+  );
 }

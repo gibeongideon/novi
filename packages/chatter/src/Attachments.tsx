@@ -31,12 +31,14 @@ export interface AttachmentsProps {
   id: number;
   /** Show the main document itself (the form asks: Odoo's `o_attachment_preview`, P5.1.4). */
   showMain?: boolean;
+  /** Bumped when the record reloads (a button ran): Odoo may have added a file (a receipt). */
+  version?: number;
   onError(error: unknown): void;
 }
 
 const ICON = { image: FileImage, pdf: FileText, text: FileText, video: File } as const;
 
-export function Attachments({ model, id, showMain, onError }: AttachmentsProps) {
+export function Attachments({ model, id, showMain, version, onError }: AttachmentsProps) {
   const t = useT();
   const fmt = useFormat();
   const io = useFileTransport();
@@ -52,7 +54,7 @@ export function Attachments({ model, id, showMain, onError }: AttachmentsProps) 
   useEffect(() => {
     setUnavailable(false);
     loadAttachments(io, model, id).then(setData, () => setUnavailable(true));
-  }, [io, model, id]);
+  }, [io, model, id, version]);
 
   const add = async (list: FileList | null) => {
     // copied now: the input is cleared right after, which empties its live FileList

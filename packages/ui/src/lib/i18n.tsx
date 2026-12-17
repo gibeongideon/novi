@@ -369,6 +369,7 @@ export const en = {
   "graph.table": "Show as table",
   "graph.open": "Open the records of {name}",
   "fields.activityException": "An activity needs attention",
+  "fields.attachments": "{count} attached files",
   "fields.favorite": "Add to favourites",
   "fields.unfavorite": "Remove from favourites",
   "fields.confirmValuation":
@@ -392,6 +393,8 @@ export const en = {
   "accrual.milestone": "Milestone {n}",
   "accrual.startsAfter": "{n} {unit} after the allocation starts",
   "accrual.add": "Add a milestone",
+  "expense.summary": "Your expenses",
+  "expense.upload": "Upload receipts",
   "attendance.title": "Check in / out",
   "attendance.checkIn": "Check in",
   "attendance.checkOut": "Check out",

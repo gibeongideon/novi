@@ -1,13 +1,13 @@
 # Coverage report: novi_demo
 
-Odoo 20.0+e-20261111 · generated 2026-12-17 06:20 UTC · `pnpm scan`
+Odoo 20.0+e-20261111 · generated 2026-12-17 07:37 UTC · `pnpm scan`
 
 Scanned **610** window actions (**2153** views), 51 client actions, 216 server actions, 46 reports.
 
 | Area | Native | Occurrences | Coverage |
 |---|---|---|---|
 | View types | 2059 | 2153 | **95.6%** |
-| Widgets | 6191 | 8436 | **73.4%** |
+| Widgets | 6197 | 8436 | **73.5%** |
 | Field types (default widget) | 30028 | 31392 | **95.7%** |
 | Client actions | 0 | 51 | **0%** |
 
@@ -66,7 +66,7 @@ Scanned **610** window actions (**2153** views), 51 client actions, 216 server a
 | `domain` | 18 | hr.time.rule:form, base.automation:form, account.return.check.template:form |
 | `text_scheduled_date` | 18 | mail.compose.message:form, sms.composer:form |
 | `mail_composer_template_selector` | 18 | mail.compose.message:form, sms.composer:form |
-| … 184 more | | |
+| … 183 more | | |
 
 ## Missing field types (default widget) (by usage)
 

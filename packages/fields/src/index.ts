@@ -29,7 +29,7 @@ import {
   RadioField,
   SelectionField,
 } from "./SelectionField.js";
-import { ActivityExceptionField, ReschedulingField } from "./StatusIconField.js";
+import { ActivityExceptionField, AttachmentCountField, ReschedulingField } from "./StatusIconField.js";
 import { StockActionField } from "./StockActionField.js";
 import { DescriptionPickingField, ForecastField } from "./StockMoveFields.js";
 import { CheckboxesField, TagsField } from "./TagsField.js";
@@ -82,6 +82,7 @@ fieldRegistry
   // a day of the month: the field's own options (1–31) in a select
   .register({ widget: "day_selection", types: ["selection"], component: SelectionField })
   .register({ widget: "accrual_levels", types: ["one2many"], component: AccrualLevelsField })
+  .register({ widget: "nb_attachment", types: ["integer"], component: AttachmentCountField })
   .register({ widget: "badge", types: ["selection", "many2one", "char"], component: BadgeField })
   .register({ widget: "priority", types: ["selection"], component: PriorityField })
   .register({ widget: "many2one_avatar", types: ["many2one"], component: Many2OneAvatarField })

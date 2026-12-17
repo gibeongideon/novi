@@ -296,7 +296,7 @@ function ChatterSlot({
 }) {
   return (
     <div className="grid gap-4">
-      <Attachments model={model} id={id} showMain={showMain} onError={onError} />
+      <Attachments model={model} id={id} showMain={showMain} version={version} onError={onError} />
       <Chatter model={model} id={id} version={version} onAction={onAction} onError={onError} />
     </div>
   );

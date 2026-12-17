@@ -853,7 +853,7 @@ This is the complete, tickable list of everything that needs to be built. Each p
 **Done when:** check-in/out records appear in Odoo.
 
 ### P6.8 Expenses
-- [ ] P6.8.1 Expense capture with receipt upload (mobile camera)
+- [x] P6.8.1 Expense capture with receipt upload (mobile camera) (My Expenses strip: Odoo's figures + Upload receipts → one expense each; form `attach_document` widget; `nb_attachment`; Files panel reloads after a button; expenses.contract.test.ts, D-102)
 - [ ] P6.8.2 Expense reports: submit, approve, post, pay
 
 **Done when:** expense → approval → accounting entry works.

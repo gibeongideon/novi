@@ -2,6 +2,7 @@
 import { registerOverride, registerPage } from "@novi/views";
 
 import { CheckInOutPage, CheckInOutStrip } from "./CheckInOut.js";
+import { ExpenseStrip } from "./ExpenseStrip.js";
 import { TimeOffBalances } from "./TimeOffBalances.js";
 
 export const PACKAGE_NAME = "@novi/app-hr";
@@ -41,3 +42,18 @@ registerPage({
 });
 
 export { CheckInOutPage, CheckInOutStrip };
+
+// Odoo opens My Expenses on its list (desktop) or cards (phone): the strip sits above both
+for (const view of ["list", "kanban"] as const)
+  registerOverride({
+    model: "hr.expense",
+    view,
+    action: "hr_expense.hr_expense_actions_my_all",
+    slot: "header",
+    component: ExpenseStrip,
+    reason:
+      "Odoo's expense dashboard and receipt upload above My Expenses are JavaScript classes (hr_expense_tree / hr_expense_kanban) over get_expense_dashboard and create_expense_from_attachments, not a view; NOVI shows them in its own layout over the same methods (D-102)",
+    owner: "Product (P6.8)",
+  });
+
+export { ExpenseStrip };
