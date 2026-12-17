@@ -6,6 +6,9 @@ Format: `- [TaskID] Short description (author)` under a dated heading. Group ent
 
 ## Unreleased
 
+### 2026-12-17
+- [P6.6.2] Time-off approvals: managers see the requests waiting for them and approve or refuse them, one row or the selection; the employee's balance follows.
+
 ### 2026-12-16
 - [P6.6.1] My Time Off: the requests on a calendar (day, week, month or year) with days off shaded and the time types as filters, and the time-off balances above it. Click a day to request time off on it; drag a request to another day to move it. Any Odoo calendar view now opens in NOVI.
 - [P6.5.3] Departments and job positions: department cards show the manager and a button with the number of employees that opens them; job positions list and open as in Odoo. Colour fields show NOVI's colour swatches and are picked from them. Buttons in Odoo views whose label is written inside them now show it.

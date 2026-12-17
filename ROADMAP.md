@@ -11,8 +11,8 @@ Phases run **strictly in order**. A phase unlocks only when every **Gate** check
 | | |
 |---|---|
 | **Current phase** | Phase 6 — Inventory + HR (started before the Phase 5 gate closes, D-84; Phase 4 gate open, D-70) |
-| **In progress** | Inventory P6.1–P6.4 done; HR: P6.5 employees done; P6.6.1 my time off (calendar view, balances) done |
-| **Next task** | P6.6.2 Manager approval inbox (approve/refuse/validate) |
+| **In progress** | Inventory P6.1–P6.4 done; HR: P6.5 employees done; P6.6.1 my time off (calendar view, balances) and P6.6.2 approvals done |
+| **Next task** | P6.6.3 Allocations and accrual display |
 | **Blockers** | P1.14.2 needs the platform's Google Cloud / Microsoft Entra OAuth client IDs |
 | **Open business items** | Deferred by D-20: Figma kit + design sign-off (Phase 2 gate), Odoo licence + cost (Phase 4 gate) |
 | **Last updated** | 2026-12-16 |

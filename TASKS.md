@@ -841,7 +841,7 @@ This is the complete, tickable list of everything that needs to be built. Each p
 
 ### P6.6 Time off
 - [x] P6.6.1 My time off: balances, request form, calendar (generic calendar view; balances over Odoo's dashboard data; timeOff.contract.test.ts, D-97)
-- [ ] P6.6.2 Manager approval inbox (approve/refuse/validate)
+- [x] P6.6.2 Manager approval inbox (approve/refuse/validate) (Odoo's "All Time Off" list, waiting for me, as it is; timeOffApproval.contract.test.ts, D-98)
 - [ ] P6.6.3 Allocations and accrual display
 
 **Done when:** request → approve updates balances correctly.
