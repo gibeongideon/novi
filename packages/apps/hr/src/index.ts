@@ -3,6 +3,7 @@ import { registerOverride, registerPage } from "@novi/views";
 
 import { CheckInOutPage, CheckInOutStrip } from "./CheckInOut.js";
 import { ExpenseActions, ExpenseStrip } from "./ExpenseStrip.js";
+import { HrDashboard } from "./HrDashboard.js";
 import { TimeOffBalances } from "./TimeOffBalances.js";
 
 export const PACKAGE_NAME = "@novi/app-hr";
@@ -68,3 +69,15 @@ for (const view of ["list", "kanban"] as const) {
 }
 
 export { ExpenseActions, ExpenseStrip };
+
+registerPage({
+  name: "hr-overview",
+  label: "hrDashboard.title",
+  apps: ["hr.menu_hr_root"],
+  component: HrDashboard,
+  reason:
+    "Odoo has no view for HR figures across employees, time off and expenses (P6.9.1); each figure is Odoo's count for its own screen and opens it (D-104)",
+  owner: "Product (P6.9)",
+});
+
+export { HrDashboard };

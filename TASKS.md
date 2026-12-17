@@ -859,7 +859,7 @@ This is the complete, tickable list of everything that needs to be built. Each p
 **Done when:** expense → approval → accounting entry works.
 
 ### P6.9 HR dashboard
-- [ ] P6.9.1 Headcount, absences today, pending approvals
+- [x] P6.9.1 Headcount, absences today, pending approvals ("HR overview" page; each figure is the count of the list its tile opens, with Odoo's own filters; hrDashboard.contract.test.ts, D-104)
 
 **Done when:** numbers match Odoo.
 

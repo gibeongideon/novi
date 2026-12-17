@@ -7,6 +7,7 @@ Format: `- [TaskID] Short description (author)` under a dated heading. Group ent
 ## Unreleased
 
 ### 2026-12-17
+- [P6.9.1] HR overview: the number of employees, who is absent today, and the time off, allocations and expenses waiting for your approval; each opens exactly those records.
 - [P6.8.2] Expenses from submission to payment: select expenses in a list to submit them, or to approve or refuse them; an approved expense's journal entry opens from the expense, and is confirmed and paid there.
 - [P6.8.1] Expenses: My Expenses shows what is to submit, waiting approval and waiting reimbursement, and "Upload receipts" turns each photo or PDF (on a phone, straight from the camera) into an expense. On an expense, "Attach Receipt" adds the receipt and the expense can then be submitted. Lists show how many files a record has; files added by a button now appear at once.
 - [P6.7.2] Attendances: Odoo's list with each employee's hours totalled; overtime shows as its own rows in italics with the overtime type. In every list, columns Odoo hides at first now start hidden, group rows total hours and quantities, and group names no longer wrap.

@@ -22,10 +22,10 @@ export function NoviPage() {
   const menu = params.get("menu");
   const title = t(page.label);
 
-  const openRecords = (action: string, domain: unknown[], label: string) =>
+  const openRecords = (action: string, domain: unknown[], label: string, filters: string[] = []) =>
     void runner.guard(async () => {
       const { id } = await loadAction(action);
-      const q = { filters: [], groupBy: [], fields: [], custom: [{ domain, label }] };
+      const q = { filters, groupBy: [], fields: [], custom: domain.length ? [{ domain, label }] : [] };
       const to = new URLSearchParams({ view: "list", q: JSON.stringify(q) });
       if (menu) to.set("menu", menu);
       navigate(`/action/${id}?${to}`);

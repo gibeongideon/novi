@@ -147,7 +147,9 @@ export function registerOverride<P>(def: OverrideDefinition<P>): void {
  * Odoo's own action (xml id), as a list filtered by the domain, under a removable facet.
  */
 export interface PageProps {
-  openRecords(action: string, domain: PyValue[], label: string): void;
+  /** Opens Odoo's action as a list, narrowed by the domain (a facet named `label`, none when
+   * empty) and by Odoo's own search filters named in `filters`. */
+  openRecords(action: string, domain: PyValue[], label: string, filters?: string[]): void;
   onError(error: unknown): void;
 }
 
