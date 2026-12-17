@@ -24,6 +24,9 @@ import type { Rpc } from "./model/observable.js";
 import { defaultState, EMPTY_SEARCH, type Favorite, searchQuery, type SearchState } from "./search.js";
 import { loadSearchPanel, type SearchPanelData } from "./searchPanel.js";
 
+/** Totalled on group rows by their aggregator (amounts only when the arch asks: currencies may differ). */
+const NUMERIC = new Set(["integer", "float"]);
+
 /** An entry of the "Action" / "Print" menus (`get_views` toolbar). */
 export interface ToolbarItem {
   id: number;
@@ -260,12 +263,15 @@ async function loadRecordsView(
     // a list's own default grouping (`default_group_by`) when nothing else groups it
     if (!groupBy.length && !requested && schema.defaultGroupBy)
       groupBy = schema.defaultGroupBy.split(",").map((g) => withGranularity(g.trim(), modelFields));
-    // only stored fields can be totalled by Odoo's database (as Odoo's client does)
-    const aggregates = schema.columns.flatMap((c) =>
-      c.type === "field" && (c.sum || c.avg) && modelFields[c.name]?.store !== false
-        ? [`${c.name}:${c.sum ? "sum" : "avg"}`]
-        : [],
-    );
+    // group rows total the columns the arch asks to (`sum`/`avg`) and, as Odoo's client does, every
+    // numeric column whose field has an aggregator; only stored fields can be totalled by Odoo's database
+    const aggregates = schema.columns.flatMap((c) => {
+      if (c.type !== "field") return [];
+      const f = modelFields[c.name] as { aggregator?: string; store?: boolean; type?: string } | undefined;
+      if (!f || f.store === false) return [];
+      if (c.sum || c.avg) return [`${c.name}:${c.sum ? "sum" : "avg"}`];
+      return f.aggregator && NUMERIC.has(f.type ?? "") ? [`${c.name}:${f.aggregator}`] : [];
+    });
     list = groupBy.length
       ? new GroupedList(rpc, { ...config, groupBy, aggregates })
       : new RecordList(rpc, config);

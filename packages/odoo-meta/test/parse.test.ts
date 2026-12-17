@@ -250,6 +250,7 @@ describe("list", () => {
       parse(`<list multi_edit="1" default_order="date desc" decoration-muted="state == 'cancel'" export_xlsx="0">
       <header><button name="mass" type="object" string="Mass"/><button name="all" type="object" display="always"/></header>
       <field name="name" decoration-bf="1"/><field name="date" optional="hide"/><field name="amount" sum="Total" column_invisible="context.get('hide')"/>
+      <field name="note" optional="hidden"/>
       <column string="Who"><field name="partner_id"/><field name="user_id"/></column>
       <groupby name="partner_id"><field name="email"/><button name="edit" type="object" icon="fa-pencil"/></groupby>
     </list>`) as ListSchema;
@@ -262,8 +263,9 @@ describe("list", () => {
     });
     expect(
       s.columns.map((c) => (c.type === "column" ? `[${c.children.length}]` : (c as { name?: string }).name)),
-    ).toEqual(["name", "date", "amount", "[2]"]);
+    ).toEqual(["name", "date", "amount", "note", "[2]"]);
     expect(s.columns[1]).toMatchObject({ optional: "hide" });
+    expect(s.columns[3]).toMatchObject({ optional: "hide" }); // Odoo 20 also writes "hidden"
     expect(s.columns[2]).toMatchObject({ sum: "Total", columnInvisible: "context.get('hide')" });
     expect(s.headerButtons).toMatchObject([{ name: "mass" }, { name: "all", always: true }]);
     expect(s.headerButtons[0]!.always).toBeUndefined();

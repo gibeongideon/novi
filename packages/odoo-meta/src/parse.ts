@@ -154,7 +154,8 @@ function fieldNode(el: XmlElement, c: Ctx): FieldNode {
     canWrite: flag(a.can_write),
     forceSave: flag(a.force_save),
     decorations: decorations(a),
-    optional: a.optional === "show" || a.optional === "hide" ? a.optional : undefined,
+    // Odoo shows an optional column by default only for "show" (Odoo 20 also writes "hidden")
+    optional: a.optional ? (a.optional === "show" ? "show" : "hide") : undefined,
     sum: a.sum,
     avg: a.avg,
     digits: digitsOf(a.digits),

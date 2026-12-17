@@ -848,7 +848,7 @@ This is the complete, tickable list of everything that needs to be built. Each p
 
 ### P6.7 Attendance
 - [x] P6.7.1 Check-in/check-out widget, kiosk-friendly mode (strip above My Attendances, large-button Check in / out page; Odoo's own check-in routes; attendance.contract.test.ts, D-100)
-- [ ] P6.7.2 Attendance list and overtime display
+- [x] P6.7.2 Attendance list and overtime display (Odoo's list: group totals by the field's aggregator, `optional="hidden"`, overtime rows in italics; attendanceList.contract.test.ts, D-101)
 
 **Done when:** check-in/out records appear in Odoo.
 

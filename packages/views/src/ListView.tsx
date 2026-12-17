@@ -405,6 +405,12 @@ export function ListView({
     );
   };
 
+  // a group's label spans the columns up to its first total, as in Odoo, so it doesn't wrap
+  const labelSpan = (group: Group) => {
+    const i = columns.findIndex((c, k) => k > 0 && group.aggregates[leadField(c)?.name ?? ""] != null);
+    return i < 0 ? columns.length : i;
+  };
+
   const groupRows = (g: GroupedList, depth: number): ReactNode[] =>
     g.groups.flatMap((group: Group, gi: number) => {
       const out: ReactNode[] = [
@@ -421,18 +427,15 @@ export function ListView({
             )}
           </td>
           {canDrag ? <td /> : null}
-          {columns.map((c, i) =>
-            i === 0 ? (
-              <td key="label" className={cn("px-3 py-2", depth > 0 && "ps-6")}>
-                {group.label === false ? t("noGroupValue") : group.label}{" "}
-                <span className="font-normal text-text-muted">({group.count})</span>
-              </td>
-            ) : (
-              <td key={`a-${i}`} className="px-3 py-2 text-right tabular-nums">
-                {leadField(c) ? total(leadField(c)!, group.aggregates[leadField(c)!.name]) : null}
-              </td>
-            ),
-          )}
+          <td colSpan={labelSpan(group)} className={cn("whitespace-nowrap px-3 py-2", depth > 0 && "ps-6")}>
+            {group.label === false ? t("noGroupValue") : group.label}{" "}
+            <span className="font-normal text-text-muted">({group.count})</span>
+          </td>
+          {columns.slice(labelSpan(group)).map((c, i) => (
+            <td key={`a-${i}`} className="px-3 py-2 text-right tabular-nums">
+              {leadField(c) ? total(leadField(c)!, group.aggregates[leadField(c)!.name]) : null}
+            </td>
+          ))}
           {optional.length || editable ? <td /> : null}
         </tr>,
       ];

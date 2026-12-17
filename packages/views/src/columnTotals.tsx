@@ -23,7 +23,7 @@ export function columnTotals(
   });
 }
 
-/** A total, shown as the field shows its values. */
+/** A total, shown as the column shows its values (its widget: `float_time` hours as hours). */
 export function TotalCell({
   node,
   meta,
@@ -34,13 +34,13 @@ export function TotalCell({
   value: number | undefined;
 }) {
   if (value === undefined) return null;
-  const Cell = fieldRegistry.resolve(meta.type).component;
+  const Cell = fieldRegistry.resolve(meta.type, node.widget).component;
   return (
     <Cell
       name={node.name}
       value={value}
       meta={meta}
-      options={{}}
+      options={node.options ?? {}}
       mode="read"
       readonly
       required={false}
