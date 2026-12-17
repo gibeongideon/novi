@@ -113,6 +113,29 @@ export function findViewOverride(
   );
 }
 
+/**
+ * What a header slot receives (`slot: "header"`): a strip above an action's view (P6.6.1's
+ * time-off balances). `version` changes whenever the view reads its records again.
+ */
+export interface HeaderSlotProps {
+  action: { id?: number; model: string; context: Record<string, unknown> };
+  version: number;
+  onAction(action: Record<string, unknown>): void;
+  onError(error: unknown): void;
+}
+
+/** The header slot registered for a screen (action by xml id, then id, then the model). */
+export function findHeaderSlot(
+  model: string,
+  view: ViewType,
+  action: { id?: number; xmlId?: string } | undefined,
+): OverrideDefinition<HeaderSlotProps> | undefined {
+  return ((action?.xmlId
+    ? overrideRegistry.slot({ model, view, action: action.xmlId }, "header")
+    : undefined) ?? overrideRegistry.slot({ model, view, action: action?.id }, "header")) as
+    OverrideDefinition<HeaderSlotProps> | undefined;
+}
+
 export function registerOverride<P>(def: OverrideDefinition<P>): void {
   overrideRegistry.register(def);
 }

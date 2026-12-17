@@ -410,6 +410,42 @@ export interface HierarchySchema extends ViewBase {
   label?: string;
 }
 
+/** What a calendar shows at once (P3.1.1). */
+export type CalendarScale = "day" | "week" | "month" | "year";
+
+/**
+ * A calendar view (P3.1, D-97): records placed on their dates. The arch's fields are the record's
+ * summary (Odoo's popover), each with its own modifiers; those with `filters="1"` are the side
+ * filters (their values among the shown records). Odoo's JS classes (`js_class`) are not run.
+ */
+export interface CalendarSchema extends ViewBase {
+  viewType: "calendar";
+  /** The field the record starts on (`date_start`), a date or a datetime. */
+  dateStart: string;
+  /** Where it ends (`date_stop`); without one, it lasts its start. */
+  dateStop?: string;
+  /** A boolean field: the record takes whole days (`all_day`). */
+  allDay?: string;
+  /** The field the records are coloured by (`color`): a colour index, or a related record. */
+  color?: string;
+  /** The scale it opens in (`mode`, Odoo's default `week`). */
+  mode: CalendarScale;
+  /** The scales the user may switch to (`scales`, all four by default). */
+  scales: CalendarScale[];
+  /** The form a new or opened record uses in the dialog (`form_view_id`). */
+  formViewId?: number;
+  /** Records a day shows before "+N more" (`event_limit`). */
+  eventLimit?: number;
+  /** Times are not shown on the records (`hide_time`). */
+  hideTime?: boolean;
+  /** Days off are marked (`show_unusual_days`, the model's `get_unusual_days`). */
+  showUnusualDays?: boolean;
+  /** The record's summary: the arch's fields, in order. */
+  popover: FieldNode[];
+  /** The fields the side panel filters by (`filters="1"`), in order. */
+  filters: string[];
+}
+
 export type ViewSchema =
   | FormSchema
   | ListSchema
@@ -418,4 +454,5 @@ export type ViewSchema =
   | PivotSchema
   | GraphSchema
   | ActivitySchema
-  | HierarchySchema;
+  | HierarchySchema
+  | CalendarSchema;

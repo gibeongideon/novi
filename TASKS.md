@@ -563,10 +563,12 @@ This is the complete, tickable list of everything that needs to be built. Each p
 **Goal:** ≥ 90% of views render natively; files, reports, chatter and live updates work.
 
 ### P3.1 Calendar view
-- [ ] P3.1.1 Month/week/day views, `date_start/date_stop/all_day` from the arch
-- [ ] P3.1.2 Create by click/drag, move/resize to update dates
-- [ ] P3.1.3 Colour by field, attendee filters sidebar
-- [ ] P3.1.4 Quick create and popover
+- [x] P3.1.1 Month/week/day views, `date_start/date_stop/all_day` from the arch (and year; P6.6.1, D-97)
+- [~] P3.1.2 Create by click/drag, move/resize to update dates (click a day to create and drag to move done in P6.6.1; drag-to-create a span and resize → P3.1.5)
+- [~] P3.1.3 Colour by field, attendee filters sidebar (colour and filters from the shown records done in P6.6.1; stored filters (`write_model`, Meetings attendees) → P3.1.6)
+- [x] P3.1.4 Quick create and popover (the request form in a dialog with the day filled in; a summary with the view's fields, Open, Delete; P6.6.1)
+- [ ] P3.1.5 Drag across days to create a span, resize, an hour grid in week/day
+- [ ] P3.1.6 Stored side filters (`write_model`/`write_field`, e.g. Meetings attendees)
 
 **Done when:** time off and CRM activities calendars work.
 
@@ -838,7 +840,7 @@ This is the complete, tickable list of everything that needs to be built. Each p
 **Done when:** HR officer and normal employee see the correct fields.
 
 ### P6.6 Time off
-- [ ] P6.6.1 My time off: balances, request form, calendar
+- [x] P6.6.1 My time off: balances, request form, calendar (generic calendar view; balances over Odoo's dashboard data; timeOff.contract.test.ts, D-97)
 - [ ] P6.6.2 Manager approval inbox (approve/refuse/validate)
 - [ ] P6.6.3 Allocations and accrual display
 

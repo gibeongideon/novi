@@ -90,6 +90,9 @@ importers:
       '@novi/app-accounting':
         specifier: workspace:*
         version: link:../../packages/apps/accounting
+      '@novi/app-hr':
+        specifier: workspace:*
+        version: link:../../packages/apps/hr
       '@novi/app-inventory':
         specifier: workspace:*
         version: link:../../packages/apps/inventory
@@ -179,9 +182,22 @@ importers:
       '@novi/engine':
         specifier: workspace:*
         version: link:../../engine
+      '@novi/fields':
+        specifier: workspace:*
+        version: link:../../fields
+      '@novi/ui':
+        specifier: workspace:*
+        version: link:../../ui
       '@novi/views':
         specifier: workspace:*
         version: link:../../views
+      react:
+        specifier: ^18.3.1
+        version: 18.3.1
+    devDependencies:
+      '@types/react':
+        specifier: ^18.3.18
+        version: 18.3.31
 
   packages/apps/inventory:
     dependencies:

@@ -17,8 +17,10 @@ import type { ButtonNode, ListSchema } from "@novi/odoo-meta";
 import { Badge, Button, cn, Pager, Skeleton, toast, useT } from "@novi/ui";
 import {
   ActivityView,
+  CalendarView,
   ExportDialog,
   findClientAction,
+  findHeaderSlot,
   findViewOverride,
   GraphView,
   HierarchyView,
@@ -49,9 +51,9 @@ import {
 
 /**
  * View types NOVI renders itself (P2.9 list, P2.11 kanban, P3.2 pivot, P3.3 graph, P3.4 activity,
- * P6.5.1 hierarchy); others stay in Odoo.
+ * P6.5.1 hierarchy, P3.1 calendar); others stay in Odoo.
  */
-const NATIVE_VIEWS = ["list", "kanban", "pivot", "graph", "activity", "hierarchy"] as const;
+const NATIVE_VIEWS = ["list", "kanban", "pivot", "graph", "activity", "hierarchy", "calendar"] as const;
 type NativeView = (typeof NATIVE_VIEWS)[number];
 const isNative = (type: string): type is NativeView => (NATIVE_VIEWS as readonly string[]).includes(type);
 /** Every view an action can switch to; those NOVI doesn't render yet open as Odoo's own (P2.14). */
@@ -79,7 +81,7 @@ function parseSearch(raw: string | null): SearchState | undefined {
     return undefined;
   }
 }
-import { type ComponentType, useState } from "react";
+import { type ComponentType, useCallback, useState } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 
 import { ActionMenus } from "./ActionMenus";
@@ -154,7 +156,23 @@ export function ActionPage({ actionId, trail }: { actionId: number | string | un
   const graph = data && "graph" in data ? data.graph : undefined;
   const activity = data && "activity" in data ? data.activity : undefined;
   const hierarchy = data && "hierarchy" in data ? data : undefined;
-  const runner = useActionRunner(() => (list ?? pivot ?? graph ?? activity ?? hierarchy?.hierarchy)?.load());
+  const calendar = data && "calendar" in data ? data.calendar : undefined;
+  const runner = useActionRunner(() =>
+    (list ?? pivot ?? graph ?? activity ?? hierarchy?.hierarchy ?? calendar)?.load(),
+  );
+  /** A new record in the form dialog, with these defaults (a calendar's day). */
+  const createInDialog = (context: Record<string, unknown>) =>
+    data &&
+    void runner.run({
+      kind: "window",
+      action: {
+        ...data.action,
+        views: [[calendar?.schema.formViewId ?? false, "form"]],
+        resId: undefined,
+        target: "new",
+        context,
+      },
+    });
   const header = useButtonConfirm(
     (b) =>
       data &&
@@ -174,6 +192,9 @@ export function ActionPage({ actionId, trail }: { actionId: number | string | un
       );
       return p;
     });
+
+  const { guard } = runner;
+  const onViewError = useCallback((e: unknown) => void guard(() => Promise.reject(e)), [guard]);
 
   if (action.isPending) {
     return (
@@ -235,6 +256,8 @@ export function ActionPage({ actionId, trail }: { actionId: number | string | un
           { component: ComponentType<RecordsOverrideProps> } | undefined)
       : undefined;
   const hasActive = !!data && "active" in data.schema.fields;
+  // a strip an app registered above this screen's view (reason + owner in the registry)
+  const headerSlot = data ? findHeaderSlot(data.action.model, data.schema.viewType, data.action) : undefined;
   const bulkContext = { activeModel: data?.action.model, activeIds: selected };
   // the list's header buttons run on the selected records (Odoo shows them once some are)
   const headerButtons =
@@ -247,6 +270,16 @@ export function ActionPage({ actionId, trail }: { actionId: number | string | un
       <div className="grid gap-4 p-6">
         <div className="flex flex-wrap items-center gap-2">
           <PageTitle trail={trail} title={a.name} />
+          {calendar && can.create ? (
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={() => createInDialog(calendar.createContext(new Date()))}
+            >
+              <Plus aria-hidden />
+              {t("newRecord")}
+            </Button>
+          ) : null}
           {data && list && can.create && !selected.length ? (
             <Button
               variant="primary"
@@ -390,6 +423,16 @@ export function ActionPage({ actionId, trail }: { actionId: number | string | un
               />
             ) : null}
 
+            {data && headerSlot ? (
+              <headerSlot.component
+                action={data.action}
+                version={view.dataUpdatedAt + (calendar?.loadedAt ?? 0)}
+                onAction={(raw) =>
+                  void runner.guard(() => am.resolve(raw as Parameters<typeof am.resolve>[0]))
+                }
+                onError={(e) => void runner.guard(() => Promise.reject(e))}
+              />
+            ) : null}
             <div className={cn("grid gap-4", data?.panel && "md:grid-cols-[14rem_minmax(0,1fr)]")}>
               {data?.panel ? (
                 <aside className="min-w-0 md:sticky md:top-4 md:max-h-[85vh] md:self-start md:overflow-y-auto md:overflow-x-hidden">
@@ -416,6 +459,16 @@ export function ActionPage({ actionId, trail }: { actionId: number | string | un
                     search={data?.search}
                     onOpen={openRecords}
                     onError={(e) => void runner.guard(() => Promise.reject(e))}
+                  />
+                ) : calendar ? (
+                  <CalendarView
+                    calendar={calendar}
+                    canCreate={can.create}
+                    canEdit={can.edit}
+                    canDelete={can.delete}
+                    onCreate={createInDialog}
+                    onOpenRecord={(id) => navigate(`${pathname}/${id}${search}`)}
+                    onError={onViewError}
                   />
                 ) : hierarchy ? (
                   <HierarchyView

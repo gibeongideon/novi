@@ -19,6 +19,8 @@ const safeNames = (expr: string): string[] => {
 import type {
   ActivitySchema,
   ButtonNode,
+  CalendarScale,
+  CalendarSchema,
   CardRole,
   ColumnNode,
   Decorations,
@@ -816,6 +818,38 @@ function parseGraph(root: XmlElement, c: Ctx): GraphSchema {
   } as GraphSchema);
 }
 
+const SCALES: readonly CalendarScale[] = ["day", "week", "month", "year"];
+const isScale = (v: string | undefined): v is CalendarScale => SCALES.includes(v as CalendarScale);
+
+function parseCalendar(root: XmlElement, c: Ctx): CalendarSchema {
+  const a = root.attrs;
+  const popover = elements(root)
+    .filter((el) => el.tag === "field" && el.attrs.name)
+    .map((el) => fieldNode(el, c));
+  const scales = (a.scales ?? "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(isScale);
+  return clean({
+    viewType: "calendar",
+    ...base(root, c),
+    dateStart: a.date_start ?? "",
+    dateStop: a.date_stop,
+    allDay: a.all_day,
+    color: a.color,
+    mode: isScale(a.mode) ? a.mode : "week",
+    scales: scales.length ? scales : [...SCALES],
+    formViewId: num(a.form_view_id),
+    eventLimit: num(a.event_limit),
+    hideTime: flag(a.hide_time),
+    showUnusualDays: flag(a.show_unusual_days),
+    popover,
+    filters: elements(root)
+      .filter((el) => el.tag === "field" && el.attrs.name && flag(el.attrs.filters))
+      .map((el) => el.attrs.name!),
+  }) as CalendarSchema;
+}
+
 function parseRoot(root: XmlElement, c: Ctx): ViewSchema {
   switch (root.tag) {
     case "form":
@@ -845,6 +879,8 @@ function parseRoot(root: XmlElement, c: Ctx): ViewSchema {
           .map((el) => el.attrs.name!),
         label: root.attrs.label,
       }) as HierarchySchema;
+    case "calendar":
+      return parseCalendar(root, c);
     default:
       throw new Error(`Unsupported view type <${root.tag}> (iframe fallback)`);
   }

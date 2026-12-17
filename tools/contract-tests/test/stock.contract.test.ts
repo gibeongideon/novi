@@ -55,6 +55,17 @@ async function setup() {
     await t.call("stock.quant", "write", { ids: left, kwargs: { vals: { inventory_quantity: 0 } } });
     await t.call("stock.quant", "action_apply_inventory", { ids: left });
   }
+  // and transfers of the product a run stopped half-way left open are cancelled: they would take
+  // the lot this run receives
+  const open = await t.call<number[]>("stock.picking", "search", {
+    kwargs: {
+      domain: [
+        ["move_ids.product_id", "=", product.id],
+        ["state", "not in", ["done", "cancel"]],
+      ],
+    },
+  });
+  if (open.length) await t.call("stock.picking", "action_cancel", { ids: open });
   // a customer without a phone: Odoo asks once per company about delivery SMS for the others
   const [partner] = await t.call<{ id: number; display_name: string }[]>("res.partner", "search_read", {
     kwargs: {

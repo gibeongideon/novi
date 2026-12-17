@@ -38,6 +38,7 @@ import {
   loadMyActivities,
 } from "./activity.js";
 import { type AuthClient, directAuth, LoginError, type LoginResult } from "./auth.js";
+import { type CalendarViewData, loadCalendarView } from "./calendar.js";
 import { activeCompanyIds, allowedCompanies, readCidsCookie, writeCidsCookie } from "./companies.js";
 import type { ExportTransport } from "./export.js";
 import { createFormatter, type CurrencyInfo, type Formatter, type LangParameters } from "./format.js";
@@ -515,10 +516,17 @@ const VIEW_LOADERS = {
   graph: loadGraphView,
   activity: loadActivityView,
   hierarchy: loadHierarchyView,
+  calendar: loadCalendarView,
 } as const;
 export type ActionViewType = keyof typeof VIEW_LOADERS;
 export type ActionViewData =
-  ListViewData | KanbanViewData | PivotViewData | GraphViewData | ActivityViewData | HierarchyViewData;
+  | ListViewData
+  | KanbanViewData
+  | PivotViewData
+  | GraphViewData
+  | ActivityViewData
+  | HierarchyViewData
+  | CalendarViewData;
 
 /**
  * An action's list (P2.9), kanban (P2.11), pivot (P3.2) or graph (P3.3): resolved through the ActionManager,
@@ -563,7 +571,9 @@ export function useActionView(
             ? data.activity
             : "hierarchy" in data
               ? data.hierarchy
-              : data.list
+              : "calendar" in data
+                ? data.calendar
+                : data.list
       : undefined,
   );
   return query;

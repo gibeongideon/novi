@@ -1,6 +1,6 @@
 # Coverage report: novi_demo
 
-Odoo 20.0+e-20261111 · generated 2026-12-16 15:19 UTC · `pnpm scan`
+Odoo 20.0+e-20261111 · generated 2026-12-16 18:13 UTC · `pnpm scan`
 
 Scanned **610** window actions (**2153** views), 51 client actions, 216 server actions, 46 reports.
 

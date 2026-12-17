@@ -92,6 +92,14 @@ export function viewFields(s: ViewSchema): FieldNode[] {
     // the box's lines, the parent, and the children (their count); the avatar is an image URL
     const names = [...s.lines, s.parentField, ...(s.childField ? [s.childField] : [])];
     for (const name of new Set(names)) out.push({ type: "field", name });
+  } else if (s.viewType === "calendar") {
+    // the summary's fields, the filters' (named even when hidden), and what places and colours
+    // the records
+    walk(s.popover);
+    for (const name of s.filters) out.push({ type: "field", name });
+    const shown = new Set(s.popover.map((n) => n.name));
+    for (const name of [s.dateStart, s.dateStop, s.allDay, s.color, "display_name"])
+      if (name && !shown.has(name)) out.push({ type: "field", name, invisible: true });
   }
   return out;
 }

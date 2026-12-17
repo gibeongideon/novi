@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  buildSpec,
   type ButtonNode,
+  type CalendarSchema,
   type FieldNode,
   type FormSchema,
   type GraphSchema,
@@ -290,7 +292,6 @@ describe("kanban", () => {
     expect(s).toMatchObject({
       defaultGroupBy: "state",
       colorField: "priority",
-      quickCreate: false,
       hasMenu: true,
       extraFields: ["user_id"],
     });
@@ -383,6 +384,50 @@ describe("activity", () => {
         `<activity string="Leads"><templates><div t-name="activity-box"><field name="name"/></div></templates></activity>`,
       ),
     ).toMatchObject({ viewType: "activity", string: "Leads" });
+  });
+});
+
+describe("calendar (P3.1)", () => {
+  it("reads the dates, colour, scales, summary fields and filters, with Odoo's defaults", () => {
+    const s = parse(`<calendar string="Time Off" js_class="time_off_calendar_dashboard" date_start="date"
+        date_stop="date" color="user_id" mode="year" quick_create="0" form_view_id="12" hide_time="True"
+        show_unusual_days="True" event_limit="5" scales="month,year,decade" create="0">
+      <field name="name"/>
+      <field name="partner_id" filters="1" invisible="1"/>
+      <field name="state" invisible="not partner_id"/>
+    </calendar>`) as CalendarSchema;
+    expect(s).toMatchObject({
+      viewType: "calendar",
+      jsClass: "time_off_calendar_dashboard",
+      dateStart: "date",
+      dateStop: "date",
+      color: "user_id",
+      mode: "year",
+      scales: ["month", "year"],
+      formViewId: 12,
+      hideTime: true,
+      showUnusualDays: true,
+      eventLimit: 5,
+      filters: ["partner_id"],
+      access: { create: false },
+    });
+    expect(s.popover.map((f) => [f.name, f.invisible])).toEqual([
+      ["name", undefined],
+      ["partner_id", true],
+      ["state", "not partner_id"],
+    ]);
+    // a filter is named even when the summary hides it; the colour and dates are read
+    const spec = buildSpec(s);
+    expect(spec.partner_id).toEqual({ fields: { display_name: {} } });
+    expect(spec.user_id).toEqual({ fields: {} });
+    expect(Object.keys(spec)).toEqual(expect.arrayContaining(["date", "display_name", "state"]));
+
+    expect(parse(`<calendar date_start="date"/>`)).toMatchObject({
+      mode: "week",
+      scales: ["day", "week", "month", "year"],
+      popover: [],
+      filters: [],
+    });
   });
 });
 

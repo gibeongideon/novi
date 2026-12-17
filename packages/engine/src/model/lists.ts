@@ -21,6 +21,7 @@ export interface ListConfig {
   evalContext?: EvalContext;
   /** Default sort, e.g. `"date_order DESC, id DESC"` (view `default_order`). */
   order?: string;
+  /** Records per page (80 by default); 0 reads every matching record. */
   limit?: number;
   /** Count at most this many records (Odoo shows "1-80 / 10000+" beyond it). */
   countLimit?: number;
@@ -58,7 +59,7 @@ export class RecordList extends Observable {
         domain: this.config.domain ?? [],
         specification: this.config.spec,
         offset: this.offset,
-        limit: this.limit,
+        ...(this.limit ? { limit: this.limit } : {}), // 0: every record (a calendar's range)
         ...(this.order ? { order: this.order } : {}),
         ...(this.config.countLimit ? { count_limit: this.config.countLimit } : {}),
         context: { ...this.config.context, bin_size: true },
