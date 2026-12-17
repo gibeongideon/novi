@@ -49,3 +49,39 @@ export async function expensesFromReceipts(
     kwargs: { attachment_ids: ids, view_type: "list" },
   });
 }
+
+/** What Odoo's expense lists offer on a selection (P6.8.2): Submit when every one is a draft;
+ * Approve and Refuse when every one is submitted and the user may approve it. */
+export interface ExpenseSelectionSteps {
+  submit: boolean;
+  approve: boolean;
+}
+
+export async function expenseSelectionSteps(
+  rpc: Rpc,
+  ids: readonly number[],
+): Promise<ExpenseSelectionSteps> {
+  if (!ids.length) return { submit: false, approve: false };
+  const rows = await rpc<{ state: string; can_approve: boolean }[]>("hr.expense", "read", {
+    ids: [...ids],
+    kwargs: { fields: ["state", "can_approve"] },
+  });
+  return {
+    submit: rows.every((r) => r.state === "draft"),
+    approve: rows.every((r) => r.state === "submitted" && r.can_approve),
+  };
+}
+
+/** Runs Odoo's step on the selected expenses; the action Odoo returns (the refusal reason, the
+ * duplicates check), if any. */
+export async function runExpenseStep(
+  rpc: Rpc,
+  step: "action_submit" | "action_approve" | "action_refuse",
+  ids: readonly number[],
+): Promise<Record<string, unknown> | undefined> {
+  const res = await rpc<Record<string, unknown> | false | null>("hr.expense", step, {
+    ids: [...ids],
+    kwargs: step === "action_approve" ? { context: { validate_analytic: true } } : {},
+  });
+  return res && typeof res === "object" && "type" in res ? res : undefined;
+}

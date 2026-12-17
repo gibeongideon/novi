@@ -427,6 +427,7 @@ export function ActionPage({ actionId, trail }: { actionId: number | string | un
               <headerSlot.component
                 action={data.action}
                 version={view.dataUpdatedAt + (calendar?.loadedAt ?? 0)}
+                selected={selected}
                 onAction={(raw) =>
                   void runner.guard(() => am.resolve(raw as Parameters<typeof am.resolve>[0]))
                 }

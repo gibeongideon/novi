@@ -854,7 +854,7 @@ This is the complete, tickable list of everything that needs to be built. Each p
 
 ### P6.8 Expenses
 - [x] P6.8.1 Expense capture with receipt upload (mobile camera) (My Expenses strip: Odoo's figures + Upload receipts → one expense each; form `attach_document` widget; `nb_attachment`; Files panel reloads after a button; expenses.contract.test.ts, D-102)
-- [ ] P6.8.2 Expense reports: submit, approve, post, pay
+- [x] P6.8.2 Expense reports: submit, approve, post, pay (Odoo 20: per expense, no reports; Submit/Approve/Refuse on the list selection; post and pay on the expense's journal entry; expenseFlow.contract.test.ts, D-103)
 
 **Done when:** expense → approval → accounting entry works.
 

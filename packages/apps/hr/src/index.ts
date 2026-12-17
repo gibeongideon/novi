@@ -2,7 +2,7 @@
 import { registerOverride, registerPage } from "@novi/views";
 
 import { CheckInOutPage, CheckInOutStrip } from "./CheckInOut.js";
-import { ExpenseStrip } from "./ExpenseStrip.js";
+import { ExpenseActions, ExpenseStrip } from "./ExpenseStrip.js";
 import { TimeOffBalances } from "./TimeOffBalances.js";
 
 export const PACKAGE_NAME = "@novi/app-hr";
@@ -43,17 +43,28 @@ registerPage({
 
 export { CheckInOutPage, CheckInOutStrip };
 
-// Odoo opens My Expenses on its list (desktop) or cards (phone): the strip sits above both
-for (const view of ["list", "kanban"] as const)
+// Odoo's expense lists (list and cards, js_class hr_expense_tree / hr_expense_kanban): My Expenses
+// with Odoo's figures; every other expense list with the upload and selection buttons only
+const EXPENSE_REASON =
+  "Odoo's expense lists add a dashboard, receipt upload and Submit/Approve/Refuse on the selection through JavaScript classes (hr_expense_tree / hr_expense_kanban), not the view; NOVI shows them in its own layout over the same methods (D-102, D-103)";
+for (const view of ["list", "kanban"] as const) {
   registerOverride({
     model: "hr.expense",
     view,
     action: "hr_expense.hr_expense_actions_my_all",
     slot: "header",
     component: ExpenseStrip,
-    reason:
-      "Odoo's expense dashboard and receipt upload above My Expenses are JavaScript classes (hr_expense_tree / hr_expense_kanban) over get_expense_dashboard and create_expense_from_attachments, not a view; NOVI shows them in its own layout over the same methods (D-102)",
+    reason: EXPENSE_REASON,
     owner: "Product (P6.8)",
   });
+  registerOverride({
+    model: "hr.expense",
+    view,
+    slot: "header",
+    component: ExpenseActions,
+    reason: EXPENSE_REASON,
+    owner: "Product (P6.8)",
+  });
+}
 
-export { ExpenseStrip };
+export { ExpenseActions, ExpenseStrip };

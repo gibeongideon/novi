@@ -120,6 +120,8 @@ export function findViewOverride(
 export interface HeaderSlotProps {
   action: { id?: number; model: string; context: Record<string, unknown> };
   version: number;
+  /** The records selected in the list (none in other views). */
+  selected: readonly number[];
   onAction(action: Record<string, unknown>): void;
   onError(error: unknown): void;
 }
